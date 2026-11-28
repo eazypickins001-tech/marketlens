@@ -3,10 +3,13 @@
 # Target: 178.18.246.145 (Coolify host, also runs FleetOps + Traccar for 40 trucks).
 # This is a shared production host, so every service is hard-capped. See ADR-017.
 # Never expose this publicly: changedetection.io has no authentication.
+#
+# Images are pulled from Docker Hub, not ghcr.io: on this host the IPv6 route to
+# GitHub's CDN resets mid-pull, while Docker Hub works.
 
 services:
   changedetection:
-    image: ghcr.io/dgtlmoon/changedetection.io:latest
+    image: dgtlmoon/changedetection.io:latest
     container_name: marketlens-changedetection
     restart: unless-stopped
     environment:
@@ -34,7 +37,7 @@ services:
     environment:
       SCREEN_WIDTH: "1920"
       SCREEN_HEIGHT: "1024"
-      # Traccar is the production workload on this host. Two Chrome processes
+      # Traccar is the production workload on this host. One Chrome process
       # is the ceiling we are willing to spend on a prototype.
       MAX_CONCURRENT_CHROME_PROCESSES: "1"
     cap_add:
@@ -52,4 +55,3 @@ services:
 
 volumes:
   cdata:
-
