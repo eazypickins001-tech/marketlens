@@ -83,6 +83,21 @@ For each store, capture **20 SKUs** and their competitor equivalents:
    path (schema.org `offers.price` / meta tags first), with a currency-anchored
    text scan as the fallback. See `src/core/price.ts`.
 
+### 2026-11-28 — structured data inspection
+
+| Store | Price meta tags | JSON-LD price | Text form |
+|---|---|---|---|
+| kigalidiscount.com | `product:price:amount=35,000`, `product:price:currency=RWF` | yes, 35,000 | `Price: 35,000 RF` |
+| sahasraelectronics.rw | **none** | **none** | no price on the page (spec sheet) |
+
+**Conclusions**
+- Shopify storefronts expose both a meta pair and JSON-LD → extraction is exact.
+- **`RF` is a real Rwandan currency abbreviation** (`35,000 RF`) that no generic
+  regex knows. Added to the alias table.
+- sahasraelectronics.rw is a **Rank** target only. It has no price, so it can
+  never be a Watch target — a paid customer would otherwise get silent zeros.
+- `src/core/extract.ts` now implements: meta → JSON-LD → text, in that order.
+
 ---
 
 ## Rules

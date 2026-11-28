@@ -20,6 +20,8 @@ export interface PriceMatch {
 const CURRENCY_ALIASES: Record<string, string> = {
   FRW: 'RWF',
   RWF: 'RWF',
+  // "RF" is how many Rwandan storefronts print the franc ("35,000 RF").
+  RF: 'RWF',
   KSH: 'KES',
   KES: 'KES',
   TSH: 'TZS',
@@ -39,7 +41,7 @@ const CURRENCY_ALIASES: Record<string, string> = {
 };
 
 const NUM = String.raw`\d[\d.,]{0,15}`;
-const CUR = String.raw`RWF|FRW|KES|KSH|TZS|TSH|UGX|NGN|GHS|ZAR|USD|EUR|GBP|₦|₵|€|£|\$`;
+const CUR = String.raw`RWF|FRW|KES|KSH|TZS|TSH|UGX|NGN|GHS|ZAR|USD|EUR|GBP|RF|₦|₵|€|£|\$`;
 
 /**
  * Parse a numeric string into a number, handling both thousands conventions.
@@ -79,7 +81,7 @@ export function parseAmount(raw: string): number | null {
   return amount;
 }
 
-function normalizeCurrency(token: string): string {
+export function normalizeCurrency(token: string): string {
   const key = token.trim().toUpperCase();
   return CURRENCY_ALIASES[key] ?? key;
 }

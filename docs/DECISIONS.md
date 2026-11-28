@@ -135,6 +135,18 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 
 **Unresolved:** 84.247.129.45's firewall. If Contabo console access appears, this ADR can be revisited — the compose file is already portable.
 
+## ADR-018 — Price extraction order: meta → JSON-LD → text
+**Accepted 2026-11-28.** Verified against live storefronts.
+
+- **kigalidiscount.com** exposes `product:price:amount=35,000` + `product:price:currency=RWF` *and* matching JSON-LD.
+- **sahasraelectronics.rw** exposes neither and has no price in its text — it is a spec sheet. It is a Rank target, never a Watch target.
+
+Rules:
+1. Prefer `<meta property="product:price:*">`, then schema.org `offers.price`, then a currency-anchored text scan (`src/core/price.ts`).
+2. **`RF` is a currency.** Rwandan storefronts print `35,000 RF`; it is aliased to RWF alongside FRW.
+3. Because `RF` also appears in radio specs (`RF 433MHz`), each currency has a plausibility floor — RWF/KES/TZS/UGX ≥ 500/20/500/500, USD/EUR/GBP ≥ 1.
+4. Structured and text results that disagree become a finding, never a silent pick.
+
 ---
 
 ## Open questions
