@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { renderBrief, type BriefInput } from '../src/render/brief.js';
+
+const base: BriefInput = {
+  tenantName: 'Ajira Demo Store',
+  generatedAt: '2026-11-28',
+  narrative: 'One competitor cut prices this week.',
+  findings: [],
+  prices: [],
+  confirm: [],
+  unmatched: [],
+  failures: [],
+  ruleVersion: '1.0.0',
+};
+
+test('an empty period says so instead of pretending', () => {
+  const html = renderBrief(base);
+  assert.match(html, /Nothing material changed/);
+});
+
+test('escapes user-controlled text', () => {
+  const html = renderBrief({ ...base, tenantName: '<script>alert(1)</script>', narrative: 'a & b < c' });
+  assert.ok(!html.includes('<script>alert(1)</script>'));
+  assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /a &amp; b &lt; c/);
+});
+
+test('renders a finding with before and after values', () => {
+  const html = renderBrief({
+    ...base,
+    findings: [
+      {
+        id: 'PRICE_DROP:comp-1:2026-11-28',
+        type: 'PRICE_DROP',
+        subjectId: 'comp-1',
+        oldValue: 26000,
+        newValue: 22000,
+        delta: -4000,
+        unit: 'price',
+        confidence: 1,
+        ruleVersion: '1.0.0',
+        capturedAt: '2026-11-28T06:00:00Z',
+      },
+    ],
+  });
+
+  assert.match(html, /Competitor price fell/);
+  assert.match(html, /26000/);
+  assert.match(html, /22000/);
+  assert.match(html, /1 finding\(s\)/);
+});
+
+test('renders tracked prices in the local currency', () => {
+  const html = renderBrief({
+    ...base,
+    prices: [{ label: 'Kigali Discount', amount: 35000, currency: 'RWF', source: 'meta' }],
+  });
+  assert.match(html, /35,000 RWF/);
+  assert.match(html, /Kigali Discount/);
+  assert.match(html, /meta/);
+});
+
+test('reports failures instead of a zero price', () => {
+  const html = renderBrief({
+    ...base,
+    failures: [{ url: 'https://rival.rw/x', reason: 'HTTP 429' }],
+  });
+  assert.match(html, /Sources unavailable/);
+  assert.match(html, /HTTP 429/);
+  assert.match(html, /never as a price of zero/);
+});
+
+test('lists items awaiting confirmation', () => {
+  const html = renderBrief({
+    ...base,
+    confirm: [{ label: 'Xiaomi Bulb', competitor: 'Xiaomi Mi LED', confidence: 0.8, method: 'brand+title+price' }],
+  });
+  assert.match(html, /Needs your confirmation \(1\)/);
+  assert.match(html, /Xiaomi Bulb/);
+  assert.match(html, /0\.80/);
+});

@@ -1,0 +1,16 @@
+{
+  "tenantName": "Ajira Demo Store",
+  "currency": "RWF",
+  "competitors": [
+    {
+      "name": "Kigali Discount",
+      "url": "https://www.kigalidiscount.com/collections/frontpage/products/xiaomi-mi-led-smart-bulb-white-and-color"
+    },
+    {
+      "name": "Murukali",
+      "url": "https://murukali.com/products/led-bulb-model-g95",
+      "brand": "Generic",
+      "title": "LED Bulb Model G95"
+    }
+  ]
+}

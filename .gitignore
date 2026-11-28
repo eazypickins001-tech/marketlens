@@ -22,6 +22,9 @@ build/
 .wrangler/
 .dev.vars
 
+# Runtime state and generated briefs
+data/
+
 # Editors
 .vscode/
 .idea/

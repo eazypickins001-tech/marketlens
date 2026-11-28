@@ -1,0 +1,303 @@
+/**
+ * End-to-end brief.
+ *
+ *   npm run brief -- examples/catalogue.csv examples/competitors.json
+ *
+ * catalogue + competitor URLs -> fetch -> extract -> match -> rules -> narrative -> HTML
+ *
+ * Deliberate behaviour: a failed fetch is reported as a failure, never as a
+ * price of zero, and never crashes the run.
+ */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+import { extractPagePrice } from './core/extract.js';
+import { matchCatalogue } from './core/match-all.js';
+import { narrate, template, type LlmFn } from './core/narrative.js';
+import { extractProductMeta } from './core/product.js';
+import { RULE_VERSION, computeFindings } from './core/rules.js';
+import { parseCatalogue } from './ingest/csv.js';
+import { createCdpFetcher, isHttpOk } from './providers/browser.js';
+import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRow } from './render/brief.js';
+import { appendPoint, getSeries, loadStore, saveStore, type PriceStore } from './state.js';
+import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
+
+interface CompetitorConfig {
+  name: string;
+  url: string;
+  /** Optional explicit identity when the page does not expose it. */
+  title?: string;
+  brand?: string;
+}
+
+interface CompetitorsFile {
+  tenantName: string;
+  currency: string;
+  competitors: CompetitorConfig[];
+}
+
+interface Cli {
+  cataloguePath: string;
+  competitorsPath: string;
+  outPath: string;
+  statePath: string;
+  noFetch: boolean;
+}
+
+const BOOLEAN_FLAGS = new Set(['no-fetch']);
+
+function parseCli(argv: string[]): Cli {
+  const positional: string[] = [];
+  const flags = new Map<string, string | true>();
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index] ?? '';
+    if (arg.startsWith('--')) {
+      const body = arg.slice(2);
+      const eq = body.indexOf('=');
+      if (eq >= 0) {
+        flags.set(body.slice(0, eq), body.slice(eq + 1));
+      } else if (BOOLEAN_FLAGS.has(body)) {
+        flags.set(body, true);
+      } else {
+        const next = argv[index + 1];
+        if (next && !next.startsWith('--')) {
+          flags.set(body, next);
+          index += 1;
+        } else {
+          flags.set(body, true);
+        }
+      }
+    } else {
+      positional.push(arg);
+    }
+  }
+
+  return {
+    cataloguePath: positional[0] ?? 'examples/catalogue.csv',
+    competitorsPath: positional[1] ?? 'examples/competitors.json',
+    outPath: typeof flags.get('out') === 'string' ? (flags.get('out') as string) : 'data/brief.html',
+    statePath: typeof flags.get('state') === 'string' ? (flags.get('state') as string) : 'data/state.json',
+    noFetch:
+      flags.get('no-fetch') === true || /^(1|true|yes)$/i.test(process.env.NO_FETCH ?? ''),
+  };
+}
+
+function readJson<T>(path: string): T {
+  if (!existsSync(path)) throw new Error(`file not found: ${path}`);
+  return JSON.parse(readFileSync(path, 'utf8')) as T;
+}
+
+function makeLlm(): LlmFn | null {
+  const key = process.env.LLM_API_KEY;
+  const model = process.env.LLM_MODEL;
+  if (!key || !model) return null;
+
+  const base = (process.env.LLM_BASE_URL ?? 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
+  return async (prompt: string): Promise<string> => {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, temperature: 0, messages: [{ role: 'user', content: prompt }] }),
+    });
+    if (!response.ok) throw new Error(`LLM request failed: ${response.status}`);
+    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    return data.choices?.[0]?.message?.content ?? '';
+  };
+}
+
+async function main(): Promise<void> {
+  const cli = parseCli(process.argv.slice(2));
+
+  const competitorsFile = readJson<CompetitorsFile>(cli.competitorsPath);
+  if (!existsSync(cli.cataloguePath)) throw new Error(`file not found: ${cli.cataloguePath}`);
+  const csv = readFileSync(cli.cataloguePath, 'utf8');
+  const parsed = parseCatalogue(csv, { defaultCurrency: competitorsFile.currency });
+
+  for (const error of parsed.errors) {
+    console.warn(`  catalogue row ${error.row}: ${error.message}`);
+  }
+  if (parsed.items.length === 0) {
+    throw new Error('no usable catalogue rows; fix the CSV and retry');
+  }
+
+  const storeBefore: PriceStore = existsSync(cli.statePath)
+    ? loadStore(readFileSync(cli.statePath, 'utf8'))
+    : {};
+  let store = storeBefore;
+
+  const now = new Date().toISOString();
+  const competitorItems: CompetitorItem[] = [];
+  const prices: BriefPriceRow[] = [];
+  const failures: BriefFailure[] = [];
+  let browserError: string | null = null;
+
+  const fetcher = cli.noFetch
+    ? null
+    : await createCdpFetcher({
+        wsEndpoint: process.env.BROWSER_WS_ENDPOINT ?? 'ws://sockpuppetbrowser:3000',
+      }).catch((error: unknown) => {
+        browserError = error instanceof Error ? error.message : String(error);
+        return null;
+      });
+
+  try {
+    for (const config of competitorsFile.competitors) {
+      const meta = config.title || config.brand ? { title: config.title, brand: config.brand } : undefined;
+
+      if (!fetcher) {
+        if (browserError) {
+          failures.push({ url: config.url, reason: `browser unavailable: ${browserError}` });
+          continue;
+        }
+        const last = getSeries(store, config.url).at(-1);
+        if (!last) {
+          failures.push({ url: config.url, reason: 'no stored price and --no-fetch was set' });
+          continue;
+        }
+        competitorItems.push({
+          id: config.url,
+          competitorId: config.name,
+          url: config.url,
+          title: meta?.title ?? last.title ?? '',
+          brand: meta?.brand ?? last.brand ?? null,
+          price: last.price,
+          currency: last.currency,
+          inStock: last.inStock,
+          capturedAt: last.capturedAt,
+        });
+        prices.push({ label: config.name, amount: last.price, currency: last.currency, source: 'stored' });
+        continue;
+      }
+
+      try {
+        const page = await fetcher.fetch(config.url);
+        if (!isHttpOk(page.status)) {
+          failures.push({ url: config.url, reason: `HTTP ${page.status}` });
+          continue;
+        }
+
+        const extracted = extractPagePrice({
+          html: page.html,
+          text: page.text,
+          preferredCurrency: competitorsFile.currency,
+        });
+        if (!extracted) {
+          failures.push({ url: config.url, reason: 'no plausible price on the page' });
+          continue;
+        }
+
+        const fromPage = extractProductMeta(page.html);
+        const title = meta?.title ?? fromPage.title ?? '';
+        const brand = meta?.brand ?? fromPage.brand ?? null;
+
+        store = appendPoint(store, config.url, {
+          price: extracted.amount,
+          currency: extracted.currency,
+          inStock: true,
+          capturedAt: now,
+          title,
+          brand,
+        });
+
+        competitorItems.push({
+          id: config.url,
+          competitorId: config.name,
+          url: config.url,
+          title,
+          brand,
+          price: extracted.amount,
+          currency: extracted.currency,
+          inStock: true,
+          capturedAt: now,
+        });
+        prices.push({
+          label: config.name,
+          amount: extracted.amount,
+          currency: extracted.currency,
+          source: extracted.source,
+        });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        failures.push({ url: config.url, reason });
+      }
+    }
+  } finally {
+    if (fetcher) await fetcher.close();
+  }
+
+  const batch = matchCatalogue(parsed.items, competitorItems);
+  const catalogueById = new Map<string, CatalogueItem>(parsed.items.map((item) => [item.id, item]));
+  const competitorById = new Map<string, CompetitorItem>(competitorItems.map((item) => [item.id, item]));
+
+  const series: MatchedSeries[] = [];
+  for (const match of batch.matches) {
+    const catalogueItem = catalogueById.get(match.catalogueItemId);
+    const competitorItem = competitorById.get(match.competitorItemId);
+    if (!catalogueItem || !competitorItem) continue;
+    const history = getSeries(store, competitorItem.id);
+    if (history.length === 0) continue;
+    series.push({
+      catalogueItemId: catalogueItem.id,
+      competitorItemId: competitorItem.id,
+      status: match.status,
+      ourPrice: catalogueItem.price,
+      currency: catalogueItem.currency,
+      sourceUrl: competitorItem.url,
+      history,
+    });
+  }
+
+  const findings = computeFindings({ now, matched: series });
+
+  let narrativeText: string;
+  if (findings.length === 0) {
+    narrativeText = 'Nothing material changed this period.';
+  } else {
+    const llm = makeLlm();
+    if (llm) {
+      const result = await narrate(findings, llm).catch(() => null);
+      narrativeText = result && result.text ? result.text : template(findings);
+    } else {
+      narrativeText = template(findings);
+    }
+  }
+
+  const confirm: BriefConfirmRow[] = batch.ambiguous.map((match) => ({
+    label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
+    competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
+    confidence: match.confidence,
+    method: match.method,
+  }));
+
+  const html = renderBrief({
+    tenantName: competitorsFile.tenantName,
+    generatedAt: now.slice(0, 10),
+    narrative: narrativeText,
+    findings,
+    prices,
+    confirm,
+    unmatched: batch.unmatched.map((item) => item.title),
+    failures,
+    ruleVersion: RULE_VERSION,
+  });
+
+  mkdirSync(dirname(cli.outPath), { recursive: true });
+  writeFileSync(cli.outPath, html, 'utf8');
+  mkdirSync(dirname(cli.statePath), { recursive: true });
+  writeFileSync(cli.statePath, saveStore(store), 'utf8');
+
+  console.log(`\nfetched     ${competitorItems.length}/${competitorsFile.competitors.length} sources`);
+  console.log(`prices      ${prices.map((p) => `${p.label}=${p.amount} ${p.currency} (${p.source})`).join(', ') || 'none'}`);
+  console.log(`matches     ${batch.counts.auto} auto, ${batch.counts.ambiguous} to confirm, ${batch.counts.unmatched} unmatched`);
+  console.log(`findings    ${findings.length}`);
+  console.log(`failures    ${failures.length}`);
+  console.log(`brief       ${cli.outPath}`);
+  console.log(`state       ${cli.statePath}`);
+}
+
+main().catch((error: unknown) => {
+  console.error(`FAILED: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+});

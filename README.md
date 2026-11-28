@@ -89,6 +89,20 @@ npm run demo  # facts -> rules -> narrative with a fake LLM, no network
 
 `npm run demo` prints a brief built purely from findings, then a deliberately hallucinating LLM being rejected by the validator and replaced by the deterministic template.
 
+## Run the brief
+
+```bash
+npm run brief                                                    # fetch via the Watch browser
+npm run brief -- examples/catalogue.csv examples/competitors.json
+node --env-file-if-exists=.env dist/src/brief.js --no-fetch      # regenerate from stored prices
+```
+
+- First run is a **baseline** — no findings, because every rule needs two observations.
+- Second run produces findings. That is by design, not a bug.
+- `data/state.json` holds price history; `data/brief.html` is the rendered brief. Both gitignored.
+- `BROWSER_WS_ENDPOINT` points at the Chrome service (`ws://sockpuppetbrowser:3000` on the server).
+- A failed source is reported under **Sources unavailable** — never as a price of zero.
+
 What runs where right now:
 
 | Piece | State |
