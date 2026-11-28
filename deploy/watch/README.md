@@ -20,7 +20,8 @@ Total worst case ~1.3 GB against ~4.4 GB free. If `docker stats` shows the host
 under pressure, run `docker compose down` — the datastore volume survives.
 
 **Port:** the host already publishes something on `0.0.0.0:5000`, so Watch
-binds `127.0.0.1:5001` (container port stays 5000).
+binds `127.0.0.1:5001` (container port stays 5000). The Chrome driver is
+published on `127.0.0.1:3000` so a host process can attach over CDP.
 
 ## Security rule
 
@@ -72,3 +73,14 @@ docker run --rm -v marketlens-watch_cdata:/data -v $PWD:/backup alpine \
 
 When a clean box exists, copy `docker-compose.yml` there, raise the memory
 caps, and point `CHANGEDETECTION_URL` at it. Nothing else changes.
+
+## Running the brief from this host
+
+The app lives at `/opt/marketlens/app`; the browser is `ws://127.0.0.1:3000`.
+
+```bash
+cd /opt/marketlens/app
+node --env-file=.env dist/src/brief.js examples/catalogue.csv examples/competitors.json
+```
+
+Run it twice. The first run is a baseline; the second produces findings.
