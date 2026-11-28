@@ -165,6 +165,10 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Verified:** the JSON implementation is covered by the store tests; Postgres is smoke-tested on the server.
 
+**Deployed 2026-11-28** on 178.18.246.145: `marketlens-db` (postgres:16-alpine, 384 MB cap, 127.0.0.1:5433), app at `/opt/marketlens/app` with `STORE=postgres`, `TENANT_KEY=ajira`. First live run fetched 2/2 sources via the browser (Kigali Discount through meta tags, Murukali through JSON-LD), second run produced 1 finding, and `price_observation` held 4 rows across 2 runs.
+
+**Live finding:** the Xiaomi catalogue row lands in *unmatched*, not the confirm queue, because that page exposes no `brand` and tier 3 requires brand equality. Two options at the next milestone: loosen tier 3 to title-only at lower confidence, or let a human link unmatched rows manually. Manual linking is safer and also grows the match graph.
+
 ---
 
 ## Open questions

@@ -316,7 +316,13 @@ async function main(): Promise<void> {
   console.log(`findings    ${findings.length}`);
   console.log(`failures    ${failures.length}${applied.rejected > 0 ? ` Â· ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
-  console.log(`state       ${cli.statePath}`);
+  console.log(
+    `store       ${store.kind}${
+      store.kind === 'postgres'
+        ? ` (tenant ${process.env.TENANT_KEY ?? 'default'})`
+        : ` (${cli.statePath})`
+    }`,
+  );
   if (pending.length > 0) {
     console.log(`pending     ${pending.length} â†’ review with: node dist/src/confirm.js list`);
   }
