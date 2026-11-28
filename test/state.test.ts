@@ -38,3 +38,7 @@ test('saveStore round-trips through loadStore', () => {
 test('getSeries on an unknown key returns an empty array', () => {
   assert.deepEqual(getSeries({}, 'nope'), []);
 });
+
+test('loadStore tolerates a UTF-8 BOM', () => {
+  assert.deepEqual(loadStore('\uFEFF{"u1": []}'), { u1: [] });
+});

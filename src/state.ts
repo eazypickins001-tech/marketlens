@@ -25,9 +25,10 @@ export function emptyStore(): PriceStore {
 }
 
 export function loadStore(text: string | null): PriceStore {
-  if (!text || text.trim().length === 0) return {};
+  const clean = (text ?? '').replace(/^\uFEFF/, '').trim();
+  if (clean.length === 0) return {};
   try {
-    const parsed: unknown = JSON.parse(text);
+    const parsed: unknown = JSON.parse(clean);
     return isStore(parsed) ? parsed : {};
   } catch {
     return {};

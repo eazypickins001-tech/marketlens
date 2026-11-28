@@ -20,6 +20,8 @@ import { RULE_VERSION, computeFindings } from './core/rules.js';
 import { parseCatalogue } from './ingest/csv.js';
 import { createCdpFetcher, isHttpOk } from './providers/browser.js';
 import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRow } from './render/brief.js';
+import { applyDecisions } from './confirm/apply.js';
+import { loadDecisions, savePending } from './confirm/decisions.js';
 import { appendPoint, getSeries, loadStore, saveStore, type PriceStore } from './state.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
@@ -42,6 +44,8 @@ interface Cli {
   competitorsPath: string;
   outPath: string;
   statePath: string;
+  decisionsPath: string;
+  pendingPath: string;
   noFetch: boolean;
 }
 
@@ -79,6 +83,9 @@ function parseCli(argv: string[]): Cli {
     competitorsPath: positional[1] ?? 'examples/competitors.json',
     outPath: typeof flags.get('out') === 'string' ? (flags.get('out') as string) : 'data/brief.html',
     statePath: typeof flags.get('state') === 'string' ? (flags.get('state') as string) : 'data/state.json',
+    decisionsPath:
+      typeof flags.get('decisions') === 'string' ? (flags.get('decisions') as string) : 'data/decisions.json',
+    pendingPath: typeof flags.get('pending') === 'string' ? (flags.get('pending') as string) : 'data/pending.json',
     noFetch:
       flags.get('no-fetch') === true || /^(1|true|yes)$/i.test(process.env.NO_FETCH ?? ''),
   };
@@ -228,11 +235,16 @@ async function main(): Promise<void> {
   }
 
   const batch = matchCatalogue(parsed.items, competitorItems);
+  const decisions = loadDecisions(
+    existsSync(cli.decisionsPath) ? readFileSync(cli.decisionsPath, 'utf8') : null,
+  );
+  const applied = applyDecisions(batch, decisions);
+
   const catalogueById = new Map<string, CatalogueItem>(parsed.items.map((item) => [item.id, item]));
   const competitorById = new Map<string, CompetitorItem>(competitorItems.map((item) => [item.id, item]));
 
   const series: MatchedSeries[] = [];
-  for (const match of batch.matches) {
+  for (const match of applied.matches) {
     const catalogueItem = catalogueById.get(match.catalogueItemId);
     const competitorItem = competitorById.get(match.competitorItemId);
     if (!catalogueItem || !competitorItem) continue;
@@ -264,11 +276,21 @@ async function main(): Promise<void> {
     }
   }
 
-  const confirm: BriefConfirmRow[] = batch.ambiguous.map((match) => ({
+  const confirm: BriefConfirmRow[] = applied.ambiguous.map((match) => ({
     label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
     competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
     confidence: match.confidence,
     method: match.method,
+  }));
+
+  const pending = applied.ambiguous.map((match) => ({
+    catalogueItemId: match.catalogueItemId,
+    competitorItemId: match.competitorItemId,
+    label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
+    competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
+    tier: match.tier,
+    method: match.method,
+    confidence: match.confidence,
   }));
 
   const html = renderBrief({
@@ -278,7 +300,7 @@ async function main(): Promise<void> {
     findings,
     prices,
     confirm,
-    unmatched: batch.unmatched.map((item) => item.title),
+    unmatched: applied.unmatched.map((item) => item.title),
     failures,
     ruleVersion: RULE_VERSION,
   });
@@ -287,14 +309,21 @@ async function main(): Promise<void> {
   writeFileSync(cli.outPath, html, 'utf8');
   mkdirSync(dirname(cli.statePath), { recursive: true });
   writeFileSync(cli.statePath, saveStore(store), 'utf8');
+  mkdirSync(dirname(cli.pendingPath), { recursive: true });
+  writeFileSync(cli.pendingPath, savePending(pending), 'utf8');
 
   console.log(`\nfetched     ${competitorItems.length}/${competitorsFile.competitors.length} sources`);
   console.log(`prices      ${prices.map((p) => `${p.label}=${p.amount} ${p.currency} (${p.source})`).join(', ') || 'none'}`);
-  console.log(`matches     ${batch.counts.auto} auto, ${batch.counts.ambiguous} to confirm, ${batch.counts.unmatched} unmatched`);
+  console.log(
+    `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${applied.counts.unmatched} unmatched`,
+  );
   console.log(`findings    ${findings.length}`);
-  console.log(`failures    ${failures.length}`);
+  console.log(`failures    ${failures.length}${applied.rejected > 0 ? ` · ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
   console.log(`state       ${cli.statePath}`);
+  if (pending.length > 0) {
+    console.log(`pending     ${pending.length} → review with: node dist/src/confirm.js list`);
+  }
 }
 
 main().catch((error: unknown) => {

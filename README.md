@@ -103,6 +103,21 @@ node --env-file-if-exists=.env dist/src/brief.js --no-fetch      # regenerate fr
 - `BROWSER_WS_ENDPOINT` points at the Chrome service (`ws://sockpuppetbrowser:3000` on the server).
 - A failed source is reported under **Sources unavailable** — never as a price of zero.
 
+## Confirm the matches
+
+The brief lists pairs it is not confident about. Decisions persist and are honoured on every later run:
+
+```bash
+node dist/src/confirm.js list
+node dist/src/confirm.js approve 2
+node dist/src/confirm.js reject 3 "pack size differs"
+node --env-file-if-exists=.env dist/src/brief.js --no-fetch
+```
+
+- **Approve** promotes a pair to alertable with `method=human`, even if the matcher would never have proposed it.
+- **Reject** removes it permanently; it is never offered again.
+- Every decision is stored in `data/decisions.json` — this is the confirmed match graph, and the only compounding asset in the product.
+
 What runs where right now:
 
 | Piece | State |

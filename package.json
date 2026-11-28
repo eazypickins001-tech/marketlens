@@ -12,7 +12,8 @@
                     "test":  "npm run build \u0026\u0026 node --test \"dist/test/*.test.js\"",
                     "demo":  "npm run build \u0026\u0026 node dist/src/index.js",
                     "verify:ranks":  "npm run build \u0026\u0026 node --env-file-if-exists=.env dist/src/verify.js",
-                    "brief":  "npm run build \u0026\u0026 node --env-file-if-exists=.env dist/src/brief.js"
+                    "brief":  "npm run build \u0026\u0026 node --env-file-if-exists=.env dist/src/brief.js",
+                    "confirm":  "npm run build \u0026\u0026 node --env-file-if-exists=.env dist/src/confirm.js"
                 },
     "devDependencies":  {
                             "@types/node":  "^22.10.2",
