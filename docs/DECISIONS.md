@@ -120,11 +120,13 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 
 **Controls, all mandatory:**
 - Separate compose project `marketlens-watch` in `/opt/marketlens/watch`.
-- Hard memory caps: `changedetection` 512 MB, `sockpuppetbrowser` 1280 MB.
-- `MAX_CONCURRENT_CHROME_PROCESSES=2`.
-- Bound to `127.0.0.1:5000`; **no** public port, **no** Traefik labels until auth exists.
+- Hard memory caps: `changedetection` 320 MB, `sockpuppetbrowser` 1024 MB.
+- `MAX_CONCURRENT_CHROME_PROCESSES=1`.
+- Bound to `127.0.0.1:5001` (host port 5000 is already published by another service); **no** public port, **no** Traefik labels until auth exists.
 - Log rotation capped at 10 MB × 3.
 - Rollback is `docker compose down`; the datastore volume is the only state.
+
+**Host load at deployment time (2026-11-28):** 17 containers, ~2.6 GB resident, 4.4 GB available of 7.8 GB.
 
 **Exit trigger:** any sustained memory pressure on the host, or a dedicated VPS becoming available. Then move per `deploy/watch/README.md` and raise the caps.
 

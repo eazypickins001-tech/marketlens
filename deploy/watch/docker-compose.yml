@@ -1,4 +1,4 @@
-name: marketlens-watch
+﻿name: marketlens-watch
 
 # Target: 178.18.246.145 (Coolify host, also runs FleetOps + Traccar for 40 trucks).
 # This is a shared production host, so every service is hard-capped. See ADR-017.
@@ -11,16 +11,16 @@ services:
     restart: unless-stopped
     environment:
       PORT: "5000"
-      BASE_URL: http://127.0.0.1:5000
+      BASE_URL: http://127.0.0.1:5001
       PLAYWRIGHT_DRIVER_URL: ws://sockpuppetbrowser:3000
     ports:
-      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:5001:5000"
     volumes:
       - cdata:/datastore
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 320M
     logging:
       driver: json-file
       options:
@@ -36,14 +36,14 @@ services:
       SCREEN_HEIGHT: "1024"
       # Traccar is the production workload on this host. Two Chrome processes
       # is the ceiling we are willing to spend on a prototype.
-      MAX_CONCURRENT_CHROME_PROCESSES: "2"
+      MAX_CONCURRENT_CHROME_PROCESSES: "1"
     cap_add:
       - SYS_ADMIN
-    shm_size: 512mb
+    shm_size: 256mb
     deploy:
       resources:
         limits:
-          memory: 1280M
+          memory: 1024M
     logging:
       driver: json-file
       options:
@@ -52,3 +52,4 @@ services:
 
 volumes:
   cdata:
+

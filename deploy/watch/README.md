@@ -13,16 +13,19 @@ hard-capped:
 
 | Service | Memory limit | Notes |
 |---|---|---|
-| `changedetection` | 512 MB | |
-| `sockpuppetbrowser` | 1280 MB | 2 concurrent Chrome processes |
+| `changedetection` | 320 MB | |
+| `sockpuppetbrowser` | 1024 MB | 1 concurrent Chrome process |
 
-Total worst case ~1.8 GB against ~4.4 GB free. If `docker stats` shows the host
+Total worst case ~1.3 GB against ~4.4 GB free. If `docker stats` shows the host
 under pressure, run `docker compose down` — the datastore volume survives.
+
+**Port:** the host already publishes something on `0.0.0.0:5000`, so Watch
+binds `127.0.0.1:5001` (container port stays 5000).
 
 ## Security rule
 
 `changedetection.io` ships with **no authentication**. It binds to
-`127.0.0.1:5000` only. Do not add a public port mapping and do not add Traefik
+`127.0.0.1:5001` only. Do not add a public port mapping and do not add Traefik
 labels until basic auth or Cloudflare Access is in front of it.
 
 ## Deploy
