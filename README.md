@@ -89,6 +89,23 @@ npm run demo  # facts -> rules -> narrative with a fake LLM, no network
 
 `npm run demo` prints a brief built purely from findings, then a deliberately hallucinating LLM being rejected by the validator and replaced by the deterministic template.
 
+## Web portal
+
+`web/` is a Next.js app: magic-link login, a dashboard, and the confirm queue.
+
+```bash
+cd web
+npm install
+npm run dev     # http://localhost:3100
+npm test        # session signing tests
+npm run build
+```
+
+Configuration lives in `web/.env.example` — `DATABASE_URL`, `TENANT_KEY`, `AUTH_SECRET`,
+`ALLOWED_EMAILS`. Without Resend configured the sign-in link is printed to the console.
+
+Deployment and the loopback/TLS rules are in `deploy/web/README.md`.
+
 ## Run the brief
 
 ```bash

@@ -196,6 +196,26 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Revisit if:** a customer asks to log in rather than read an email, or a second tenant needs its own brief.
 
+## ADR-022 — A real web portal: Next.js, magic-link login, two screens
+**Accepted 2026-11-29.** Supersedes the "one server-rendered screen, no framework" recommendation, because the requirement is an attractive product surface with proper login, not a form.
+
+**Stack:** Next.js 15 (App Router) + React 19 + Tailwind 4 + `pg`, in `web/`, on the Postgres the CLI already writes to.
+
+**Screens, and only these:**
+1. `/login` — magic link. No passwords, no registration, no reset flow.
+2. `/dashboard` — tracked sources, confirmed links, pending count, recent price movements between the last two collections.
+3. `/confirm` — the moat: approve, reject, link an unmatched row to a monitored page, ignore.
+
+**Auth:** single-use token emailed via Resend, stored as a SHA-256 hash in `web_login_token`, 20-minute expiry. Session is an HMAC-SHA256 signed cookie (14 days). `ALLOWED_EMAILS` is an allowlist that **locks everyone out when empty** — a missing config cannot expose the portal.
+
+**Exposure:** binds `127.0.0.1:3100`. No public hostname until DNS and TLS exist, because `COOKIE_SECURE=true` over plain HTTP would make logins fail silently.
+
+**Why not extend `open-seo`:** it is a Cloudflare Workers app with its own auth and tenancy. Grafting our confirm queue into it couples two products before either has a customer.
+
+**Cost accepted:** a second runtime to patch on a host that also runs a live customer's GPS. Mitigated by the loopback bind and a memory-light Next build.
+
+**Revisit if:** more than ~5 screens, or a second tenant needs separate logins — that is when auth becomes tenancy and this design stops being enough.
+
 ---
 
 ## Open questions

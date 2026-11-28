@@ -1,0 +1,38 @@
+import Link from 'next/link';
+
+import { requireSession } from '@/lib/guard';
+import { logout } from './actions';
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireSession();
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3.5">
+          <Link href="/dashboard" className="text-base font-semibold tracking-tight">
+            MarketLens
+          </Link>
+          <nav className="flex gap-5 text-sm text-slate-600">
+            <Link href="/dashboard" className="hover:text-slate-900">
+              Dashboard
+            </Link>
+            <Link href="/confirm" className="hover:text-slate-900">
+              Confirm
+            </Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-4 text-sm">
+            <span className="hidden text-slate-500 sm:inline">{session.email}</span>
+            <form action={logout}>
+              <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+    </div>
+  );
+}

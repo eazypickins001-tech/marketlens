@@ -1,0 +1,19 @@
+[Unit]
+Description=MarketLens web portal
+Documentation=https://github.com/eazypickins001-tech/marketlens
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/marketlens/web
+Environment=NODE_ENV=production
+# Configuration is read by Next.js from /opt/marketlens/web/.env.local
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
