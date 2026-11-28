@@ -1,5 +1,9 @@
 name: marketlens-watch
 
+# Target: 178.18.246.145 (Coolify host, also runs FleetOps + Traccar for 40 trucks).
+# This is a shared production host, so every service is hard-capped. See ADR-017.
+# Never expose this publicly: changedetection.io has no authentication.
+
 services:
   changedetection:
     image: ghcr.io/dgtlmoon/changedetection.io:latest
@@ -16,7 +20,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 512M
     logging:
       driver: json-file
       options:
@@ -30,15 +34,16 @@ services:
     environment:
       SCREEN_WIDTH: "1920"
       SCREEN_HEIGHT: "1024"
-      MAX_CONCURRENT_CHROME_PROCESSES: "4"
-      DEFAULT_USER_AGENT: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+      # Traccar is the production workload on this host. Two Chrome processes
+      # is the ceiling we are willing to spend on a prototype.
+      MAX_CONCURRENT_CHROME_PROCESSES: "2"
     cap_add:
       - SYS_ADMIN
-    shm_size: 1024mb
+    shm_size: 512mb
     deploy:
       resources:
         limits:
-          memory: 1536M
+          memory: 1280M
     logging:
       driver: json-file
       options:

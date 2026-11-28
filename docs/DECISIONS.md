@@ -111,6 +111,25 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 
 **Cost note:** DataForSEO bills per 10 results, so `depth: 100` costs 10× `depth: 10`. The default is 10.
 
+## ADR-017 — Watch prototype runs on the Coolify host, hard-capped
+**Accepted 2026-11-28.** Amends the "never 178.18.246.145" line in ADR-015/ADR-005, knowingly and with limits.
+
+**Why the original target failed:** 84.247.129.45 answers only on 80 and 443 (a standalone Traefik, `CN=TRAEFIK DEFAULT CERT`). SSH is closed from the developer machine **and** from 178.18.246.145 itself (`nc` to :22 times out). Without Contabo console access it cannot be deployed to.
+
+**Accepted risk:** 178.18.246.145 also runs Coolify, the FleetOps console and Traccar for 40 trucks. A prototype there shares fate with a paying customer.
+
+**Controls, all mandatory:**
+- Separate compose project `marketlens-watch` in `/opt/marketlens/watch`.
+- Hard memory caps: `changedetection` 512 MB, `sockpuppetbrowser` 1280 MB.
+- `MAX_CONCURRENT_CHROME_PROCESSES=2`.
+- Bound to `127.0.0.1:5000`; **no** public port, **no** Traefik labels until auth exists.
+- Log rotation capped at 10 MB × 3.
+- Rollback is `docker compose down`; the datastore volume is the only state.
+
+**Exit trigger:** any sustained memory pressure on the host, or a dedicated VPS becoming available. Then move per `deploy/watch/README.md` and raise the caps.
+
+**Unresolved:** 84.247.129.45's firewall. If Contabo console access appears, this ADR can be revisited — the compose file is already portable.
+
 ---
 
 ## Open questions
