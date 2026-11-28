@@ -1,101 +1,112 @@
 # Roadmap
 
-Weeks are relative to Phase 0 start. No phase starts until the previous phase's exit criteria are met — the point of this document is to stop us from skipping ahead.
+Weeks are relative to Phase 0 start. **No phase starts until the previous phase's exit criteria are met.**
 
-**Strategic rule:** ship **Rank** only. Watch is Phase 4, and only if Rank earns it.
+**Strategic rules**
+- Africa first, global-ready from day 1 (multi-currency, timezone-safe, no hardcoded locale).
+- One product: **the brief**. Two modules behind it, sold together by default.
+- **Facts → Rules → Narrative** (ADR-010). The LLM never computes a number.
+- **Matching ships in v1** (ADR-011). It is the moat, not a later feature.
 
 ---
 
 ## Phase 0 — Decisions and access (Week 0–1)
 
 **Scope**
-- Sign up Serper (2,500 free credits, no card). Bright Data (5,000 SERP/mo free) only if it accepts signup without a card or KYC.
-- Decide hosting: Docker + Postgres on a Contabo VPS (recommended) vs Cloudflare Workers. See ADR-005.
-- Provision the box (or pick which existing VPS — do **not** reuse 178.18.246.145, it runs FleetOps for a live customer).
-- Get OpenSEO running locally via Docker Compose.
-- Write the ICP and list **10 named target businesses**.
-
-**Exit criteria (Done when)**
-- `docker compose up` serves OpenSEO locally with a working DataForSEO or Serper key.
-- Secrets live in `.env`, never in git. `.env.example` committed.
-- ADRs 001–006 accepted.
-- 10 named businesses in `docs/ICP-LIST.md`, each with URL, market, and the reason they'd care.
-
----
-
-## Phase 1 — Prototype: Rank only (Week 1–3)
-
-**Scope**
-- One real domain from the ICP list, 20 real keywords.
-- Daily rank check against Serper/Bright Data, 3 days of stored history minimum.
-- One screen: position today, position last week, competitor positions.
-- One weekly email digest (Resend free tier).
+- Serper account (2,500 free credits). Bright Data only if it needs no card.
+- Hosting: Docker + Postgres on a dedicated small VPS (ADR-005). **Never** 178.18.246.145.
+- Run changedetection.io and open-seo locally via Docker Compose.
+- Write the ICP list (10 named businesses) and the test corpus (5 public storefronts).
+- PostHog Cloud project created, with the privacy config from `docs/ANALYTICS.md`.
 
 **Exit criteria**
-- 3 consecutive days of data with zero manual steps.
-- A non-technical person can read the digest and state their position without asking a question.
-- Cost measured: $/check, $/tenant/month.
-
-**Explicitly not in this phase:** Watch, alerting, billing, multi-tenant signup.
+- `docker compose up` serves both engines locally.
+- Secrets in `.env`, never committed; `.env.example` present.
+- ADR-001 … ADR-013 accepted.
+- `docs/ICP-LIST.md` and `docs/TEST-CORPUS.md` filled.
+- `docs/THIRD-PARTY-NOTICES.md` covers every dependency currently in the build.
 
 ---
 
-## Phase 2 — Design partners (Week 4–8)
+## Phase 1 — The brief (Week 2–8, **5–7 weeks**)
+
+This is the big one. Deliberately.
 
 **Scope**
-- 3 businesses from the ICP list, onboarded by hand, free.
-- Weekly digest sent to each, personally.
-- Instrument: do they open it, click it, reply to it?
+1. **Facts schema** — `price_history`, `serp_position`, `matches`, `findings`.
+2. **Rules engine** — versioned, unit-tested, no LLM. Emits structured findings.
+3. **Narrative layer** — LLM constrained to findings; number-validator; template fallback.
+4. **Matching** — tiers 1–3 from `docs/MATCHING.md` plus the confirm UI. Tier 4 never alerts.
+5. **Import** — CSV and Shopify export → normalise → match → confirm.
+6. **Watch** — changedetection.io as the fetch/extract/diff engine, webhook into our findings.
+7. **Rank** — open-seo rank checks on Serper, normalised into the same findings table.
+8. **The brief** — one email + one web view, combining both modules.
 
 **Exit criteria**
-- 3 businesses using it weekly **by choice**.
-- At least 1 says explicitly they would pay, and names the number.
-- Every "no" has a written reason.
-- Support load measured in minutes/week per tenant.
+- Matcher precision ≥ 95% on auto-accepted pairs across the 5-store test corpus, and **0 alerts on unconfirmed matches**.
+- 2 weeks of unattended data on a real storefront: no manual step, no silent failure.
+- The brief is readable by a shop owner in under 3 minutes.
+- Cost per tenant per month measured and recorded.
+- Validator rejection rate measured (this is the health metric of the AI layer).
 
-**Kill check (see DEFINITION-OF-DONE):** fewer than 3 active design partners by Week 8 → stop and re-scope.
+**Explicitly not in this phase:** billing, self-serve signup, tier-4 fuzzy matching, variants, public API import, agency tier.
 
 ---
 
-## Phase 3 — First 10 paying (Week 9–16)
+## Phase 2 — Real stores, real replies (Week 9–11)
 
 **Scope**
-- Self-serve signup, billing (Stripe + local option), onboarding flow.
+- 5 storefronts onboarded by hand. Weekly briefs sent personally.
+- Instrument opens, clicks, replies, and the one-question survey.
+
+**Exit criteria**
+- ≥ 3 stores reading the brief weekly by choice.
+- ≥ 1 states a price they would pay, with a number.
+- Every "no" documented verbatim.
+- Support minutes/week per tenant measured.
+
+---
+
+## Phase 3 — First 10 paying (Week 12–16)
+
+**Scope**
+- Self-serve signup, Stripe + one local rail, coupon engine (`docs/GROWTH-PLANS.md`).
 - Multi-tenant isolation on Postgres.
-- The digest becomes the product, not a demo.
+- PostHog wired per `docs/ANALYTICS.md`.
 
 **Exit criteria**
-- 10 paying tenants.
-- MRR ≥ $190.
+- 10 paying tenants **at list price** (discounted MRR reported separately).
+- List-price MRR ≥ $190.
 - Monthly churn < 10%.
-- Infra + data COGS < 20% of MRR.
+- Infra + data COGS < 20% of revenue.
 - Support < 2 hours per tenant per month.
 
 ---
 
-## Phase 4 — Add Watch (Week 17–24)
+## Phase 4 — Matching depth and Watch breadth (Week 17–22)
 
 **Scope**
-- Competitor price pages: monitor, diff, alert.
-- Price history table with 90 days retained.
-- Bundled into the existing plan as an upgrade, not a second product to sell.
+- Tier-4 suggestions with LLM tie-break, still human-confirmed.
+- Variants (size/colour/pack), pack-size normalisation.
+- Multi-source per competitor: price-page + feed + sitemap.
+- Re-match queue when a competitor restructures their site.
 
 **Exit criteria**
-- ≥ 5 of 10 tenants activate Watch.
-- At least 1 pays for the higher tier.
-- Scrape success rate > 95%. Failures alert the admin, not the customer.
+- ≥ 5 of 10 tenants import a catalogue of 50+ SKUs successfully.
+- Scrape success rate > 95%. Failures alert the admin, never the customer.
+- 90 days of uninterrupted price history.
 
 ---
 
-## Phase 5 — 50 tenants (Week 25+)
+## Phase 5 — 50 tenants (Week 23+)
 
-**Trigger:** 50 tenants or $2,000 MRR, whichever comes first.
+**Trigger:** 50 tenants or $2,000 list-price MRR, whichever comes first.
 
 **Scope**
-- Move off single-box if RAM > 80% sustained.
-- Add a second data provider for redundancy.
-- Consider agency/reseller plan.
+- Second box or split workers when RAM > 80% sustained.
+- Agency/reseller tier. Umami only if agencies actually ask for white-label analytics.
+- Second African region, then first non-African market.
 
 **Exit criteria**
-- 50 tenants, churn < 8%, COGS < 15% of MRR.
-- Zero unplanned downtime > 1 hour in the trailing 60 days.
+- 50 tenants, churn < 8%, COGS < 15%.
+- No unplanned outage > 1 hour in 60 days.

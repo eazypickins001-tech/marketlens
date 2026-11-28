@@ -1,50 +1,80 @@
 # MarketLens
 
-SEO and competitor price intelligence for SMBs. Part of the Ajira suite.
+**Competitive intelligence for e-commerce: what your market ranks for, what it charges, and what changed this week.**
+
+Part of the Ajira suite. Africa-first, global-ready.
 
 - **Site (planned):** https://marketlens.ajira.online
 - **Status:** Phase 0 — decisions and access. **No product code written yet.**
 - **Repo:** private
 
-## What it is
+---
 
-Two products, one login, one Postgres, one bill:
+## The product
 
-1. **Rank** — where the customer ranks for the keywords that make them money, and where competitors sit.
-2. **Watch** — what competitors charge, when it changes, with an alert.
+One weekly brief. Two modules behind it.
 
-They share one pipeline: fetch public web data → store history → deterministic rules → LLM narration → one weekly digest.
+1. **Watch** — what competitors charge, when it changed, and what it means.
+2. **Rank** — where you rank for the keywords that make money, and who overtook you.
 
-## Why this pairing
+Sell either module. Market the pair. One buyer, one email.
 
-The SMB question is a single question: *"Is this customer choosing them over me, and why?"*
-Rank answers the discovery half. Watch answers the price half.
+---
 
-Either product alone is a commodity. The **combination, plus accumulated price history, plus local support** is the asset.
+## Non-negotiable architecture rule: Facts → Rules → Narrative
+
+The LLM is **never allowed to compute a number.**
+
+```
+FACTS      price_history, serp_position, matches     deterministic, stored, replayable
+   ↓
+RULES      PRICE_DROP>5%, COMPETITOR_OVERTAKES_US…   deterministic, versioned, tested
+   ↓
+NARRATIVE  prose that must cite finding IDs          LLM, validated, template fallback
+```
+
+- No findings → **no LLM call.** Cost scales with value, and invented urgency is impossible.
+- Every number in the output must exist in the input. The validator rejects and regenerates; if it still fails, a deterministic template is used.
+- This is ADR-010. It is not negotiable per-feature.
+
+---
 
 ## Assets already owned
 
 | Asset | What it gives us | Catch |
 |---|---|---|
-| `eazypickins001-tech/open-seo` — fork of `every-app/open-seo` | Complete SEO app: keyword research, rank tracking, backlinks, site audit, AI visibility, MCP server | MIT, but **29.1k stars / 4,132 forks**. Not a moat. Upstream hosts it at $10/mo |
-| `eazypickins001-tech/changedetection.io` — fork | Battle-tested change detection + alerting engine | Free and widely self-hosted |
+| `eazypickins001-tech/changedetection.io` — fork of `dgtlmoon/changedetection.io` | **Apache-2.0**, 36.1k★. The Watch engine: per-element monitoring, price extraction, price history, restock detection, notifiers, REST API, Docker | Commercial-resale safe. Not a differentiator on its own |
+| `eazypickins001-tech/open-seo` — fork of `every-app/open-seo` | **MIT**, 29.1k★. Keyword research, rank tracking, backlinks, site audit, AI visibility, MCP | Upstream hosts it at $10/mo. Commodity |
+
+**The moat is not the code.** It is the confirmed match graph + accumulated price history + the bundle + local payment rails. See `docs/ANALYSIS.md`.
+
+---
 
 ## Reality check before any code
 
-- OpenSEO is a **Cloudflare Workers** app: Vite + wrangler + Drizzle + D1, Postgres opt-in via Hyperdrive. It ships a `compose.yaml` for Docker self-host.
-- **It cannot run on Vercel.** Rank checks run on a 5-minute cron, Workflows and Durable Objects. Porting to Vercel is a rewrite, not a deploy.
-- It needs **DataForSEO** for keyword volume, backlinks and site audits. Bright Data and Serper return SERP results only — enough for rank checks, not for the rest of the product.
+- OpenSEO is a **Cloudflare Workers** app (Vite + wrangler + Drizzle + D1, Postgres via Hyperdrive) and ships `compose.yaml` for Docker self-host. **It cannot run on Vercel** without a rewrite.
+- changedetection.io is **Python**, runs on Docker, needs a real scheduler and a browser for hard targets.
+- Both live on **one small VPS** (~$7–9/mo), not on 178.18.246.145 — that box serves FleetOps for a live customer.
+- Price data: **DataForSEO** ($0.60/1k standard queue) is the only provider covering keyword volume, backlinks and audits. **Serper** ($1/1k, 2,500 free) covers rank checks only.
+
+---
 
 ## Documents
 
 | Doc | Purpose |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | Phases 0–5, scope and exit criteria |
+| [ROADMAP.md](ROADMAP.md) | Phases 0–5, scope, exit criteria |
 | [docs/DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md) | What "done" means, phase by phase, plus kill criteria |
-| [docs/ANALYSIS.md](docs/ANALYSIS.md) | Market, competitors, moat, unit economics, risks |
-| [docs/MARKETING.md](docs/MARKETING.md) | ICP, positioning, pricing, channels, 30/60/90 |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs — what we chose and why |
+| [docs/ANALYSIS.md](docs/ANALYSIS.md) | Market, competitors, licence traps, moat, unit economics, risks |
+| [docs/MARKETING.md](docs/MARKETING.md) | Positioning, ICP, pricing, coupon offers, country tiers, 30/60/90 |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | ADR-001 … ADR-013 |
+| [docs/MATCHING.md](docs/MATCHING.md) | Deterministic matching tiers, confirm flow, feedback loop |
+| [docs/ANALYTICS.md](docs/ANALYTICS.md) | PostHog Cloud rules, event schema, what must never be sent |
+| [docs/GROWTH-PLANS.md](docs/GROWTH-PLANS.md) | Coupon schema, codes, MRR reporting rules |
+| [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | Licence obligations we must keep |
+| [docs/ICP-LIST.md](docs/ICP-LIST.md) | The 10 named targets (Phase 0 deliverable) |
+| [docs/TEST-CORPUS.md](docs/TEST-CORPUS.md) | 5 public storefronts used to prove the matcher |
 
 ## Explicitly out of scope (v1)
 
-WhatsApp Sales Desk, invoicing, receipt OCR, booking, ERP, Laravel apps. See [DEFINITION-OF-DONE](docs/DEFINITION-OF-DONE.md#non-goals).
+WhatsApp, invoicing, receipt OCR, booking, ERP, Laravel, Kubernetes, native mobile, a second SEO brand. Adding any of these is a re-plan — see `DEFINITION-OF-DONE.md#non-goals`.

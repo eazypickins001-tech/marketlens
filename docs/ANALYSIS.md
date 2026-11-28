@@ -1,94 +1,140 @@
 # Analysis
 
-Numbers marked **(verify)** are estimates or unverified list prices. Confirm before using them in a pricing decision.
+Numbers marked **(verify)** are estimates or unverified list prices. Confirm before using them in a pricing or go/no-go decision.
 
 ---
 
-## 1. Market
+## 1. Market approach
 
-| Layer | Who serves it | Price | Gap |
-|---|---|---|---|
-| Enterprise SEO | Semrush, Ahrefs | $130–$500/mo **(verify)** | Priced for agencies and marketers |
-| Cheap SEO | openseo.so (hosted), free self-host | $10/mo, or $0 + your time | No local support, no price data, generic |
-| Price monitoring | Prisync, Price2Spy, Wachete | $50–$300/mo **(verify)** | Built for e-commerce catalogues, not small SMBs |
-| Nothing | A shop owner in Kigali | — | **This is the gap** |
+**Africa first, global-ready.** The beachhead is not a TAM slide — it is **50 named stores in one or two cities**, then 10 paying. Bottom-up:
 
-The gap is not software. The gap is **a person who will set it up, tell you what it means, and charge a price a 10-person business can approve without a meeting.**
+| Step | Target |
+|---|---|
+| Named stores with a visible catalogue and real competition | 50 |
+| Willing to hand over a catalogue | 15 |
+| Reading the brief weekly | 5 |
+| Paying | 3–10 |
+
+Global expansion happens after Phase 5. Do not spend a day on TAM math before 10 people pay.
+
+**Why Africa first is defensible now and global was not:** the software is a commodity (see §3). In Africa you can be present, sell in person, and accept local payment rails. Globally you would be a worse-priced Prisync with no feedback loop.
+
+**What we must still absorb:** African SMB willingness-to-pay is lower than Western, and mobile money is expected. We keep list prices ($19/$49/$99) and bridge with **time-boxed coupons** (`docs/GROWTH-PLANS.md`) rather than by cutting the price.
 
 ---
 
-## 2. Competitive reality (the uncomfortable part)
+## 2. Competitors
 
-- `every-app/open-seo` is **MIT, 29,134 stars, 4,132 forks**, and upstream sells the hosted version at **$10/month**.
-- `changedetection.io` is free and self-hostable for anyone.
-- Therefore: **the software is worth approximately nothing as a differentiator.** Any competitor can clone our product this afternoon, and so can a customer.
+| Player | Price | What they miss for our buyer |
+|---|---|---|
+| Semrush / Ahrefs | $130–$500/mo **(verify)** | Priced for agencies. Nobody in a 10-person shop reads it |
+| openseo.so | $10/mo hosted; free self-host (MIT) | No price data, no local support, generic |
+| Prisync / Price2Spy | $50–$300/mo **(verify)** | Built for large catalogues; onboarding is a project |
+| changedetection.io | free self-host (Apache-2.0) | No matching, no narrative, no ranking. It's a tool, not a product |
+| A virtual assistant | $100–$300/mo | Actually our most common alternative, and our best lead source |
 
-What we actually sell is:
+The genuine competitor is **"I'll just check their site myself"** and a VA. The product must beat a person's Tuesday morning, not Semrush.
+
+---
+
+## 3. Moat — the uncomfortable part
 
 | Asset | Defensible? | Why |
 |---|---|---|
-| The code | **No** | MIT, 4,132 public forks |
-| Price/traffic history we accumulate | **Partly** | It compounds; leaving means losing the timeline |
-| One dashboard for rank + price | **Partly** | Integration is work, but copyable |
-| Local presence, language, timezone, payment | **Yes** | Hard to replicate remotely |
-| Done-for-you setup | **Yes** | Requires a human in the market |
+| The code | **No** | MIT + Apache-2.0. 4,132 forks of OpenSEO alone |
+| Price/traffic history | **Partly** | Compounds; leaving loses the timeline |
+| **Confirmed match graph** | **Yes** | Every confirm/reject is proprietary, grows with use, and is not in any fork |
+| The bundle in one brief | Partly | Copyable, but takes work |
+| Payment rails + presence | **Yes** (until global) | A US competitor will not integrate MoMo |
 
-**Conclusion: this is a distribution and service business wearing a software costume.** Plan accordingly — that is also why the marketing plan is longer than the roadmap.
+The match graph is the only compounding asset. Every product decision should feed it.
 
 ---
 
-## 3. Unit economics
+## 4. Licence traps (why "use an existing price tracker" fails)
 
-Assumptions: 20 keywords tracked daily, 1 competitor set, weekly digest, 1 tenant.
+Research on 2026-11-28. The purpose-built price trackers are mostly unusable commercially.
+
+| Repo | Stars | Licence | Usable? |
+|---|---|---|---|
+| `dgtlmoon/changedetection.io` | 36.1k | **Apache-2.0** | ✅ Yes — our Watch base |
+| `apify/crawlee` | 26.6k | Apache-2.0 | ✅ Yes — fetch/anti-bot escalation |
+| `scrapinghub/price-parser` | 352 | BSD-3 | ✅ Yes — price extraction |
+| `huginn/huginn` | 50.6k | MIT | ⚠️ Yes but Ruby/dated |
+| `clucraft/PriceGhost` | 1,170 | **none** | ❌ All rights reserved |
+| `techwithtim/Price-Tracking-Web-Scraper` | 1,292 | **none** | ❌ |
+| `Cybrarist/Discount-Bandit` | 766 | **none** | ❌ |
+| `adrianhajdin/pricewise` | 634 | **none** | ❌ |
+| `jez500/pricebuddy` | 1,542 | **GPL-3.0** | ❌ Copyleft forces disclosure |
+| `Open-Dev-Society/OpenStock` | 22.3k | **AGPL-3.0** | ❌ Network copyleft |
+| `firecrawl/firecrawl` | 211k | **AGPL-3.0** | ❌ |
+| `PostHog/posthog` | 41.2k | MIT **except `ee/`** | ⚠️ Internal use only, never resold |
+
+**Rule: no licence means no rights.** A repo with no LICENSE file is not free to use.
+
+---
+
+## 5. Unit economics
+
+Assumptions: 50 SKUs matched, 20 keywords, weekly brief, one tenant.
 
 | Cost line | Per tenant / month | Notes |
 |---|---|---|
-| VPS share | $0.70 | $7 VPS ÷ 10 tenants |
-| Rank data (20 kw × 30 days = 600 SERP) | $0.36–$0.60 | DataForSEO standard $0.60/1k, or Serper $1/1k |
-| LLM narration | $0.30–$1.00 | One digest per week, small prompt |
-| Email | ~$0 | Resend free 3,000/mo |
-| Storage | ~$0 | R2 free tier |
+| VPS share | $0.70 | $7 ÷ 10 tenants |
+| Watch fetches (50 URLs, daily) | ~$0.00 | changedetection.io + our bandwidth |
+| Rank data | $0.36–$0.60 | DataForSEO $0.60/1k or Serper $1/1k |
+| LLM narration | $0.30–$1.00 | Only when findings exist |
+| Email / storage | ~$0 | Resend / R2 free tiers |
+| Analytics | $0 | PostHog free tier |
 | **Total COGS** | **~$1.50–$2.50** | |
-| **At $19/mo** | **~87% gross margin** | |
+| **At $19** | **~87–92% gross margin** | |
 
-**The real cost is support.** One hour of your time at $20/hour is more than the $19 subscription.
-At $19/mo, support must stay **under 15 minutes per tenant per month**, or the product is losing money while looking profitable. This is the single most important operating constraint in the business.
+**Support is the real cost.** One hour at $20/hour exceeds the $19 subscription. The operating constraint is **≤ 15 minutes per tenant per month** at the $19 tier. That constraint, not compute, decides whether the business works.
 
----
-
-## 4. Where the money actually goes wrong
-
-1. **Free-tier tenants who never convert** — each one still costs rank checks.
-2. **One heavy tenant** tracking 2,000 keywords — $1.20–2.00/mo of data against a $19 plan is survivable; 20 such tenants at $9 is not. Cap keywords per plan, hard.
-3. **Support**, as above.
+**Ignore the "26% margin at $39" figure** that has circulated: it implies ~$29 of COGS. Unless it counts founder time at market rate or 500+ keywords per tenant, it does not apply to this architecture. If it *does* count support time, the conclusion is "you cannot hand-hold at $39" — a self-serve design problem, not a pricing one.
 
 ---
 
-## 5. Top risks
+## 6. Analytics stack decision
+
+**PostHog Cloud free tier — internal only.** Roughly 1M events/mo, ~5,000 replays, flags, surveys, LLM observability at $0 **(verify current limits)**.
+
+Hard rules (`docs/ANALYTICS.md`):
+- Never send SKU, price, competitor URL, or customer identifier.
+- Session replay **disabled** on catalogue/price/brief screens — a replay would record a third party's scraped commercial data.
+- Feature flags never gate entitlements. PostHog being down must not lock a paying customer out.
+- **Never self-host PostHog** — ClickHouse + Kafka + Redis + 8–16 GB RAM. It would not fit our box.
+
+**Umami (MIT, 40.4k★)** is the safe white-label option if agencies ever ask. Plausible is AGPL-3.0 — avoid. Neither is a v1 need.
+
+---
+
+## 7. Top risks
 
 | # | Risk | Impact | Mitigation | Cost |
 |---|---|---|---|---|
-| 1 | Upstream (openseo.so) adds price monitoring or localisation | High — kills differentiation | Compete on service and market, not features; own the customer relationship | $0 |
-| 2 | Scraped-SERP legality (Google ToS, regional data law) | High — product shutdown | Use a compliant provider (Bright Data has a compliance posture), keep a paper trail, avoid reselling raw SERP data | $0–$1.50/1k |
-| 3 | Payment rails — Rwandan SMBs prefer MoMo; card penetration low | High — can't collect | Stripe for cards + a local collection method; consider invoicing manually for the first 10 | $0–small |
-| 4 | Single VPS failure | Medium | Daily off-box Postgres dump to R2; 15-minute restore runbook | $0 |
-| 5 | One customer's scrape target blocks us | Medium — looks like our bug | Alert admin not customer; per-target backoff; expect 5% failure | $0 |
-| 6 | DataForSEO $50 minimum deposit | Low — cash flow | Serper free credits cover Phase 1–2 | $0 then $50 once |
-| 7 | Support creep | High — destroys margin | Self-serve onboarding, digest must answer without a call | time |
-| 8 | You build Watch/ERP/WhatsApp before Rank sells | Fatal — classic | Kill criteria in DEFINITION-OF-DONE | $0 |
+| 1 | Matching precision below trust threshold | **Fatal** — false alerts destroy the product | Tiered deterministic matching, confirm-before-alert, ≥95% precision gate | time |
+| 2 | Upstream adds price monitoring / local competes | High | Compete on match graph + rails + presence | $0 |
+| 3 | Scraped-data legality (Google ToS, local data law) | High | Compliant provider posture, no resale of raw SERP, retain provenance | $0–$1.50/1k |
+| 4 | Payment collection (mobile money expectation) | High | Stripe + one local rail + coupons work offline; manual invoicing for first 10 | small |
+| 5 | FX volatility (NGN, etc.) and card failure rates | Medium | Price in USD-equivalent, settle per rail, review monthly | $0 |
+| 6 | Single VPS failure | Medium | Daily off-box Postgres dump to R2; 15-minute restore runbook | $0 |
+| 7 | Support creep | High | Self-serve onboarding; the brief must answer without a call | time |
+| 8 | Building Watch/ERP/WhatsApp before Rank pays | Fatal | Kill criteria in `DEFINITION-OF-DONE.md` | $0 |
+| 9 | PostHog data residency objection | Low (accepted) | Anonymised events only; documented policy | $0 |
 
 ---
 
-## 6. The one assumption that must be true
+## 8. The one assumption that must be true
 
-> **An SMB owner will pay $19/month for a weekly report telling them their rank and their competitor's price, rather than using a free tool.**
+> **An e-commerce owner will hand over a catalogue, confirm a few matches once, and pay monthly for a weekly brief they could theoretically assemble themselves.**
 
-Phase 2 exists solely to test this. If a design partner won't name a price, the business is a hobby.
+Phase 1 and 2 exist to test that. If they won't hand over a catalogue, the matching moat cannot exist and the product is a URL monitor — which is free.
 
 ---
 
-## 7. Verdict
+## 9. Verdict
 
-- As a **generic global SEO SaaS**: no. The market is saturated and the software is free.
-- As a **local, service-led, bundled rank + price report for East African SMBs**: yes, plausibly — *if* you personally sell the first 10 and keep support under 15 minutes.
-- The weak link is not the code, the server, or the data provider. It is **whether you enjoy selling to shop owners.** Decide that before Phase 1.
+- As a **global generic SEO+price SaaS**: no. Commodity code, established incumbents, no distribution.
+- As an **Africa-first bundle with a proprietary match graph and local rails**: plausibly yes.
+- The weakest link is not infrastructure or data cost. It is **matching precision and whether you will sell to store owners yourself.** Decide the second before Phase 1.

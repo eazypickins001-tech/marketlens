@@ -1,6 +1,6 @@
 # Definition of Done
 
-Two levels: **per feature**, and **per phase**. A phase is not done because the code exists — it is done when its exit criteria are met with a real customer.
+Two levels: **per feature**, and **per phase**. A phase is done when its exit criteria are met with a real customer — not when the code exists.
 
 ---
 
@@ -8,13 +8,47 @@ Two levels: **per feature**, and **per phase**. A phase is not done because the 
 
 A feature is done only when **all** of these are true:
 
-1. **A real tenant uses it.** Demonstrated on a real domain, not a fixture.
+1. **A real tenant or the test corpus exercises it.** Not a fixture.
 2. **It has a test** that fails if the feature breaks.
-3. **No manual step.** If a human has to run something weekly, it is not done.
-4. **Failures are visible.** The system tells us it broke; we don't find out from the customer.
-5. **Cost is measured.** We know what it costs per tenant per month.
-6. **Rollback exists.** We can turn it off without a redeploy.
+3. **No manual step.** If a human must run something weekly, it is not done.
+4. **Failures are visible.** The system tells us; the customer doesn't.
+5. **Cost is measured** per tenant per month.
+6. **Rollback exists** without a redeploy.
 7. **Documented in one paragraph** in `docs/` — what it does, what it costs, what breaks it.
+8. **Licence obligation recorded** in `docs/THIRD-PARTY-NOTICES.md` if a new dependency was added.
+
+---
+
+## Definition of Done — matching (the moat)
+
+Matching is a product surface, not a helper function. Done means:
+
+1. **No alert ever fires on an unconfirmed match.** Not once.
+2. **Ambiguity is a task, not a guess** — every pair in 0.60–0.90 confidence appears in the confirm queue.
+3. **Precision measured on the corpus:** ≥ 95% on auto-accepted pairs, 0 false alerts on confirmed pairs.
+4. **Every confirm/reject is persisted** and fed back into the matcher score.
+5. **A re-match path exists** for when a competitor restructures their site.
+6. **Tier 4 is visibly unmatched** to the user, with a reason.
+
+---
+
+## Definition of Done — the AI layer
+
+1. **The LLM computes nothing.** All numbers arrive from the findings table.
+2. **Validator runs on every response** — output numbers must exist in input.
+3. **Validator rejection rate is instrumented** in PostHog.
+4. **Template fallback exists** and is used automatically when validation fails twice.
+5. **No findings → no LLM call** (asserted in a test).
+6. **Prompt and model version are stored** with every generated brief.
+
+---
+
+## Definition of Done — analytics
+
+1. **No SKU, price, URL or customer identifier** is sent to PostHog.
+2. **Session replay is disabled** on catalogue, price and brief screens.
+3. **Entitlements are never gated on a feature flag** — those live in Postgres.
+4. **Every event is in the schema** in `docs/ANALYTICS.md`. Undocumented events are a defect.
 
 ---
 
@@ -22,18 +56,18 @@ A feature is done only when **all** of these are true:
 
 | Phase | Done when |
 |---|---|
-| 0 | Local stack runs; ADRs accepted; 10 named prospects |
-| 1 | 3 days unattended data; a non-technical reader understands the digest; cost/tenant known |
-| 2 | 3 active design partners; ≥1 would pay with a number; every "no" documented |
-| 3 | 10 paying; MRR ≥ $190; churn < 10%; COGS < 20% of MRR; support < 2h/tenant/month |
-| 4 | ≥5 of 10 activate Watch; >95% scrape success; 90 days price history |
-| 5 | 50 tenants; churn < 8%; COGS < 15%; no unplanned outage > 1h in 60 days |
+| 0 | Both engines run locally; ADRs accepted; ICP list + test corpus filled; notices file current |
+| 1 | Matcher ≥95% precision on corpus, 0 unconfirmed alerts; 2 weeks unattended; brief readable in <3 min; cost/tenant known |
+| 2 | ≥3 stores reading weekly by choice; ≥1 names a price; all "no"s documented |
+| 3 | 10 paying **at list price**; list-price MRR ≥ $190; churn <10%; COGS <20%; support <2h/tenant/month |
+| 4 | ≥5 tenants import 50+ SKUs; scrape success >95%; 90 days price history |
+| 5 | 50 tenants; churn <8%; COGS <15%; no outage >1h in 60 days |
 
 ---
 
 ## Non-goals
 
-These are **out of scope until Phase 5 completes**, and probably forever:
+Out of scope until Phase 5 completes, and probably forever:
 
 - WhatsApp anything (sales desk, messaging, Cloud API, Twilio)
 - Invoicing / "Get Paid"
@@ -43,7 +77,8 @@ These are **out of scope until Phase 5 completes**, and probably forever:
 - Laravel / Filament apps
 - Kubernetes
 - A native mobile app
-- A second SEO product line
+- A second SEO brand
+- Customer-facing white-label analytics (Umami stays a Phase 5 option)
 
 Adding any of these is a re-plan, not a feature request.
 
@@ -51,22 +86,21 @@ Adding any of these is a re-plan, not a feature request.
 
 ## Kill criteria
 
-Written down now so the decision is not made emotionally later.
+Written down now so the decision is not emotional later:
 
-Stop, or re-scope to one product, if:
+1. **Fewer than 3 active stores by Week 11.** The demand assumption is wrong.
+2. **Fewer than 10 paying by Week 16.** Willingness to pay is wrong.
+3. **Matcher precision below 90% after two iterations.** The moat cannot be built at this scope.
+4. **Support above 4 hours per tenant per month.** It's a service, priced as software.
+5. **COGS above 35% of revenue for two consecutive months.** Unit economics fail at this price.
+6. **A tenant churns to a free changedetection.io instance.** The bundle isn't worth anything.
 
-1. **Fewer than 3 active design partners by Week 8.** The demand assumption is wrong.
-2. **Fewer than 10 paying by Week 16.** The willingness-to-pay assumption is wrong.
-3. **Support above 4 hours per tenant per month.** The product is a service, and it is not priced like one.
-4. **COGS above 35% of MRR for two consecutive months.** The unit economics do not work at this price.
-5. **A tenant churns explicitly to openseo.so or a free self-host.** The differentiation is not real.
-
-Hitting any one triggers a written review; hitting two at once triggers a stop.
+One trigger → written review. Two at once → stop.
 
 ---
 
 ## The single "done" for the whole project (v1)
 
-> **10 paying SMBs, ≥ $190 MRR, < 10% monthly churn, ≤ 20% COGS, and a tenant who renewed without being asked.**
+> **10 paying e-commerce businesses at list price, ≥ $190 MRR, < 10% monthly churn, ≤ 20% COGS, matcher precision ≥ 95%, and one tenant who renewed without being asked.**
 
-Everything else is a milestone, not the finish line.
+Everything else is a milestone.
