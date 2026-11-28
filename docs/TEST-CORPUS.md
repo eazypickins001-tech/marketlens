@@ -53,6 +53,24 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 
 ---
 
+## Probe log
+
+### 2026-11-28 — first pass
+
+| Store | HTTP | Bytes | Note |
+|---|---|---|---|
+| sahasraelectronics.rw | 200 | 55,227 | **Usable.** Live, static-ish, price present |
+| migro.co.rw | 500 | 7,309 | Site over bandwidth quota (`509 Bandwidth Limit Exceeded` page). Unusable |
+| kigalidiscount.com | 429 | 18 | Shopify rate-limit / bot protection |
+| murukali.com | 429 | 18 | Shopify rate-limit / bot protection |
+
+**Implication:** anti-bot handling is not an edge case here — two of the four
+candidates refuse a normal client outright. Watch must fetch through the
+browser service, with realistic headers and per-domain backoff. A 429 is a
+"try later", never a price movement.
+
+---
+
 ## Rules
 
 - Public pages only. Respect `robots.txt`.
