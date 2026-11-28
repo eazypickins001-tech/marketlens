@@ -53,8 +53,9 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 ## Reality check before any code
 
 - OpenSEO is a **Cloudflare Workers** app (Vite + wrangler + Drizzle + D1, Postgres via Hyperdrive) and ships `compose.yaml` for Docker self-host. **It cannot run on Vercel** without a rewrite.
-- changedetection.io is **Python**, runs on Docker, needs a real scheduler and a browser for hard targets.
-- Both live on **one small VPS** (~$7–9/mo), not on 178.18.246.145 — that box serves FleetOps for a live customer.
+- It therefore deploys to **Cloudflare's free plan at $0** — no rewrite, no server bill. Vercel was wrong twice: Hobby is non-commercial, and the app cannot run there.
+- changedetection.io is **Python**, runs on Docker, needs a real scheduler and a browser for hard targets. It **cannot** run on Workers.
+- So the split is: Rank → Cloudflare free · Watch → Docker locally · Contabo (~$7–9/mo) only when Watch must be always-on for paying customers. Never 178.18.246.145 — that box serves FleetOps for a live customer.
 - Price data: **DataForSEO** ($0.60/1k standard queue) is the only provider covering keyword volume, backlinks and audits. **Serper** ($1/1k, 2,500 free) covers rank checks only.
 
 ---

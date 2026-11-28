@@ -20,10 +20,8 @@ Superseded on 2026-11-28. Reason: with `changedetection.io` (Apache-2.0) already
 **Practical:** Phase 1 rank checks run on Serper free credits; buy the DataForSEO deposit when a tenant needs keyword research.
 **Revisit if:** a provider offers keyword + backlink data under $0.60/1k.
 
-## ADR-005 — Hosting: Docker + Postgres on a dedicated small VPS. Not Vercel.
-**Accepted.** OpenSEO is a Cloudflare Workers app (wrangler, D1, Durable Objects, 5-minute cron) and ships `compose.yaml`; **Vercel would require a rewrite.** changedetection.io is Python + Docker. One box, ~$7–9/mo.
-**Never** deploy to 178.18.246.145 — it serves FleetOps for a live customer.
-**Revisit if:** Cloudflare becomes materially cheaper at 50 tenants.
+## ADR-005 — ~~Hosting: Docker + Postgres on a dedicated small VPS. Not Vercel.~~ **SUPERSEDED by ADR-015**
+Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a Workers app). The jump to a paid VPS was premature — Cloudflare's own free plan hosts the prototype at $0. See ADR-015.
 
 ## ADR-006 — Explicit non-goals for v1
 **Accepted.** No WhatsApp, invoicing, OCR, booking, ERP, Laravel, Kubernetes, native mobile, second SEO brand. Adding any is a re-plan.
@@ -69,6 +67,27 @@ Superseded on 2026-11-28. Reason: with `changedetection.io` (Apache-2.0) already
 ## ADR-014 — One product: the brief. Both modules ship together in Phase 1.
 **Accepted 2026-11-28.** Rank and Watch arrive as two sections of one weekly brief, sold together by default. Either can be sold alone, but marketing, onboarding and the brief present the pair to a single buyer (the owner).
 **Why:** the bundle is the differentiator; splitting the build doubles surface for no extra proof.
+
+## ADR-015 — Prototype on Cloudflare free; Docker locally; Contabo only when Watch must be always-on
+**Accepted 2026-11-28.** Supersedes ADR-005.
+
+**Correction of record:** ADR-005 correctly ruled out Vercel but then jumped straight to a paid VPS. Vercel was wrong twice — Hobby is non-commercial (ToS §4) *and* the app cannot run there. A paid box is also unnecessary for a prototype.
+
+**Verified 2026-11-28:** Workers Free includes Durable Objects with SQLite storage, Workflows (3,000 steps/day), D1 (5 GB), R2 (10 GB), KV, cron triggers and Browser Rendering (10 min/day), and **permits commercial use**. Workers Paid is $5/mo minimum.
+
+**Plan**
+| Component | Prototype | Cost |
+|---|---|---|
+| Rank (`open-seo`) | Cloudflare Workers, Free plan | $0 |
+| Watch (`changedetection.io`) | Docker on the local machine | $0 |
+| Contabo VPS | only when Watch must run always-on for paying customers | $7–9/mo |
+
+**Why Watch cannot follow Rank to Workers:** `changedetection.io` is Python, needs a scheduler and a browser for hard targets.
+
+**Hard cap:** on Free, exceeding 100k requests/day returns Error 1027 until midnight UTC. **Never put a paying customer on the free plan** — move to Workers Paid at first paying tenant.
+
+**Never** deploy to 178.18.246.145.
+**Revisit if:** Workers Paid + R2 exceeds the cost of a VPS, or Watch reliability demands a dedicated box earlier than Phase 3.
 
 ---
 

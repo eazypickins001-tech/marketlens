@@ -14,8 +14,8 @@ Weeks are relative to Phase 0 start. **No phase starts until the previous phase'
 
 **Scope**
 - Serper account (2,500 free credits). Bright Data only if it needs no card.
-- Hosting: Docker + Postgres on a dedicated small VPS (ADR-005). **Never** 178.18.246.145.
-- Run changedetection.io and open-seo locally via Docker Compose.
+- Hosting per ADR-015: Rank on **Cloudflare Workers free**, Watch in **local Docker**, no VPS yet. **Never** 178.18.246.145.
+- Run changedetection.io and open-seo locally via Docker Compose; deploy Rank to the Cloudflare free plan.
 - Write the ICP list (10 named businesses) and the test corpus (5 public storefronts).
 - PostHog Cloud project created, with the privacy config from `docs/ANALYTICS.md`.
 
@@ -70,6 +70,7 @@ This is the big one. Deliberately.
 ## Phase 3 — First 10 paying (Week 12–16)
 
 **Scope**
+- **No paying customer on the free plan:** move Rank to Workers Paid ($5/mo) and stand up the Contabo box for always-on Watch.
 - Self-serve signup, Stripe + one local rail, coupon engine (`docs/GROWTH-PLANS.md`).
 - Multi-tenant isolation on Postgres.
 - PostHog wired per `docs/ANALYTICS.md`.
