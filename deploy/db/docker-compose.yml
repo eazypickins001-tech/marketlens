@@ -1,0 +1,38 @@
+name: marketlens-db
+
+# Dedicated Postgres for the brief pipeline.
+# Separate from Coolify's database on purpose: never share a production DB with
+# a control plane you might reinstall.
+#
+# The app applies its own DDL at start-up, so no init scripts are mounted.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: marketlens-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marketlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/db/.env}
+      POSTGRES_DB: marketlens
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketlens -d marketlens"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * End-to-end brief.
  *
  *   npm run brief -- examples/catalogue.csv examples/competitors.json
@@ -21,8 +21,7 @@ import { parseCatalogue } from './ingest/csv.js';
 import { createCdpFetcher, isHttpOk } from './providers/browser.js';
 import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRow } from './render/brief.js';
 import { applyDecisions } from './confirm/apply.js';
-import { loadDecisions, savePending } from './confirm/decisions.js';
-import { appendPoint, getSeries, loadStore, saveStore, type PriceStore } from './state.js';
+import { createStore } from './store/index.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
 interface CompetitorConfig {
@@ -129,10 +128,11 @@ async function main(): Promise<void> {
     throw new Error('no usable catalogue rows; fix the CSV and retry');
   }
 
-  const storeBefore: PriceStore = existsSync(cli.statePath)
-    ? loadStore(readFileSync(cli.statePath, 'utf8'))
-    : {};
-  let store = storeBefore;
+  const store = await createStore({
+    statePath: cli.statePath,
+    decisionsPath: cli.decisionsPath,
+    pendingPath: cli.pendingPath,
+  });
 
   const now = new Date().toISOString();
   const competitorItems: CompetitorItem[] = [];
@@ -158,7 +158,7 @@ async function main(): Promise<void> {
           failures.push({ url: config.url, reason: `browser unavailable: ${browserError}` });
           continue;
         }
-        const last = getSeries(store, config.url).at(-1);
+        const last = (await store.getSeries(config.url)).at(-1);
         if (!last) {
           failures.push({ url: config.url, reason: 'no stored price and --no-fetch was set' });
           continue;
@@ -199,7 +199,7 @@ async function main(): Promise<void> {
         const title = meta?.title ?? fromPage.title ?? '';
         const brand = meta?.brand ?? fromPage.brand ?? null;
 
-        store = appendPoint(store, config.url, {
+        await store.appendPoint(config.url, {
           price: extracted.amount,
           currency: extracted.currency,
           inStock: true,
@@ -235,9 +235,7 @@ async function main(): Promise<void> {
   }
 
   const batch = matchCatalogue(parsed.items, competitorItems);
-  const decisions = loadDecisions(
-    existsSync(cli.decisionsPath) ? readFileSync(cli.decisionsPath, 'utf8') : null,
-  );
+  const decisions = await store.getDecisions();
   const applied = applyDecisions(batch, decisions);
 
   const catalogueById = new Map<string, CatalogueItem>(parsed.items.map((item) => [item.id, item]));
@@ -248,7 +246,7 @@ async function main(): Promise<void> {
     const catalogueItem = catalogueById.get(match.catalogueItemId);
     const competitorItem = competitorById.get(match.competitorItemId);
     if (!catalogueItem || !competitorItem) continue;
-    const history = getSeries(store, competitorItem.id);
+    const history = await store.getSeries(competitorItem.id);
     if (history.length === 0) continue;
     series.push({
       catalogueItemId: catalogueItem.id,
@@ -307,10 +305,8 @@ async function main(): Promise<void> {
 
   mkdirSync(dirname(cli.outPath), { recursive: true });
   writeFileSync(cli.outPath, html, 'utf8');
-  mkdirSync(dirname(cli.statePath), { recursive: true });
-  writeFileSync(cli.statePath, saveStore(store), 'utf8');
-  mkdirSync(dirname(cli.pendingPath), { recursive: true });
-  writeFileSync(cli.pendingPath, savePending(pending), 'utf8');
+  await store.setPending(pending);
+  await store.close();
 
   console.log(`\nfetched     ${competitorItems.length}/${competitorsFile.competitors.length} sources`);
   console.log(`prices      ${prices.map((p) => `${p.label}=${p.amount} ${p.currency} (${p.source})`).join(', ') || 'none'}`);
@@ -318,15 +314,16 @@ async function main(): Promise<void> {
     `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${applied.counts.unmatched} unmatched`,
   );
   console.log(`findings    ${findings.length}`);
-  console.log(`failures    ${failures.length}${applied.rejected > 0 ? ` · ${applied.rejected} pair(s) previously rejected` : ''}`);
+  console.log(`failures    ${failures.length}${applied.rejected > 0 ? ` Â· ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
   console.log(`state       ${cli.statePath}`);
   if (pending.length > 0) {
-    console.log(`pending     ${pending.length} → review with: node dist/src/confirm.js list`);
+    console.log(`pending     ${pending.length} â†’ review with: node dist/src/confirm.js list`);
   }
 }
 
 main().catch((error: unknown) => {
-  console.error(`FAILED: ${error instanceof Error ? error.message : String(error)}`);
+  const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  console.error(`FAILED: ${detail || '(no message)'}`);
   process.exitCode = 1;
 });

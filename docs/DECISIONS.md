@@ -147,6 +147,24 @@ Rules:
 3. Because `RF` also appears in radio specs (`RF 433MHz`), each currency has a plausibility floor — RWF/KES/TZS/UGX ≥ 500/20/500/500, USD/EUR/GBP ≥ 1.
 4. Structured and text results that disagree become a finding, never a silent pick.
 
+## ADR-019 — Storage behind one interface: JSON locally, Postgres on the server
+**Accepted 2026-11-28.**
+
+```ts
+Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPending, close }
+  ├── json      ./data/*.json — no Docker, no dependencies, one tenant
+  └── postgres  price_observation, match_decision, match_pending
+```
+
+- **`STORE` is explicit**, `json` by default. It is *not* inferred from `DATABASE_URL`: a developer copying `.env.example` got `ECONNREFUSED` from a Postgres that did not exist, and the error carried no hint. A warning prints when `DATABASE_URL` is set but `STORE` is not.
+- Postgres applies its own idempotent DDL at start-up (`db/002_pipeline.sql`), so there is no migration step to forget.
+- Tables are **text-keyed** (`sku:…`, URLs). `db/001_init.sql` remains the eventual normalised schema; faking surrogate keys now would only have to be unwound.
+- The JSON store sorts series ascending, because the contract says so and the rules assume the last point is current. Postgres gets it from `ORDER BY`.
+- JSON writes are atomic (temp file + rename).
+- Both stores cap history at 90 points per competitor item.
+
+**Verified:** the JSON implementation is covered by the store tests; Postgres is smoke-tested on the server.
+
 ---
 
 ## Open questions

@@ -63,6 +63,22 @@ Local endpoints:
 
 `changedetection.io` has **no authentication**. Keep it on `127.0.0.1`.
 
+## Storage
+
+`STORE` is explicit — it is never inferred from `DATABASE_URL`.
+
+| Value | Where | Use |
+|---|---|---|
+| `json` (default) | `./data/*.json` | local work, no Docker, one tenant |
+| `postgres` | `DATABASE_URL` | the server, and anything multi-tenant |
+
+```bash
+STORE=json node --env-file-if-exists=.env dist/src/brief.js --no-fetch
+```
+
+For Postgres on the server see `deploy/db/README.md`. The app creates its tables
+on first run; nothing to migrate by hand.
+
 ## Watch on the server
 
 See `deploy/watch/README.md`. It targets 84.247.129.45, which already runs

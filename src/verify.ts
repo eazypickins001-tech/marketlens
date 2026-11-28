@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Live provider check. Reads .env and performs ONE real rank query.
  *
  *   npm run verify:ranks
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`FAILED: ${message}`);
+  const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  console.error(`FAILED: ${detail || '(no message)'}`);
   process.exitCode = 1;
 });
