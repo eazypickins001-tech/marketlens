@@ -360,6 +360,12 @@ async function main(): Promise<void> {
   if (pending.length > 0) {
     console.log(`pending     ${pending.length} - review with: node dist/src/confirm.js list`);
   }
+
+  // A scheduled run that fetched nothing must not look like a success.
+  if (competitorsFile.competitors.length > 0 && competitorItems.length === 0) {
+    console.error('all sources failed - marking the run as failed');
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error: unknown) => {

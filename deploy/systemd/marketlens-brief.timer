@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the MarketLens brief every Monday morning
+
+[Timer]
+# Explicit timezone: the host runs CET, the customer is in Kigali (EAT).
+# systemd >= 252 supports a timezone suffix here.
+OnCalendar=Mon *-*-* 08:00:00 Africa/Kigali
+# If the server was off at the scheduled time, run once on the next boot.
+Persistent=true
+AccuracySec=60s
+
+[Install]
+WantedBy=timers.target

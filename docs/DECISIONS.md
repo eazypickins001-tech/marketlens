@@ -184,6 +184,18 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Revisit if:** linking is used on more than ~20% of a catalogue — that means the matcher, or the data the pages expose, is the problem.
 
+## ADR-021 — Delivery is a scheduled run and a file, not a dashboard
+**Accepted 2026-11-29.** The product is a weekly brief that arrives, not a tool you log into.
+
+- Schedule: `marketlens-brief.timer`, `OnCalendar=Mon *-*-* 08:00:00 Africa/Kigali`. The timezone is explicit because the host runs CET and the customer is in EAT.
+- `Persistent=true` so a missed run executes after downtime rather than being skipped.
+- Output: `data/brief.html` plus the store. **There is no public URL and no UI.**
+- A run where every source fails exits non-zero, so `systemctl --failed` surfaces it. A partial failure stays successful and appears under *Sources unavailable*.
+
+**Why no URL yet:** `changedetection.io` has no authentication, so the only safe surface today is loopback (ADR-017). Bolting a viewer on now would mean building auth, tenancy and sessions to look at a file one user already receives. Email delivery is the next step for the product; a viewer is a convenience, not the product.
+
+**Revisit if:** a customer asks to log in rather than read an email, or a second tenant needs its own brief.
+
 ---
 
 ## Open questions

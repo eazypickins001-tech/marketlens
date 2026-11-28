@@ -1,0 +1,17 @@
+[Unit]
+Description=MarketLens weekly competitive brief
+Documentation=https://github.com/eazypickins001-tech/marketlens
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/marketlens/app
+Environment=NODE_ENV=production
+# The brief exits non-zero when every configured source fails, so a broken
+# fetch shows up as a failed unit instead of a quiet empty email.
+ExecStart=/usr/bin/node --env-file=.env dist/src/brief.js examples/catalogue.csv examples/competitors.json
+TimeoutStartSec=900
+Nice=10
+StandardOutput=journal
+StandardError=journal
