@@ -73,6 +73,7 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 | [docs/ANALYTICS.md](docs/ANALYTICS.md) | PostHog Cloud rules, event schema, what must never be sent |
 | [docs/GROWTH-PLANS.md](docs/GROWTH-PLANS.md) | Coupon schema, codes, MRR reporting rules |
 | [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) | Licence obligations we must keep |
+| [docs/DEV-SETUP.md](docs/DEV-SETUP.md) | Node, Docker, keys, provider verification |
 | [docs/ICP-LIST.md](docs/ICP-LIST.md) | The 10 named targets (Phase 0 deliverable) |
 | [docs/TEST-CORPUS.md](docs/TEST-CORPUS.md) | 5 public storefronts used to prove the matcher |
 

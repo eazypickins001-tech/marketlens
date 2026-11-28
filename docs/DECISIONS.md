@@ -89,6 +89,28 @@ Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a 
 **Never** deploy to 178.18.246.145.
 **Revisit if:** Workers Paid + R2 exceeds the cost of a VPS, or Watch reliability demands a dedicated box earlier than Phase 3.
 
+## ADR-016 — Rank providers behind one interface; Serper is the default
+**Accepted 2026-11-28.** Implements the "have both, choose" requirement without forking code.
+
+```
+SerpProvider.fetchSerp({ keyword, location, language, depth }) -> SerpResult[]
+  ├── serper      POST google.serper.dev, X-API-KEY, ~2.5 s
+  └── dataforseo  HTTP Basic, live ($2.00/1k, ~5 s) or queue ($0.60/1k, ~5 min)
+```
+
+Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MODE=queue|live`.
+
+**Verified on this account, 2026-11-28**
+- Serper: 7–8 clean organic URLs for "led bulb kigali", ~2.5 s.
+- DataForSEO: credentials valid, balance $1.00, timezone Africa/Kigali — but **every organic result is a `google.com/goto` redirect with `domain=google.com`**, in Rwanda *and* Kenya, on desktop profile too. A redirect cannot be matched to a storefront, so no rank can be computed.
+
+**Consequences**
+1. **Serper is the rank provider.** DataForSEO stays wired for keyword volume, backlinks and audits, which it does correctly.
+2. The DataForSEO adapter now **throws** when a SERP contains organic items but zero usable URLs. Returning an empty list silently hid the problem and produced a "0 results" brief.
+3. Re-test DataForSEO rank URLs before any switch — the limitation may be account-plan specific, not permanent.
+
+**Cost note:** DataForSEO bills per 10 results, so `depth: 100` costs 10× `depth: 10`. The default is 10.
+
 ---
 
 ## Open questions

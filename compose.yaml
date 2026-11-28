@@ -1,6 +1,6 @@
 # Local prototype stack.
-# Rank deploys to Cloudflare (see ADR-015); this compose file is for facts,
-# the Watch engine, and the brief service.
+# Rank deploys to Cloudflare (ADR-015); this compose file is for facts and the
+# Watch engine. Docker is required — see docs/DEV-SETUP.md.
 
 name: marketlens
 
@@ -33,11 +33,25 @@ services:
     environment:
       PORT: "5000"
       BASE_URL: http://localhost:5000
-      PLAYWRIGHT_DRIVER_URL: ""
+      # JS-rendered product pages need the browser service below.
+      PLAYWRIGHT_DRIVER_URL: ws://sockpuppetbrowser:3000
     ports:
       - "127.0.0.1:5000:5000"
     volumes:
       - cdata:/datastore
+
+  sockpuppetbrowser:
+    # Headless Chrome driver used by changedetection.io for JS sites.
+    # Without it, most e-commerce product pages return an empty shell.
+    image: dgtlmoon/sockpuppetbrowser:latest
+    restart: unless-stopped
+    environment:
+      SCREEN_WIDTH: "1920"
+      SCREEN_HEIGHT: "1024"
+      MAX_CONCURRENT_CHROME_PROCESSES: "4"
+    cap_add:
+      - SYS_ADMIN
+    shm_size: 1024mb
 
 volumes:
   pgdata:
