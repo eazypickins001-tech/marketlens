@@ -6,9 +6,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/marketlens/web
+WorkingDirectory=/opt/marketlens/app/web
 Environment=NODE_ENV=production
-# Configuration is read by Next.js from /opt/marketlens/web/.env.local
+# Configuration is read by Next.js from /opt/marketlens/app/web/.env.local
 ExecStart=/usr/bin/npm start
 Restart=on-failure
 RestartSec=5

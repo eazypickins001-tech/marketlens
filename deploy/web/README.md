@@ -13,13 +13,13 @@ changing this.
 
 | Path | Purpose |
 |---|---|
-| `/opt/marketlens/web` | the app |
-| `/opt/marketlens/web/.env.local` | secrets and config (Next reads this itself) |
+| `/opt/marketlens/app/web` | the app |
+| `/opt/marketlens/app/web/.env.local` | secrets and config (Next reads this itself) |
 
 ## Required configuration
 
 ```bash
-cat > /opt/marketlens/web/.env.local <<EOF
+cat > /opt/marketlens/app/web/.env.local <<EOF
 DATABASE_URL=postgres://marketlens:<password>@127.0.0.1:5433/marketlens
 TENANT_KEY=ajira
 AUTH_SECRET=$(openssl rand -base64 48)
@@ -28,7 +28,7 @@ COOKIE_SECURE=false
 RESEND_API_KEY=
 BRIEF_MAIL_FROM=MarketLens <brief@ajira.online>
 EOF
-chmod 600 /opt/marketlens/web/.env.local
+chmod 600 /opt/marketlens/app/web/.env.local
 ```
 
 - `ALLOWED_EMAILS` is a comma-separated allowlist. **Empty locks everyone out** — deliberately, so a missing value cannot expose the portal.
@@ -41,9 +41,9 @@ chmod 600 /opt/marketlens/web/.env.local
 ## Build and run
 
 ```bash
-cd /opt/marketlens/web
+cd /opt/marketlens/app/web
 npm ci && npm run build
-install -m 644 /opt/marketlens/web/deploy/../../deploy/web/marketlens-web.service /etc/systemd/system/
+install -m 644 ../deploy/web/marketlens-web.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now marketlens-web.service
 systemctl status marketlens-web --no-pager -n 5
