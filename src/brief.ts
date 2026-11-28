@@ -345,10 +345,10 @@ async function main(): Promise<void> {
   console.log(`\nfetched     ${competitorItems.length}/${competitorsFile.competitors.length} sources`);
   console.log(`prices      ${prices.map((p) => `${p.label}=${p.amount} ${p.currency} (${p.source})`).join(', ') || 'none'}`);
   console.log(
-    `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${applied.counts.unmatched} unmatched`,
+    `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${unmatched.length} unmatched`,
   );
   console.log(`findings    ${findings.length}`);
-  console.log(`failures    ${failures.length}${applied.rejected > 0 ? ` Â· ${applied.rejected} pair(s) previously rejected` : ''}`);
+  console.log(`failures    ${failures.length}${applied.rejected > 0 ? `, ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
   console.log(
     `store       ${store.kind}${
@@ -358,7 +358,7 @@ async function main(): Promise<void> {
     }`,
   );
   if (pending.length > 0) {
-    console.log(`pending     ${pending.length} â†’ review with: node dist/src/confirm.js list`);
+    console.log(`pending     ${pending.length} - review with: node dist/src/confirm.js list`);
   }
 }
 

@@ -34,12 +34,12 @@ function loadSources(): SourceRef[] {
 
 function describe(entry: PendingEntry, index: number): string {
   if (entry.method === 'unmatched') {
-    return `  ${index}. ${entry.label}\n     UNMATCHED — no competitor page could be identified\n`;
+    return `  ${index}. ${entry.label}\n     UNMATCHED - no competitor page could be identified\n`;
   }
   return (
     `  ${index}. ${entry.label}\n` +
-    `     ↔ ${entry.competitor}\n` +
-    `     tier ${entry.tier} · ${entry.method} · confidence ${entry.confidence.toFixed(2)}\n`
+    `     vs ${entry.competitor}\n` +
+    `     tier ${entry.tier} | ${entry.method} | confidence ${entry.confidence.toFixed(2)}\n`
   );
 }
 
@@ -64,10 +64,10 @@ async function main(): Promise<void> {
       pending.forEach((entry, position) => console.log(describe(entry, position + 1)));
       if (sources.length > 0) {
         console.log('Sources used in the last run:');
-        sources.forEach((source, position) => console.log(`  ${position + 1}. ${source.name} — ${source.url}`));
-        console.log('\nCommands: approve <n> · reject <n> "reason" · link <n> <source> · ignore <n>');
+        sources.forEach((source, position) => console.log(`  ${position + 1}. ${source.name} - ${source.url}`));
+        console.log('\nCommands: approve <n> | reject <n> "reason" | link <n> <source> | ignore <n>');
       } else {
-        console.log('\nCommands: approve <n> · reject <n> "reason" · ignore <n>');
+        console.log('\nCommands: approve <n> | reject <n> "reason" | ignore <n>');
       }
       return;
     }
@@ -114,7 +114,7 @@ async function main(): Promise<void> {
         decidedAt: new Date().toISOString(),
       });
       await store.setPending(remaining());
-      console.log(`Linked: ${entry.label} → ${source.name}`);
+      console.log(`Linked: ${entry.label} -> ${source.name}`);
       console.log(`${remaining().length} item(s) still pending. Re-run the brief to apply.`);
       return;
     }
@@ -138,7 +138,7 @@ async function main(): Promise<void> {
     });
 
     await store.setPending(remaining());
-    console.log(`${command === 'approve' ? 'Confirmed' : 'Rejected'}: ${entry.label} ↔ ${entry.competitor}`);
+    console.log(`${command === 'approve' ? 'Confirmed' : 'Rejected'}: ${entry.label} vs ${entry.competitor}`);
     console.log(`${remaining().length} item(s) still pending. Re-run the brief to apply.`);
   } finally {
     await store.close();
