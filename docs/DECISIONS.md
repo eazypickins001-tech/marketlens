@@ -128,6 +128,9 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 
 **Host load at deployment time (2026-11-28):** 17 containers, ~2.6 GB resident, 4.4 GB available of 7.8 GB.
 
+**Deployed 2026-11-28:** both containers `Up`, `HTTP 200` on `127.0.0.1:5001`, `changedetection` 114.6 MiB / 320 MiB, `sockpuppetbrowser` 69.4 MiB / 1024 MiB, host still had 4.2 GB available.
+**Image source:** Docker Hub (`dgtlmoon/…`), not `ghcr.io` — the first pull over the host's IPv6 route failed with `connection reset by peer` at 141/386 MB.
+
 **Exit trigger:** any sustained memory pressure on the host, or a dedicated VPS becoming available. Then move per `deploy/watch/README.md` and raise the caps.
 
 **Unresolved:** 84.247.129.45's firewall. If Contabo console access appears, this ADR can be revisited — the compose file is already portable.
