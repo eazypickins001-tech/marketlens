@@ -76,6 +76,28 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 | [docs/ICP-LIST.md](docs/ICP-LIST.md) | The 10 named targets (Phase 0 deliverable) |
 | [docs/TEST-CORPUS.md](docs/TEST-CORPUS.md) | 5 public storefronts used to prove the matcher |
 
+## Dev quickstart
+
+Requires Node >= 22. There are **no runtime dependencies** — TypeScript is a dev dependency only.
+
+```bash
+npm install
+npm test      # 37 tests: normalisation, matching, rules, narrative
+npm run demo  # facts -> rules -> narrative with a fake LLM, no network
+```
+
+`npm run demo` prints a brief built purely from findings, then a deliberately hallucinating LLM being rejected by the validator and replaced by the deterministic template.
+
+What runs where right now:
+
+| Piece | State |
+|---|---|
+| Deterministic core (normalise, match, rules, narrative) | ✅ built + tested |
+| `db/001_init.sql` facts schema | ✅ written |
+| `compose.yaml` (Postgres + Watch engine) | ✅ written |
+| Rank → Cloudflare free | ⏳ not deployed yet |
+| Watch locally | ⚠️ **Docker is not installed on this machine.** Use Docker Desktop, or changedetection.io's `pip install changedetection.io` path |
+
 ## Explicitly out of scope (v1)
 
 WhatsApp, invoicing, receipt OCR, booking, ERP, Laravel, Kubernetes, native mobile, a second SEO brand. Adding any of these is a re-plan — see `DEFINITION-OF-DONE.md#non-goals`.

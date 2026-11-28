@@ -1,0 +1,44 @@
+# Local prototype stack.
+# Rank deploys to Cloudflare (see ADR-015); this compose file is for facts,
+# the Watch engine, and the brief service.
+
+name: marketlens
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marketlens
+      POSTGRES_PASSWORD: marketlens
+      POSTGRES_DB: marketlens
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketlens -d marketlens"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  changedetection:
+    # Watch engine: Apache-2.0. See docs/THIRD-PARTY-NOTICES.md.
+    image: ghcr.io/dgtlmoon/changedetection.io:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "5000"
+      BASE_URL: http://localhost:5000
+      PLAYWRIGHT_DRIVER_URL: ""
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - cdata:/datastore
+
+volumes:
+  pgdata:
+  cdata:
