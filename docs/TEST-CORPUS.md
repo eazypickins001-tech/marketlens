@@ -55,19 +55,33 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 
 ## Probe log
 
-### 2026-11-28 — first pass
+### 2026-11-28 — plain HTTP client (residential IP)
 
 | Store | HTTP | Bytes | Note |
 |---|---|---|---|
-| sahasraelectronics.rw | 200 | 55,227 | **Usable.** Live, static-ish, price present |
-| migro.co.rw | 500 | 7,309 | Site over bandwidth quota (`509 Bandwidth Limit Exceeded` page). Unusable |
-| kigalidiscount.com | 429 | 18 | Shopify rate-limit / bot protection |
-| murukali.com | 429 | 18 | Shopify rate-limit / bot protection |
+| sahasraelectronics.rw | 200 | 55,227 | Live |
+| migro.co.rw | 500 | 7,309 | Over bandwidth quota (`509 Bandwidth Limit Exceeded` page) |
+| kigalidiscount.com | 429 | 18 | Shopify bot protection |
+| murukali.com | 429 | 18 | Shopify bot protection |
 
-**Implication:** anti-bot handling is not an edge case here — two of the four
-candidates refuse a normal client outright. Watch must fetch through the
-browser service, with realistic headers and per-domain backoff. A 429 is a
-"try later", never a price movement.
+### 2026-11-28 — Chrome via sockpuppetbrowser (server IP, Contabo)
+
+| Store | HTTP | Rendered bytes | Prices via regex | Note |
+|---|---|---|---|---|
+| sahasraelectronics.rw | 200 | 53,915 | 0 | Renders; price not in `5,000 Rwf` form |
+| kigalidiscount.com | 200 | 377,833 | 0 | Renders; price not currency-suffixed |
+| murukali.com | 200 | 1,265,127 | 4 | `5000 Rwf`, `50,000 Rwf` — **chain confirmed** |
+
+**Two findings that change the plan**
+
+1. **IP reputation, not the browser, decides the 429.** The same Shopify pages
+   that returned 429 to the residential IP returned 200 to the Contabo IP.
+   Anti-bot is therefore a per-host, per-IP risk to be monitored — not a fixed
+   browser problem.
+2. **A currency-suffixed regex is not enough.** Two of three pages render a
+   price that has no adjacent currency token. Extraction needs a DOM-aware
+   path (schema.org `offers.price` / meta tags first), with a currency-anchored
+   text scan as the fallback. See `src/core/price.ts`.
 
 ---
 

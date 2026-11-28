@@ -1,11 +1,11 @@
-# MarketLens
+﻿# MarketLens
 
 **Competitive intelligence for e-commerce: what your market ranks for, what it charges, and what changed this week.**
 
 Part of the Ajira suite. Africa-first, global-ready.
 
 - **Site (planned):** https://marketlens.ajira.online
-- **Status:** Phase 0 — decisions and access. **No product code written yet.**
+- **Status:** Phase 0 â€” decisions and access. **No product code written yet.**
 - **Repo:** private
 
 ---
@@ -14,26 +14,26 @@ Part of the Ajira suite. Africa-first, global-ready.
 
 One weekly brief. Two modules behind it.
 
-1. **Watch** — what competitors charge, when it changed, and what it means.
-2. **Rank** — where you rank for the keywords that make money, and who overtook you.
+1. **Watch** â€” what competitors charge, when it changed, and what it means.
+2. **Rank** â€” where you rank for the keywords that make money, and who overtook you.
 
 Sell either module. Market the pair. One buyer, one email.
 
 ---
 
-## Non-negotiable architecture rule: Facts → Rules → Narrative
+## Non-negotiable architecture rule: Facts â†’ Rules â†’ Narrative
 
 The LLM is **never allowed to compute a number.**
 
 ```
 FACTS      price_history, serp_position, matches     deterministic, stored, replayable
-   ↓
-RULES      PRICE_DROP>5%, COMPETITOR_OVERTAKES_US…   deterministic, versioned, tested
-   ↓
+   â†“
+RULES      PRICE_DROP>5%, COMPETITOR_OVERTAKES_USâ€¦   deterministic, versioned, tested
+   â†“
 NARRATIVE  prose that must cite finding IDs          LLM, validated, template fallback
 ```
 
-- No findings → **no LLM call.** Cost scales with value, and invented urgency is impossible.
+- No findings â†’ **no LLM call.** Cost scales with value, and invented urgency is impossible.
 - Every number in the output must exist in the input. The validator rejects and regenerates; if it still fails, a deterministic template is used.
 - This is ADR-010. It is not negotiable per-feature.
 
@@ -43,8 +43,8 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 
 | Asset | What it gives us | Catch |
 |---|---|---|
-| `eazypickins001-tech/changedetection.io` — fork of `dgtlmoon/changedetection.io` | **Apache-2.0**, 36.1k★. The Watch engine: per-element monitoring, price extraction, price history, restock detection, notifiers, REST API, Docker | Commercial-resale safe. Not a differentiator on its own |
-| `eazypickins001-tech/open-seo` — fork of `every-app/open-seo` | **MIT**, 29.1k★. Keyword research, rank tracking, backlinks, site audit, AI visibility, MCP | Upstream hosts it at $10/mo. Commodity |
+| `eazypickins001-tech/changedetection.io` â€” fork of `dgtlmoon/changedetection.io` | **Apache-2.0**, 36.1kâ˜…. The Watch engine: per-element monitoring, price extraction, price history, restock detection, notifiers, REST API, Docker | Commercial-resale safe. Not a differentiator on its own |
+| `eazypickins001-tech/open-seo` â€” fork of `every-app/open-seo` | **MIT**, 29.1kâ˜…. Keyword research, rank tracking, backlinks, site audit, AI visibility, MCP | Upstream hosts it at $10/mo. Commodity |
 
 **The moat is not the code.** It is the confirmed match graph + accumulated price history + the bundle + local payment rails. See `docs/ANALYSIS.md`.
 
@@ -53,9 +53,9 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 ## Reality check before any code
 
 - OpenSEO is a **Cloudflare Workers** app (Vite + wrangler + Drizzle + D1, Postgres via Hyperdrive) and ships `compose.yaml` for Docker self-host. **It cannot run on Vercel** without a rewrite.
-- It therefore deploys to **Cloudflare's free plan at $0** — no rewrite, no server bill. Vercel was wrong twice: Hobby is non-commercial, and the app cannot run there.
+- It therefore deploys to **Cloudflare's free plan at $0** â€” no rewrite, no server bill. Vercel was wrong twice: Hobby is non-commercial, and the app cannot run there.
 - changedetection.io is **Python**, runs on Docker, needs a real scheduler and a browser for hard targets. It **cannot** run on Workers.
-- So the split is: Rank → Cloudflare free · Watch → Docker locally · Contabo (~$7–9/mo) only when Watch must be always-on for paying customers. Never 178.18.246.145 — that box serves FleetOps for a live customer.
+- So the split is: Rank â†’ Cloudflare free Â· Watch â†’ Docker locally Â· Contabo (~$7â€“9/mo) only when Watch must be always-on for paying customers. Never 178.18.246.145 â€” that box serves FleetOps for a live customer.
 - Price data: **DataForSEO** ($0.60/1k standard queue) is the only provider covering keyword volume, backlinks and audits. **Serper** ($1/1k, 2,500 free) covers rank checks only.
 
 ---
@@ -64,11 +64,11 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 
 | Doc | Purpose |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | Phases 0–5, scope, exit criteria |
+| [ROADMAP.md](ROADMAP.md) | Phases 0â€“5, scope, exit criteria |
 | [docs/DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md) | What "done" means, phase by phase, plus kill criteria |
 | [docs/ANALYSIS.md](docs/ANALYSIS.md) | Market, competitors, licence traps, moat, unit economics, risks |
 | [docs/MARKETING.md](docs/MARKETING.md) | Positioning, ICP, pricing, coupon offers, country tiers, 30/60/90 |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | ADR-001 … ADR-013 |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | ADR-001 â€¦ ADR-013 |
 | [docs/MATCHING.md](docs/MATCHING.md) | Deterministic matching tiers, confirm flow, feedback loop |
 | [docs/ANALYTICS.md](docs/ANALYTICS.md) | PostHog Cloud rules, event schema, what must never be sent |
 | [docs/GROWTH-PLANS.md](docs/GROWTH-PLANS.md) | Coupon schema, codes, MRR reporting rules |
@@ -79,11 +79,11 @@ NARRATIVE  prose that must cite finding IDs          LLM, validated, template fa
 
 ## Dev quickstart
 
-Requires Node >= 22. There are **no runtime dependencies** — TypeScript is a dev dependency only.
+Requires Node >= 22. There are **no runtime dependencies** â€” TypeScript is a dev dependency only.
 
 ```bash
 npm install
-npm test      # 37 tests: normalisation, matching, rules, narrative
+npm test      # normalisation, price extraction, matching, rules, narrative
 npm run demo  # facts -> rules -> narrative with a fake LLM, no network
 ```
 
@@ -93,12 +93,12 @@ What runs where right now:
 
 | Piece | State |
 |---|---|
-| Deterministic core (normalise, match, rules, narrative) | ✅ built + tested |
-| `db/001_init.sql` facts schema | ✅ written |
-| `compose.yaml` (Postgres + Watch engine) | ✅ written |
-| Rank → Cloudflare free | ⏳ not deployed yet |
-| Watch locally | ⚠️ **Docker is not installed on this machine.** Use Docker Desktop, or changedetection.io's `pip install changedetection.io` path |
+| Deterministic core (normalise, match, rules, narrative) | âœ… built + tested |
+| `db/001_init.sql` facts schema | âœ… written |
+| `compose.yaml` (Postgres + Watch engine) | âœ… written |
+| Rank â†’ Cloudflare free | â³ not deployed yet |
+| Watch locally | âš ï¸ **Docker is not installed on this machine.** Use Docker Desktop, or changedetection.io's `pip install changedetection.io` path |
 
 ## Explicitly out of scope (v1)
 
-WhatsApp, invoicing, receipt OCR, booking, ERP, Laravel, Kubernetes, native mobile, a second SEO brand. Adding any of these is a re-plan — see `DEFINITION-OF-DONE.md#non-goals`.
+WhatsApp, invoicing, receipt OCR, booking, ERP, Laravel, Kubernetes, native mobile, a second SEO brand. Adding any of these is a re-plan â€” see `DEFINITION-OF-DONE.md#non-goals`.
