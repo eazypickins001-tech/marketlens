@@ -111,12 +111,15 @@ The brief lists pairs it is not confident about. Decisions persist and are honou
 node dist/src/confirm.js list
 node dist/src/confirm.js approve 2
 node dist/src/confirm.js reject 3 "pack size differs"
+node dist/src/confirm.js link 3 1        # attach an unmatched row to a fetched source
+node dist/src/confirm.js ignore 4        # stop asking about this row
 node --env-file-if-exists=.env dist/src/brief.js --no-fetch
 ```
 
 - **Approve** promotes a pair to alertable with `method=human`, even if the matcher would never have proposed it.
-- **Reject** removes it permanently; it is never offered again.
-- Every decision is stored in `data/decisions.json` — this is the confirmed match graph, and the only compounding asset in the product.
+- **Link** attaches a catalogue row the matcher could not identify to a competitor page that was actually fetched. Stored as `confirmed`, marked `method=linked`.
+- **Reject / Ignore** remove it permanently; it is never offered again.
+- Every decision is stored in the store (JSON or Postgres) — this is the confirmed match graph, and the only compounding asset in the product.
 
 What runs where right now:
 

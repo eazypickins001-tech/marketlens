@@ -169,6 +169,21 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Live finding:** the Xiaomi catalogue row lands in *unmatched*, not the confirm queue, because that page exposes no `brand` and tier 3 requires brand equality. Two options at the next milestone: loosen tier 3 to title-only at lower confidence, or let a human link unmatched rows manually. Manual linking is safer and also grows the match graph.
 
+## ADR-020 — Unmatched rows are linkable by hand, not guessed
+**Accepted 2026-11-28.** Triggered by the first live run: a Xiaomi product went to *unmatched* because its page exposes no `brand`, and tier 3 requires brand equality.
+
+**Decision:** keep the matcher strict, and let a human attach the row.
+
+- Unmatched rows enter the confirm queue with `method = "unmatched"`, `tier = 4`, `competitorItemId = ""`.
+- `confirm.js link <row> <source>` records a `confirmed` decision for that pair. The brief then creates the match with `method = "linked"` — provenance survives, it is never relabelled as a plain approval.
+- `confirm.js ignore <row>` records a rejection against the empty target. Those rows stop being offered, and stay untracked.
+- The chosen source must be a URL fetched in the last run, so `link` can only point at something we can actually monitor. `data/sources.json` records what was fetched.
+- `approve`/`reject` on an unmatched row is a clear error, not a silent no-op.
+
+**Why not loosen tier 3:** that trades precision for coverage, and precision is the product. A wrong link produces a confident wrong alert.
+
+**Revisit if:** linking is used on more than ~20% of a catalogue — that means the matcher, or the data the pages expose, is the problem.
+
 ---
 
 ## Open questions

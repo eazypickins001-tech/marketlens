@@ -92,7 +92,29 @@ Precision is measured by sampling and manual review, per tier. If auto-accepted 
 
 ---
 
-## 8. Explicit non-goals (Phase 1)
+## 8. Manual linking (ADR-020)
+
+Some pages publish neither a brand nor a usable title. Those rows go to
+`unmatched` — and now to the queue, with `method = "unmatched"`.
+
+```
+confirm.js list                       # shows pairs to approve and rows to link
+confirm.js link 3 1                   # row 3 → source 1 from the last run
+confirm.js ignore 4                   # stop asking about row 4
+```
+
+A link is stored as a `confirmed` decision, so it is permanent and counts in the
+match graph. The brief recreates it each run with `method = "linked"`.
+
+**Rule:** a link may only target a URL fetched in the last run (`data/sources.json`).
+Pointing at a page we do not monitor would create an alert that can never fire.
+
+**Why this instead of loosening tier 3:** precision. A wrong link yields a
+confident wrong alert, which is worse than an honest gap.
+
+---
+
+## 9. Explicit non-goals (Phase 1)
 
 - Tier-4 automatic matching
 - Cross-lingual matching

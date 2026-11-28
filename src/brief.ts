@@ -21,6 +21,7 @@ import { parseCatalogue } from './ingest/csv.js';
 import { createCdpFetcher, isHttpOk } from './providers/browser.js';
 import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRow } from './render/brief.js';
 import { applyDecisions } from './confirm/apply.js';
+import { applyLinks, ignoredCatalogueIds, sourcesOf } from './core/link.js';
 import { createStore } from './store/index.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
@@ -45,6 +46,7 @@ interface Cli {
   statePath: string;
   decisionsPath: string;
   pendingPath: string;
+  sourcesPath: string;
   noFetch: boolean;
 }
 
@@ -85,6 +87,7 @@ function parseCli(argv: string[]): Cli {
     decisionsPath:
       typeof flags.get('decisions') === 'string' ? (flags.get('decisions') as string) : 'data/decisions.json',
     pendingPath: typeof flags.get('pending') === 'string' ? (flags.get('pending') as string) : 'data/pending.json',
+    sourcesPath: typeof flags.get('sources') === 'string' ? (flags.get('sources') as string) : 'data/sources.json',
     noFetch:
       flags.get('no-fetch') === true || /^(1|true|yes)$/i.test(process.env.NO_FETCH ?? ''),
   };
@@ -236,7 +239,24 @@ async function main(): Promise<void> {
 
   const batch = matchCatalogue(parsed.items, competitorItems);
   const decisions = await store.getDecisions();
-  const applied = applyDecisions(batch, decisions);
+
+  // Manual links are human-confirmed pairs the matcher never proposed.
+  const linked = applyLinks(decisions, parsed.items, competitorItems, [
+    ...batch.matches,
+    ...batch.ambiguous,
+  ]);
+  const linkedCatalogueIds = new Set(linked.map((match) => match.catalogueItemId));
+  const ignored = ignoredCatalogueIds(decisions);
+
+  const applied = applyDecisions(
+    { ...batch, matches: [...batch.matches, ...linked] },
+    decisions,
+  );
+
+  // A linked or deliberately ignored row is no longer "untracked".
+  const unmatched = batch.unmatched.filter(
+    (item) => !linkedCatalogueIds.has(item.id) && !ignored.has(item.id),
+  );
 
   const catalogueById = new Map<string, CatalogueItem>(parsed.items.map((item) => [item.id, item]));
   const competitorById = new Map<string, CompetitorItem>(competitorItems.map((item) => [item.id, item]));
@@ -281,15 +301,27 @@ async function main(): Promise<void> {
     method: match.method,
   }));
 
-  const pending = applied.ambiguous.map((match) => ({
-    catalogueItemId: match.catalogueItemId,
-    competitorItemId: match.competitorItemId,
-    label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
-    competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
-    tier: match.tier,
-    method: match.method,
-    confidence: match.confidence,
-  }));
+  const pending = [
+    ...applied.ambiguous.map((match) => ({
+      catalogueItemId: match.catalogueItemId,
+      competitorItemId: match.competitorItemId,
+      label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
+      competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
+      tier: match.tier,
+      method: match.method,
+      confidence: match.confidence,
+    })),
+    // Unmatched rows are linkable by hand instead of being silently dropped.
+    ...unmatched.map((item) => ({
+      catalogueItemId: item.id,
+      competitorItemId: '',
+      label: item.title,
+      competitor: '',
+      tier: 4,
+      method: 'unmatched',
+      confidence: 0,
+    })),
+  ];
 
   const html = renderBrief({
     tenantName: competitorsFile.tenantName,
@@ -298,13 +330,15 @@ async function main(): Promise<void> {
     findings,
     prices,
     confirm,
-    unmatched: applied.unmatched.map((item) => item.title),
+    unmatched: unmatched.map((item) => item.title),
     failures,
     ruleVersion: RULE_VERSION,
   });
 
   mkdirSync(dirname(cli.outPath), { recursive: true });
   writeFileSync(cli.outPath, html, 'utf8');
+  mkdirSync(dirname(cli.sourcesPath), { recursive: true });
+  writeFileSync(cli.sourcesPath, `${JSON.stringify(sourcesOf(competitorItems), null, 2)}\n`, 'utf8');
   await store.setPending(pending);
   await store.close();
 

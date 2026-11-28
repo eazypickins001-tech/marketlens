@@ -4,15 +4,47 @@
  *   node dist/src/confirm.js list
  *   node dist/src/confirm.js approve 2
  *   node dist/src/confirm.js reject 2 "pack size differs"
+ *   node dist/src/confirm.js link 3 1          # attach unmatched row 3 to source 1
+ *   node dist/src/confirm.js ignore 3          # stop asking about this row
  *
- * Reads the queue written by the last brief run, records a decision, and tells
- * you to re-run the brief. Works against the JSON store or Postgres.
+ * Works against the JSON store or Postgres.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+
+import type { PendingEntry } from './confirm/decisions.js';
+import { IGNORE_COMPETITOR, type SourceRef } from './core/link.js';
 import { createStore } from './store/index.js';
 
+const SOURCES_PATH = process.env.SOURCES_PATH ?? 'data/sources.json';
+
+function loadSources(): SourceRef[] {
+  if (!existsSync(SOURCES_PATH)) return [];
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(SOURCES_PATH, 'utf8'));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (row): row is SourceRef =>
+        !!row && typeof row === 'object' && typeof (row as SourceRef).url === 'string',
+    );
+  } catch {
+    return [];
+  }
+}
+
+function describe(entry: PendingEntry, index: number): string {
+  if (entry.method === 'unmatched') {
+    return `  ${index}. ${entry.label}\n     UNMATCHED — no competitor page could be identified\n`;
+  }
+  return (
+    `  ${index}. ${entry.label}\n` +
+    `     ↔ ${entry.competitor}\n` +
+    `     tier ${entry.tier} · ${entry.method} · confidence ${entry.confidence.toFixed(2)}\n`
+  );
+}
+
 async function main(): Promise<void> {
-  const [command = 'list', rawIndex, ...reasonParts] = process.argv.slice(2);
+  const [command = 'list', rawIndex, extra] = process.argv.slice(2);
 
   const store = await createStore({
     ...(process.env.DECISIONS_PATH ? { decisionsPath: process.env.DECISIONS_PATH } : {}),
@@ -27,18 +59,17 @@ async function main(): Promise<void> {
         console.log('Nothing is awaiting confirmation.');
         return;
       }
-      console.log(`${pending.length} pair(s) need a decision:\n`);
-      pending.forEach((entry, index) => {
-        console.log(`  ${index + 1}. ${entry.label}`);
-        console.log(`     â†” ${entry.competitor}`);
-        console.log(`     tier ${entry.tier} Â· ${entry.method} Â· confidence ${entry.confidence.toFixed(2)}\n`);
-      });
-      console.log('Approve: Â« confirm.js approve <n> Â»   Reject: Â« confirm.js reject <n> "reason" Â»');
+      const sources = loadSources();
+      console.log(`${pending.length} item(s) need a decision:\n`);
+      pending.forEach((entry, position) => console.log(describe(entry, position + 1)));
+      if (sources.length > 0) {
+        console.log('Sources used in the last run:');
+        sources.forEach((source, position) => console.log(`  ${position + 1}. ${source.name} — ${source.url}`));
+        console.log('\nCommands: approve <n> · reject <n> "reason" · link <n> <source> · ignore <n>');
+      } else {
+        console.log('\nCommands: approve <n> · reject <n> "reason" · ignore <n>');
+      }
       return;
-    }
-
-    if (command !== 'approve' && command !== 'reject') {
-      throw new Error(`unknown command "${command}" â€” use list, approve or reject`);
     }
 
     const index = Number(rawIndex);
@@ -47,22 +78,68 @@ async function main(): Promise<void> {
     }
 
     const entry = pending[index - 1];
-    if (!entry) throw new Error(`no pending entry at position ${index}`);
+    if (!entry) throw new Error(`no pending item at position ${index}`);
+    const remaining = () => pending.filter((_, position) => position !== index - 1);
+
+    if (command === 'ignore') {
+      await store.recordDecision({
+        catalogueItemId: entry.catalogueItemId,
+        competitorItemId: IGNORE_COMPETITOR,
+        status: 'rejected',
+        reason: 'ignored by operator',
+        decidedAt: new Date().toISOString(),
+      });
+      await store.setPending(remaining());
+      console.log(`Ignored: ${entry.label}. It will not be offered again.`);
+      return;
+    }
+
+    if (command === 'link') {
+      const sources = loadSources();
+      if (sources.length === 0) {
+        throw new Error(`no sources recorded; run the brief once so ${SOURCES_PATH} exists`);
+      }
+      const sourceIndex = Number(extra);
+      if (!Number.isInteger(sourceIndex) || sourceIndex < 1 || sourceIndex > sources.length) {
+        throw new Error(`pick a source between 1 and ${sources.length}`);
+      }
+      const source = sources[sourceIndex - 1];
+      if (!source) throw new Error(`no source at position ${sourceIndex}`);
+
+      await store.recordDecision({
+        catalogueItemId: entry.catalogueItemId,
+        competitorItemId: source.url,
+        status: 'confirmed',
+        reason: `linked manually to ${source.name}`,
+        decidedAt: new Date().toISOString(),
+      });
+      await store.setPending(remaining());
+      console.log(`Linked: ${entry.label} → ${source.name}`);
+      console.log(`${remaining().length} item(s) still pending. Re-run the brief to apply.`);
+      return;
+    }
+
+    if (entry.method === 'unmatched') {
+      throw new Error(
+        'this item has no competitor page yet — use "link <n> <source>" or "ignore <n>"',
+      );
+    }
+
+    if (command !== 'approve' && command !== 'reject') {
+      throw new Error(`unknown command "${command}" — use list, approve, reject, link or ignore`);
+    }
 
     await store.recordDecision({
       catalogueItemId: entry.catalogueItemId,
       competitorItemId: entry.competitorItemId,
       status: command === 'approve' ? 'confirmed' : 'rejected',
-      ...(command === 'reject' && reasonParts.length > 0 ? { reason: reasonParts.join(' ') } : {}),
+      ...(command === 'reject' && extra ? { reason: extra } : {}),
       decidedAt: new Date().toISOString(),
     });
 
-    // The resolved pair leaves the queue immediately.
-    const remaining = pending.filter((_, position) => position !== index - 1);
-    await store.setPending(remaining);
-
-    console.log(`${command === 'approve' ? 'Confirmed' : 'Rejected'}: ${entry.label} â†” ${entry.competitor}`);
-    console.log(`${remaining.length} pair(s) still pending. Re-run the brief to apply.`);
+    await store.setPending(remaining());
+    console.log(`${command === 'approve' ? 'Confirmed' : 'Rejected'}: ${entry.label} ↔ ${entry.competitor}`);
+    console.log(`${remaining().length} item(s) still pending. Re-run the brief to apply.`);
   } finally {
     await store.close();
   }

@@ -31,7 +31,9 @@ export function applyDecisions(batch: MatchBatch, decisions: DecisionStore): App
 
     if (decision?.status === 'confirmed') {
       confirmed += 1;
-      matches.push({ ...match, status: 'confirmed', confidence: 1, method: 'human' });
+      // A manual link keeps its provenance; an approval becomes "human".
+      const method = match.method === 'linked' ? 'linked' : 'human';
+      matches.push({ ...match, status: 'confirmed', confidence: 1, method });
       return;
     }
 
