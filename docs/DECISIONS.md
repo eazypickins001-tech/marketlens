@@ -282,6 +282,19 @@ ON CONFLICT DO NOTHING;
 
 **Revisit if:** a second payment rail is needed (local mobile money), or proration and invoices become support questions.
 
+## ADR-026 - Precision is measured, not asserted
+**Accepted 2026-11-29.**
+
+`npm run precision` runs the deterministic matcher over `test/fixtures/matching-corpus.json` and exits non-zero when **auto-accepted precision (tiers 1-2)** falls below 95%, the gate in `DEFINITION-OF-DONE.md`.
+
+**What it found immediately:** `Rice 1kg` and `Rice 1000 g` never matched, because titles normalised to `1kg` and `1000g`. Pack-size canonicalisation now converts single units to a base unit (`1kg` -> `1000g`, `1l` -> `1000ml`) before comparison. Multi-packs keep their `2 x` prefix, so `2 x 5kg` stays distinct from `10kg`.
+
+Current result: 13 cases, 8 true pairs, precision 100%, recall 100%, 7 auto-accepted pairs at 100%.
+
+**Honest limit:** the 13 cases were written by the same person who wrote the matcher. This is a **regression gate**, not market evidence. The Phase 1 exit criterion stays unmet until the corpus contains human-labelled pairs from real storefronts, which is why the fixture is a plain JSON file anyone can extend.
+
+**Revisit if:** the gate passes on 100+ real labelled pairs. At that point the number means something.
+
 ---
 
 ## Open questions

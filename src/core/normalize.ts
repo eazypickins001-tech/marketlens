@@ -76,14 +76,33 @@ export function normalizeText(input: string): string {
 }
 
 /**
+ * Canonicalise single pack units so "1kg" and "1000 g" produce identical text.
+ * Multi-packs keep their "2 x" prefix, so "2 x 5kg" stays distinct from "10kg".
+ */
+function canonicalUnits(text: string): string {
+  return text.replace(
+    /(\d+(?:\.\d+)?)(kg|g|mg|ml|l)\b/g,
+    (_match, raw: string, unit: string) => {
+      const value = Number(raw);
+      if (!Number.isFinite(value)) return _match;
+      const base = unit === 'kg' ? value * 1000 : unit === 'l' ? value * 1000 : unit === 'mg' ? value / 1000 : value;
+      const target = unit === 'ml' || unit === 'l' ? 'ml' : 'g';
+      return `${Number(base.toFixed(3))}${target}`;
+    },
+  );
+}
+
+/**
  * Normalised title used for exact (tier 2) comparison.
  * Removes promo noise and percentages, and unifies "500 ml" with "500ml".
  */
 export function normalizeTitle(input: string): string {
   const withoutPercent = input.replace(/-?\d+(?:[.,]\d+)?\s*%/g, ' ');
-  const text = normalizeText(withoutPercent).replace(
-    /(\d)\s+(ml|l|lt|g|kg|mg|pcs|pc|piece|pieces|pack)\b/g,
-    '$1$2',
+  const text = canonicalUnits(
+    normalizeText(withoutPercent).replace(
+      /(\d)\s+(ml|l|lt|g|kg|mg|pcs|pc|piece|pieces|pack)\b/g,
+      '$1$2',
+    ),
   );
 
   return text

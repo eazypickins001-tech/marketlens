@@ -1,0 +1,87 @@
+[
+  {
+    "name": "exact GTIN",
+    "note": "Structured identifier beats every heuristic.",
+    "catalogue": { "id": "c1", "gtin": "6934177791421", "brand": "Xiaomi", "title": "Mi LED Smart Bulb", "price": 39000, "currency": "RWF" },
+    "competitor": { "id": "k1", "competitorId": "shop", "url": "https://a.rw/1", "gtin": "6934177791421", "brand": "Xiaomi", "title": "Complete different wording", "price": 35000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "exact SKU",
+    "catalogue": { "id": "c2", "sku": "KDL-XM-BULB-1", "brand": "Xiaomi", "title": "Mi LED Smart Bulb", "price": 39000, "currency": "RWF" },
+    "competitor": { "id": "k2", "competitorId": "shop", "url": "https://a.rw/2", "sku": "kdl xm bulb 1", "brand": "Xiaomi", "title": "Other", "price": 35000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "brand and title differ only in case and punctuation",
+    "catalogue": { "id": "c3", "brand": "Coca-Cola", "title": "Coca-Cola 500 ML", "price": 1200, "currency": "RWF" },
+    "competitor": { "id": "k3", "competitorId": "shop", "url": "https://a.rw/3", "brand": "Coca Cola", "title": "coca cola 500ml", "price": 1100, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "promo noise in the competitor title",
+    "catalogue": { "id": "c4", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black", "price": 200000, "currency": "RWF" },
+    "competitor": { "id": "k4", "competitorId": "shop", "url": "https://a.rw/4", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black -20% SALE", "price": 195000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "same product, competitor adds a generic word",
+    "note": "Tier 3, so it must be confirmed before it alerts.",
+    "catalogue": { "id": "c5", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black", "price": 200000, "currency": "RWF" },
+    "competitor": { "id": "k5", "competitorId": "shop", "url": "https://a.rw/5", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black Smartphone", "price": 195000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "pack size written differently",
+    "note": "1kg and 1000 g are the same product.",
+    "catalogue": { "id": "c6", "brand": "Kabuye", "title": "Rice 1kg Premium", "price": 1500, "currency": "RWF" },
+    "competitor": { "id": "k6", "competitorId": "shop", "url": "https://a.rw/6", "brand": "Kabuye", "title": "Rice 1000 g Premium", "price": 1600, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "same brand and title, price within 3x",
+    "catalogue": { "id": "c7", "brand": "Bralirwa", "title": "Primus 500ml", "price": 1200, "currency": "RWF" },
+    "competitor": { "id": "k7", "competitorId": "shop", "url": "https://a.rw/7", "brand": "Bralirwa", "title": "Primus 500ml", "price": 1000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  },
+  {
+    "name": "identical title, different brand",
+    "note": "The classic false positive. A shared name is not a shared product.",
+    "catalogue": { "id": "c8", "brand": "Tecno", "title": "Spark 20 128GB", "price": 150000, "currency": "RWF" },
+    "competitor": { "id": "k8", "competitorId": "shop", "url": "https://a.rw/8", "brand": "Infinix", "title": "Spark 20 128GB", "price": 145000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": false
+  },
+  {
+    "name": "price ratio above 3x",
+    "note": "Probably a different variant or a bundle.",
+    "catalogue": { "id": "c9", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black", "price": 50000, "currency": "RWF" },
+    "competitor": { "id": "k9", "competitorId": "shop", "url": "https://a.rw/9", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black Phone Bundle", "price": 300000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": false
+  },
+  {
+    "name": "incompatible pack sizes",
+    "catalogue": { "id": "c10", "brand": "Kabuye", "title": "Rice 1kg Premium", "price": 1500, "currency": "RWF" },
+    "competitor": { "id": "k10", "competitorId": "shop", "url": "https://a.rw/10", "brand": "Kabuye", "title": "Rice 5kg Premium", "price": 6000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": false
+  },
+  {
+    "name": "same brand, unrelated product",
+    "catalogue": { "id": "c11", "brand": "Samsung", "title": "Galaxy A15 128GB Black", "price": 200000, "currency": "RWF" },
+    "competitor": { "id": "k11", "competitorId": "shop", "url": "https://a.rw/11", "brand": "Samsung", "title": "Samsung 55 inch 4K Television", "price": 600000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": false
+  },
+  {
+    "name": "competitor page exposes no brand",
+    "note": "Seen live on kigalidiscount. Currently unmatched: a human links it. Documents the known gap, not a bug.",
+    "catalogue": { "id": "c12", "brand": "Xiaomi", "title": "Mi LED Smart Bulb White and Color", "price": 39000, "currency": "RWF" },
+    "competitor": { "id": "k12", "competitorId": "shop", "url": "https://a.rw/12", "brand": null, "title": "Mi LED Smart Bulb White and Color", "price": 35000, "currency": "RWF", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": false
+  },
+  {
+    "name": "different currency, similar title",
+    "note": "Price cannot be compared, so tier 3 accepts with confirmation rather than guessing.",
+    "catalogue": { "id": "c13", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black", "price": 200000, "currency": "RWF" },
+    "competitor": { "id": "k13", "competitorId": "shop", "url": "https://a.rw/13", "brand": "Samsung", "title": "Samsung Galaxy A15 128GB Black", "price": 200, "currency": "USD", "inStock": true, "capturedAt": "2026-11-29T00:00:00Z" },
+    "expected": true
+  }
+]

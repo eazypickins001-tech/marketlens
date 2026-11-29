@@ -57,7 +57,7 @@ Matching is a product surface, not a helper function. Done means:
 | Phase | Done when |
 |---|---|
 | 0 | Both engines run locally; ADRs accepted; ICP list + test corpus filled; notices file current |
-| 1 | Matcher ≥95% precision on corpus, 0 unconfirmed alerts; 2 weeks unattended; brief readable in <3 min; cost/tenant known |
+| 1 | `npm run precision` green: matcher >=95% precision on 100+ labelled real pairs, 0 unconfirmed alerts; 2 weeks unattended; brief readable in <3 min; cost/tenant known |
 | 2 | ≥3 stores reading weekly by choice; ≥1 names a price; all "no"s documented |
 | 3 | 10 paying **at list price**; list-price MRR ≥ $190; churn <10%; COGS <20%; support <2h/tenant/month |
 | 4 | ≥5 tenants import 50+ SKUs; scrape success >95%; 90 days price history |
