@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server';
 
 import { planOf } from '@/lib/plans';
 import { verifyStripeSignature } from '@/lib/stripe';
-import { activateFromCheckout, applyStripeUpdate } from '@/lib/subscription';
+import { activateSubscription, applyStripeUpdate } from '@/lib/subscription';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,10 +63,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       const subscription = object['subscription'];
 
       if (tenantKey) {
-        await activateFromCheckout({
+        await activateSubscription({
           tenantKey,
           plan,
-          stripeCustomerId: customer ? String(customer) : null,
+          provider: 'stripe',
+          externalId: subscription ? String(subscription) : null,
+          customerId: customer ? String(customer) : null,
           stripeSubscriptionId: subscription ? String(subscription) : null,
         });
       }

@@ -43,6 +43,11 @@ export async function ensureTables(): Promise<void> {
       ON web_subscription (stripe_subscription_id)
       WHERE stripe_subscription_id IS NOT NULL;
 
+    ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'stripe';
+    ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS external_id TEXT;
+    CREATE INDEX IF NOT EXISTS web_subscription_external_idx
+      ON web_subscription (provider, external_id);
+
     CREATE TABLE IF NOT EXISTS web_tenant (
       tenant_key    TEXT PRIMARY KEY,
       owner_email   TEXT NOT NULL UNIQUE,

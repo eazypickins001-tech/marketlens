@@ -12,7 +12,13 @@ import {
   type PlanId,
 } from '@/lib/plans';
 import { getOrStartSubscription } from '@/lib/subscription';
-import { startCheckout } from './actions';
+import { startCheckout, startPaystackCheckout } from './actions';
+
+const PAYSTACK_ENV: Record<PlanId, string> = {
+  starter: 'PAYSTACK_PLAN_STARTER',
+  growth: 'PAYSTACK_PLAN_GROWTH',
+  agency: 'PAYSTACK_PLAN_AGENCY',
+};
 
 const PRICE_ENV: Record<PlanId, string> = {
   starter: 'STRIPE_PRICE_STARTER',
@@ -42,6 +48,7 @@ export default async function BillingPage({
   const current = planOf(subscription.plan);
   const label = statusLabel(subscription.status);
   const paymentsConfigured = Boolean(process.env.STRIPE_SECRET_KEY);
+  const paystackConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY);
 
   return (
     <div className="space-y-6">
@@ -150,6 +157,19 @@ export default async function BillingPage({
                       : `Choose ${plan.name}`}
                 </button>
               </form>
+
+              {paystackConfigured && process.env[PAYSTACK_ENV[id]] ? (
+                <form action={startPaystackCheckout} className="mt-2">
+                  <input type="hidden" name="plan" value={plan.id} />
+                  <button
+                    type="submit"
+                    disabled={isCurrent}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Pay locally with Paystack
+                  </button>
+                </form>
+              ) : null}
             </div>
           );
         })}

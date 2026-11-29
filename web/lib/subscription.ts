@@ -80,28 +80,55 @@ export async function getOrStartSubscription(
   return map(created.rows[0] as Row, now);
 }
 
-export interface CheckoutCompletion {
+export type Provider = 'stripe' | 'paystack';
+
+export interface Activation {
   tenantKey: string;
   plan: PlanId;
-  stripeCustomerId: string | null;
-  stripeSubscriptionId: string | null;
+  provider: Provider;
+  /** Stripe subscription id, or Paystack subscription code. */
+  externalId: string | null;
+  customerId: string | null;
+  stripeSubscriptionId?: string | null;
 }
 
-export async function activateFromCheckout(result: CheckoutCompletion): Promise<void> {
+export async function activateSubscription(activation: Activation): Promise<void> {
   await ensureTables();
   await db().query(
     `INSERT INTO web_subscription
-       (tenant_key, plan, status, trial_ends_at, stripe_customer_id, stripe_subscription_id, updated_at)
-     VALUES ($1, $2, 'active', NULL, $3, $4, now())
+       (tenant_key, plan, status, trial_ends_at, provider, external_id,
+        stripe_customer_id, stripe_subscription_id, updated_at)
+     VALUES ($1, $2, 'active', NULL, $3, $4, $5, $6, now())
      ON CONFLICT (tenant_key) DO UPDATE
        SET plan = EXCLUDED.plan,
            status = 'active',
            trial_ends_at = NULL,
+           provider = EXCLUDED.provider,
+           external_id = COALESCE(EXCLUDED.external_id, web_subscription.external_id),
            stripe_customer_id = COALESCE(EXCLUDED.stripe_customer_id, web_subscription.stripe_customer_id),
            stripe_subscription_id = COALESCE(EXCLUDED.stripe_subscription_id, web_subscription.stripe_subscription_id),
            updated_at = now()`,
-    [result.tenantKey, result.plan, result.stripeCustomerId, result.stripeSubscriptionId],
+    [
+      activation.tenantKey,
+      activation.plan,
+      activation.provider,
+      activation.externalId,
+      activation.customerId,
+      activation.stripeSubscriptionId ?? null,
+    ],
   );
+}
+
+/** Applied from Paystack subscription events, matched on our stored code. */
+export async function applyPaystackUpdate(externalId: string, status: string): Promise<boolean> {
+  await ensureTables();
+  const result = await db().query(
+    `UPDATE web_subscription
+        SET status = $2, updated_at = now()
+      WHERE provider = 'paystack' AND external_id = $1`,
+    [externalId, status],
+  );
+  return (result.rowCount ?? 0) > 0;
 }
 
 const STRIPE_STATUS: Record<string, string> = {
