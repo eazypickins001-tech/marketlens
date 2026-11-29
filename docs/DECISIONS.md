@@ -239,6 +239,8 @@ Type A · Name marketlens · Content 178.18.246.145 · Proxy: DNS only (grey clo
 
 Grey cloud so Let's Encrypt HTTP-01 reaches the origin. Once it resolves, add the second `Host()` rule to `deploy/traefik/marketlens.yaml`; Traefik issues the certificate itself.
 
+**Resolved 2026-11-29:** the record was added by hand (the supplied API token never gained zone access — 403 on `/zones` even after being scoped to all zones). `marketlens.getajira.online` now answers on 1.1.1.1, 8.8.8.8 and 9.9.9.9, Let's Encrypt issued one certificate covering both hostnames, and the router keeps the sslip.io host as a fallback. Namecheap stays registrar-only; the subdomain is a Cloudflare DNS record, never a hosting feature.
+
 ## ADR-024 — Multi-tenant by email: signing in is signing up
 **Accepted 2026-11-29.** Replaces the single global `TENANT_KEY`.
 

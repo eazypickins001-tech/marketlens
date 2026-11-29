@@ -5,6 +5,9 @@
 #
 # host.docker.internal resolves to 10.0.0.1 (docker0) inside the proxy, which is
 # why the web service binds there rather than to loopback.
+#
+# The sslip.io host is kept as a fallback; both hostnames share one certificate
+# (verified: SAN = marketlens.getajira.online, marketlens.178.18.246.145.sslip.io).
 
 http:
   middlewares:
@@ -14,7 +17,7 @@ http:
         permanent: true
   routers:
     marketlens-http:
-      rule: Host(`marketlens.178.18.246.145.sslip.io`)
+      rule: Host(`marketlens.getajira.online`) || Host(`marketlens.178.18.246.145.sslip.io`)
       entryPoints:
         - http
       middlewares:
@@ -22,7 +25,7 @@ http:
       service: noop@internal
       priority: 1000
     marketlens:
-      rule: Host(`marketlens.178.18.246.145.sslip.io`)
+      rule: Host(`marketlens.getajira.online`) || Host(`marketlens.178.18.246.145.sslip.io`)
       entryPoints:
         - https
       service: marketlens-service

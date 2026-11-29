@@ -51,15 +51,17 @@ systemctl status marketlens-web --no-pager -n 5
 
 ## Live address
 
-**https://marketlens.178.18.246.145.sslip.io**
+**https://marketlens.getajira.online**
 
-Real certificate (Let's Encrypt, HTTP-01), HTTP redirects to HTTPS, and port 3100
-is not reachable from outside. Router: `deploy/traefik/marketlens.yaml`.
+Real certificate (Let's Encrypt, HTTP-01) covering both
+`marketlens.getajira.online` and `marketlens.178.18.246.145.sslip.io`, HTTP
+redirects to HTTPS, and port 3100 is not reachable from outside. Router:
+`deploy/traefik/marketlens.yaml`.
 
-The intended domain is **getajira.online** (active in Cloudflare); `ajira.online`
-does not exist. Point `marketlens.getajira.online` at `178.18.246.145` as an
-**A record with the proxy off (grey cloud)**, then add the Host rule in
-`deploy/traefik/marketlens.yaml`. Traefik issues the certificate itself.
+DNS is a single **A record in Cloudflare** (`marketlens` → 178.18.246.145,
+**proxy off**). Namecheap is only the registrar — do **not** add the domain to
+Namecheap shared hosting, or nameservers move off Cloudflare and the Resend
+SPF/MX records stop working.
 
 ## Email
 
