@@ -6,7 +6,9 @@ The code is a commodity. The marketing and the match graph are the business.
 
 ## 1. Positioning
 
-> **"The affordable alternative to Semrush, plus competitor price tracking, built for African businesses."**
+> **"Competitive intelligence for e-commerce: what your market ranks for, what it charges, and what changed this week."**
+
+The angle, stated once and used everywhere: Semrush is around $140/month. We are the affordable alternative, plus price tracking, built for African businesses.
 
 Two products, one account:
 - **SEO** at `seo.getajira.online` - keyword research, rank tracking, backlinks, site audit, AI visibility, competitor insights.

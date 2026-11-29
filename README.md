@@ -1,6 +1,8 @@
 # MarketLens
 
-**The affordable alternative to Semrush, plus competitor price tracking, built for African businesses.**
+**Competitive intelligence for e-commerce: what your market ranks for, what it charges, and what changed this week.**
+
+The affordable alternative to Semrush, plus competitor price tracking, built for African businesses.
 
 Two products, one account, one fact store. Part of the Ajira suite.
 

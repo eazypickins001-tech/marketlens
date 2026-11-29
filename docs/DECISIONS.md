@@ -353,6 +353,17 @@ OpenSEO is a Cloudflare Workers app (Vite + wrangler + Drizzle + D1/Postgres, Du
 
 **Consequences:** two runtimes to operate (Workers + VPS), two deploy processes, and an identity mapping table that must stay in sync. Accepted knowingly.
 
+**Deployed 2026-11-29.** `https://seo.getajira.online` returns 200 with a valid certificate; `open-seo-selfhost.denorgerald.workers.dev` also works. Provisioned: D1 (`DB`), KV (`KV`, `OAUTH_KV`), R2, and two Workers (`open-seo-selfhost`, `open-seo-selfhost-audit`). `AUTH_MODE=password`, so the first visitor claims the administrator account. `DATAFORSEO_API_KEY` is set from the base64 credential and the account holds $1.
+
+**Blocked, not broken:** the Cloudflare account already uses all **5 cron triggers** allowed on the free plan (`ajira-api` 1, `fleetops-backup-ingest` 1, `grantstack` 3). OpenSEO needs 2, so the deploy failed at the cron step after the Workers and domain were already live. The app works; scheduled rank checks do not run.
+
+Three ways out, in order of preference:
+1. **Workers Paid, $5/month** - 1,000 cron triggers, and it also lifts the audit page limit. This is the documented Phase A requirement.
+2. Free a slot by removing crons from a disposable Worker.
+3. Deploy without crons: the app works, but rank checks only happen when triggered by hand, which is not the product.
+
+**Operational note for redeploys:** Alchemy re-spawns itself, so on Windows the child process must find Node 22.18+ on `PATH` (22.18 strips TypeScript by default). With the system Node 22.17 the deploy fails with `Unknown file extension ".ts"`. Put the 22.18 binary's directory first on `PATH` before running the CLI.
+
 ---
 
 ## ADR-030 - Packaging: separate plans, bundle at roughly 20 percent off
