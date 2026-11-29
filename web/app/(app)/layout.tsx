@@ -20,6 +20,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/confirm" className="hover:text-slate-900">
               Confirm
             </Link>
+            <Link href="/onboarding" className="hover:text-slate-900">
+              Start tracking
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
             <span className="hidden text-slate-500 sm:inline">{session.displayName}</span>

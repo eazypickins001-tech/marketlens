@@ -17,7 +17,11 @@ const BUTTON =
 const PRIMARY =
   'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700';
 
-export default async function ConfirmPage() {
+export default async function ConfirmPage(
+  { searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> },
+) {
+  const params = await searchParams;
+  const ran = typeof params.ran === 'string' ? params.ran : null;
   const { tenantKey } = await requireSession();
   const [pending, sources] = await Promise.all([getPending(tenantKey), getSources(tenantKey)]);
 
@@ -30,6 +34,12 @@ export default async function ConfirmPage() {
           product the matcher could not identify; ignoring leaves it untracked.
         </p>
       </div>
+
+      {ran ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+          Collection finished: {ran}
+        </div>
+      ) : null}
 
       {pending.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center">
