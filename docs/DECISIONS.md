@@ -229,7 +229,15 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Auth hardening now that it is public:** `COOKIE_SECURE=true`, so the session cookie is never sent over plain HTTP. The allowlist (`ALLOWED_EMAILS`) is the only thing standing between the internet and the confirm queue — it is not optional.
 
-**Move to a real domain:** add an A record, change the two `Host()` rules, restart nothing (file provider reloads), and re-issue the certificate automatically.
+**Move to a real domain:** the intended domain is **`getajira.online`**, not `ajira.online` — the latter has no NS records and does not exist. `getajira.online` is active in Cloudflare.
+
+Blocked: the wrangler OAuth token on this machine lists zones but **cannot read or write DNS records** (`code 10000 Authentication error` on `/dns_records`), and no DNS-scoped API token exists locally. Needed:
+
+```
+Type A · Name marketlens · Content 178.18.246.145 · Proxy: DNS only (grey cloud)
+```
+
+Grey cloud so Let's Encrypt HTTP-01 reaches the origin. Once it resolves, add the second `Host()` rule to `deploy/traefik/marketlens.yaml`; Traefik issues the certificate itself.
 
 ## ADR-024 — Multi-tenant by email: signing in is signing up
 **Accepted 2026-11-29.** Replaces the single global `TENANT_KEY`.

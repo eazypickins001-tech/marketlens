@@ -56,9 +56,10 @@ systemctl status marketlens-web --no-pager -n 5
 Real certificate (Let's Encrypt, HTTP-01), HTTP redirects to HTTPS, and port 3100
 is not reachable from outside. Router: `deploy/traefik/marketlens.yaml`.
 
-`ajira.online` has no DNS records at all, so `marketlens.ajira.online` cannot
-exist yet. To switch domains: add an A record, change the two `Host()` rules,
-and Traefik reloads the file by itself.
+The intended domain is **getajira.online** (active in Cloudflare); `ajira.online`
+does not exist. Point `marketlens.getajira.online` at `178.18.246.145` as an
+**A record with the proxy off (grey cloud)**, then add the Host rule in
+`deploy/traefik/marketlens.yaml`. Traefik issues the certificate itself.
 
 ## Email
 
