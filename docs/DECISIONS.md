@@ -231,6 +231,28 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Move to a real domain:** add an A record, change the two `Host()` rules, restart nothing (file provider reloads), and re-issue the certificate automatically.
 
+## ADR-024 — Multi-tenant by email: signing in is signing up
+**Accepted 2026-11-29.** Replaces the single global `TENANT_KEY`.
+
+**Model**
+- `web_tenant (tenant_key PK, owner_email UNIQUE, display_name)` maps a person to a scope.
+- On first login an allowlisted address gets its own tenant: `tenant_key = slug(email)`, e.g. `denorgerald-3f2a`. Deterministic, readable, collision-retried.
+- Every pipeline table (`price_observation`, `match_decision`, `match_pending`) was already keyed by `tenant_key`, so scoping was a query change, not a schema rewrite.
+- `requireSession()` now returns `{ email, tenantKey, displayName }`; pages and actions pass that key explicitly. No ambient global.
+- CLI: `--tenant <key>` on `brief.js` and `confirm.js` sets `TENANT_KEY` for that invocation, so the operator can run any tenant.
+
+**Migration for existing data:** the demo tenant is `ajira`. Map the owner's email to it once rather than letting a new slug orphan the observations:
+
+```sql
+INSERT INTO web_tenant (tenant_key, owner_email, display_name)
+VALUES ('ajira', 'denorgerald@gmail.com', 'Ajira Demo Store')
+ON CONFLICT DO NOTHING;
+```
+
+**Security consequence:** the allowlist *is* the signup gate. Anyone on it gets a full tenant. Keep it to addresses you control until billing exists.
+
+**Revisit if:** one person needs two shops (then tenants need a selector, not a 1:1 email mapping), or a team needs shared access (then `web_tenant_member`).
+
 ---
 
 ## Open questions

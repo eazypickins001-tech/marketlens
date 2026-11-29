@@ -1,4 +1,4 @@
-import { db, tenantKey } from './db';
+import { db } from './db';
 
 export interface PendingRow {
   catalogueItemId: string;
@@ -38,8 +38,7 @@ export interface DashboardData {
   changes: ChangeRow[];
 }
 
-export async function getDashboard(): Promise<DashboardData> {
-  const tenant = tenantKey();
+export async function getDashboard(tenant: string): Promise<DashboardData> {
 
   const [counts, pending, changes] = await Promise.all([
     db().query<{
@@ -106,7 +105,7 @@ export async function getDashboard(): Promise<DashboardData> {
   };
 }
 
-export async function getPending(): Promise<PendingRow[]> {
+export async function getPending(tenant: string): Promise<PendingRow[]> {
   const result = await db().query<{
     catalogue_item_id: string;
     competitor_item_id: string;
@@ -120,7 +119,7 @@ export async function getPending(): Promise<PendingRow[]> {
        FROM match_pending
       WHERE tenant_key = $1
       ORDER BY (method = 'unmatched') DESC, label ASC`,
-    [tenantKey()],
+    [tenant],
   );
 
   return result.rows.map((row) => ({
@@ -134,7 +133,7 @@ export async function getPending(): Promise<PendingRow[]> {
   }));
 }
 
-export async function getSources(): Promise<SourceRow[]> {
+export async function getSources(tenant: string): Promise<SourceRow[]> {
   const result = await db().query<{
     competitor_item_id: string;
     title: string | null;
@@ -147,7 +146,7 @@ export async function getSources(): Promise<SourceRow[]> {
        FROM price_observation
       WHERE tenant_key = $1
       ORDER BY competitor_item_id, captured_at DESC`,
-    [tenantKey()],
+    [tenant],
   );
 
   return result.rows.map((row) => ({

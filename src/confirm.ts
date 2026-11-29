@@ -44,7 +44,17 @@ function describe(entry: PendingEntry, index: number): string {
 }
 
 async function main(): Promise<void> {
-  const [command = 'list', rawIndex, extra] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+
+  // --tenant selects which tenant's queue this invocation acts on.
+  const tenantFlag = args.indexOf('--tenant');
+  if (tenantFlag >= 0) {
+    const value = args[tenantFlag + 1];
+    if (value) process.env.TENANT_KEY = value;
+    args.splice(tenantFlag, 2);
+  }
+
+  const [command = 'list', rawIndex, extra] = args;
 
   const store = await createStore({
     ...(process.env.DECISIONS_PATH ? { decisionsPath: process.env.DECISIONS_PATH } : {}),

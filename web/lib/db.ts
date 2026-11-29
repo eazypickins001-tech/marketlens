@@ -15,7 +15,7 @@ export function tenantKey(): string {
   return process.env.TENANT_KEY ?? 'ajira';
 }
 
-/** The web app owns only its auth table; the pipeline tables come from the CLI. */
+/** The web app owns its auth and tenant tables; the pipeline tables come from the CLI. */
 export async function ensureTables(): Promise<void> {
   await db().query(`
     CREATE TABLE IF NOT EXISTS web_login_token (
@@ -26,6 +26,13 @@ export async function ensureTables(): Promise<void> {
       used_at     TIMESTAMPTZ,
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
       PRIMARY KEY (tenant_key, token_hash)
+    );
+
+    CREATE TABLE IF NOT EXISTS web_tenant (
+      tenant_key    TEXT PRIMARY KEY,
+      owner_email   TEXT NOT NULL UNIQUE,
+      display_name  TEXT,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
 }

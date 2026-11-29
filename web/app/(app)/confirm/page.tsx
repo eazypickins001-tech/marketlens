@@ -1,4 +1,5 @@
 import { getPending, getSources } from '@/lib/data';
+import { requireSession } from '@/lib/guard';
 import { approve, ignore, link, reject } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,8 @@ const PRIMARY =
   'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700';
 
 export default async function ConfirmPage() {
-  const [pending, sources] = await Promise.all([getPending(), getSources()]);
+  const { tenantKey } = await requireSession();
+  const [pending, sources] = await Promise.all([getPending(tenantKey), getSources(tenantKey)]);
 
   return (
     <div className="space-y-6">

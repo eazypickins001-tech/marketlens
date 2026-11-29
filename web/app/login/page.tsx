@@ -9,7 +9,7 @@ const MESSAGES: Record<string, { tone: Tone; text: string }> = {
   sent: { tone: 'ok', text: 'Check your inbox for the sign-in link.' },
   logged: {
     tone: 'info',
-    text: 'Email is not configured yet, so the sign-in link was printed to the server log. Run: journalctl -u marketlens-web -n 20',
+    text: 'Email could not be sent, so the sign-in link was written to the server log. Run: journalctl -u marketlens-web -n 40 --no-pager | grep "magic link"',
   },
   notallowed: { tone: 'error', text: 'That address is not on the access list.' },
   expired: { tone: 'error', text: 'That link has expired or was already used.' },

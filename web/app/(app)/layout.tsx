@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <span className="hidden text-slate-500 sm:inline">{session.email}</span>
+            <span className="hidden text-slate-500 sm:inline">{session.displayName}</span>
             <form action={logout}>
               <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
                 Sign out

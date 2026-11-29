@@ -1,10 +1,19 @@
 import { redirect } from 'next/navigation';
 
 import { readSession } from './session';
+import { resolveTenant } from './tenant';
 
-/** Server-side guard for pages and actions. */
-export async function requireSession(): Promise<{ email: string }> {
+export interface PortalSession {
+  email: string;
+  tenantKey: string;
+  displayName: string;
+}
+
+/** Server-side guard for pages and actions. Resolves the caller's tenant. */
+export async function requireSession(): Promise<PortalSession> {
   const session = await readSession();
   if (!session) redirect('/login');
-  return session;
+
+  const tenant = await resolveTenant(session.email);
+  return { email: session.email, tenantKey: tenant.tenantKey, displayName: tenant.displayName };
 }

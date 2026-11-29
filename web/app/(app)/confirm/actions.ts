@@ -2,10 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { db, tenantKey } from '@/lib/db';
+import { db } from '@/lib/db';
 import { requireSession } from '@/lib/guard';
 
 async function record(
+  tenant: string,
   formData: FormData,
   status: 'confirmed' | 'rejected',
   competitorItemId: string,
@@ -19,12 +20,12 @@ async function record(
      VALUES ($1, $2, $3, $4, $5, now())
      ON CONFLICT (tenant_key, catalogue_item_id, competitor_item_id)
      DO UPDATE SET status = EXCLUDED.status, reason = EXCLUDED.reason, decided_at = now()`,
-    [tenantKey(), catalogueItemId, competitorItemId, status, reason],
+    [tenant, catalogueItemId, competitorItemId, status, reason],
   );
 
   // One decision per row clears it from the queue.
   await db().query(`DELETE FROM match_pending WHERE tenant_key = $1 AND catalogue_item_id = $2`, [
-    tenantKey(),
+    tenant,
     catalogueItemId,
   ]);
 
@@ -33,28 +34,28 @@ async function record(
 }
 
 export async function approve(formData: FormData): Promise<void> {
-  await requireSession();
+  const { tenantKey } = await requireSession();
   const competitorItemId = String(formData.get('competitorItemId') ?? '');
   if (!competitorItemId) return;
-  await record(formData, 'confirmed', competitorItemId, 'approved in web');
+  await record(tenantKey, formData, 'confirmed', competitorItemId, 'approved in web');
 }
 
 export async function reject(formData: FormData): Promise<void> {
-  await requireSession();
+  const { tenantKey } = await requireSession();
   const competitorItemId = String(formData.get('competitorItemId') ?? '');
   if (!competitorItemId) return;
   const reason = String(formData.get('reason') ?? 'rejected in web');
-  await record(formData, 'rejected', competitorItemId, reason);
+  await record(tenantKey, formData, 'rejected', competitorItemId, reason);
 }
 
 export async function link(formData: FormData): Promise<void> {
-  await requireSession();
+  const { tenantKey } = await requireSession();
   const competitorItemId = String(formData.get('competitorItemId') ?? '');
   if (!competitorItemId) return;
-  await record(formData, 'confirmed', competitorItemId, 'linked in web');
+  await record(tenantKey, formData, 'confirmed', competitorItemId, 'linked in web');
 }
 
 export async function ignore(formData: FormData): Promise<void> {
-  await requireSession();
-  await record(formData, 'rejected', '', 'ignored in web');
+  const { tenantKey } = await requireSession();
+  await record(tenantKey, formData, 'rejected', '', 'ignored in web');
 }

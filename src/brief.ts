@@ -1,4 +1,4 @@
-﻿/**
+/**
  * End-to-end brief.
  *
  *   npm run brief -- examples/catalogue.csv examples/competitors.json
@@ -48,6 +48,7 @@ interface Cli {
   pendingPath: string;
   sourcesPath: string;
   noFetch: boolean;
+  tenant?: string;
 }
 
 const BOOLEAN_FLAGS = new Set(['no-fetch']);
@@ -90,6 +91,7 @@ function parseCli(argv: string[]): Cli {
     sourcesPath: typeof flags.get('sources') === 'string' ? (flags.get('sources') as string) : 'data/sources.json',
     noFetch:
       flags.get('no-fetch') === true || /^(1|true|yes)$/i.test(process.env.NO_FETCH ?? ''),
+    tenant: typeof flags.get('tenant') === 'string' ? (flags.get('tenant') as string) : undefined,
   };
 }
 
@@ -118,6 +120,8 @@ function makeLlm(): LlmFn | null {
 
 async function main(): Promise<void> {
   const cli = parseCli(process.argv.slice(2));
+  // Per-tenant runs: the store and every query are scoped by TENANT_KEY.
+  if (cli.tenant) process.env.TENANT_KEY = cli.tenant;
 
   const competitorsFile = readJson<CompetitorsFile>(cli.competitorsPath);
   if (!existsSync(cli.cataloguePath)) throw new Error(`file not found: ${cli.cataloguePath}`);

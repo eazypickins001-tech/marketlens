@@ -77,7 +77,10 @@ export async function sendMagicLink(email: string, url: string): Promise<SendRes
   });
 
   if (!response.ok) {
-    return { delivered: false, reason: `Resend returned ${response.status}` };
+    const reason = `Resend returned ${response.status}`;
+    // Never leave the user with neither an email nor a way in.
+    console.log(`[marketlens] email failed (${reason}); magic link for ${email}: ${url}`);
+    return { delivered: false, reason };
   }
   return { delivered: true };
 }
