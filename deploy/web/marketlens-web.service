@@ -8,6 +8,10 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=/opt/marketlens/app/web
 Environment=NODE_ENV=production
+# The docker0 gateway. Traefik reaches the app as host.docker.internal, which
+# resolves to this address inside the proxy container. Binding here keeps port
+# 3100 off the public interface while still being reachable by the proxy.
+Environment=BIND_HOST=10.0.0.1
 # Configuration is read by Next.js from /opt/marketlens/app/web/.env.local
 ExecStart=/usr/bin/npm start
 Restart=on-failure

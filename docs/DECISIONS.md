@@ -216,6 +216,21 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Revisit if:** more than ~5 screens, or a second tenant needs separate logins — that is when auth becomes tenancy and this design stops being enough.
 
+## ADR-023 — The portal is public behind Traefik, on an sslip.io hostname
+**Accepted 2026-11-29.** Supersedes the loopback-only rule in ADR-022 for the **web app only**; `changedetection.io` stays on loopback.
+
+**Blocker found:** `ajira.online` does not exist — no NS, no A record anywhere. There was nothing to issue a certificate for.
+
+**Chosen host:** `marketlens.178.18.246.145.sslip.io`, which resolves to this server by construction. Let's Encrypt issues over HTTP-01, so the portal is real HTTPS with zero DNS work. Verified: `CN=marketlens.178.18.246.145.sslip.io`, issuer `Let's Encrypt`.
+
+**Networking:** the web app binds **10.0.0.1:3100** (docker0), because inside the proxy container `host.docker.internal` resolves to 10.0.0.1, not 127.0.0.1 — binding loopback gave a 502. Port 3100 is not reachable from the internet; verified closed from outside.
+
+**Router:** `/data/coolify/proxy/dynamic/marketlens.yaml`, file provider (watched, no restart). Repo copy at `deploy/traefik/marketlens.yaml`.
+
+**Auth hardening now that it is public:** `COOKIE_SECURE=true`, so the session cookie is never sent over plain HTTP. The allowlist (`ALLOWED_EMAILS`) is the only thing standing between the internet and the confirm queue — it is not optional.
+
+**Move to a real domain:** add an A record, change the two `Host()` rules, restart nothing (file provider reloads), and re-issue the certificate automatically.
+
 ---
 
 ## Open questions

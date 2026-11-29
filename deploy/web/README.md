@@ -49,6 +49,46 @@ systemctl enable --now marketlens-web.service
 systemctl status marketlens-web --no-pager -n 5
 ```
 
+## Live address
+
+**https://marketlens.178.18.246.145.sslip.io**
+
+Real certificate (Let's Encrypt, HTTP-01), HTTP redirects to HTTPS, and port 3100
+is not reachable from outside. Router: `deploy/traefik/marketlens.yaml`.
+
+`ajira.online` has no DNS records at all, so `marketlens.ajira.online` cannot
+exist yet. To switch domains: add an A record, change the two `Host()` rules,
+and Traefik reloads the file by itself.
+
+## Email
+
+Without `RESEND_API_KEY` the sign-in link is written to the journal:
+
+```bash
+journalctl -u marketlens-web -n 40 --no-pager | grep 'magic link'
+```
+
+To enable real mail:
+
+1. Create a Resend account and an API key.
+2. Either verify a sending domain, **or** use the test sender
+   `onboarding@resend.dev`, which only delivers to the address that owns the key.
+3. Set `RESEND_API_KEY` and `BRIEF_MAIL_FROM` in `.env.local`, restart the service.
+4. Prove it:
+
+```bash
+cd /opt/marketlens/app/web
+npm run mail:test -- geraldnoria@gmail.com
+```
+
+Resend's free tier covers 3,000 emails/month, which is more than this needs.
+
+## Why the app binds to 10.0.0.1
+
+Inside the Traefik container, `host.docker.internal` resolves to **10.0.0.1**
+(docker0), not loopback. Binding `127.0.0.1` produced a 502. The unit sets
+`BIND_HOST=10.0.0.1`; port 3100 is still closed to the internet.
+
 ## View it without exposing it
 
 From your machine:

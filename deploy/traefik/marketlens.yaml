@@ -1,0 +1,35 @@
+# MarketLens — Traefik router
+#
+# Lives at /data/coolify/proxy/dynamic/marketlens.yaml on 178.18.246.145.
+# Traefik's file provider watches that directory, so no restart is needed.
+#
+# host.docker.internal resolves to 10.0.0.1 (docker0) inside the proxy, which is
+# why the web service binds there rather than to loopback.
+
+http:
+  middlewares:
+    marketlens-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  routers:
+    marketlens-http:
+      rule: Host(`marketlens.178.18.246.145.sslip.io`)
+      entryPoints:
+        - http
+      middlewares:
+        - marketlens-https
+      service: noop@internal
+      priority: 1000
+    marketlens:
+      rule: Host(`marketlens.178.18.246.145.sslip.io`)
+      entryPoints:
+        - https
+      service: marketlens-service
+      tls:
+        certResolver: letsencrypt
+  services:
+    marketlens-service:
+      loadBalancer:
+        servers:
+          - url: http://host.docker.internal:3100
