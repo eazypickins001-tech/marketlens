@@ -22,7 +22,7 @@ export default async function OnboardingPage({
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Start tracking</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-500">
-          Paste your catalogue and the competitor pages to watch. The first run only records prices —
+          Paste your catalogue and the competitor pages to watch. The first run only records prices -
           changes appear from the next collection onward.
         </p>
       </div>
@@ -80,7 +80,7 @@ export default async function OnboardingPage({
             Save and run collection
           </button>
           <span className="text-xs text-slate-500">
-            Takes up to two minutes — each page is rendered in Chrome.
+            Takes up to two minutes - each page is rendered in Chrome.
           </span>
         </div>
       </form>

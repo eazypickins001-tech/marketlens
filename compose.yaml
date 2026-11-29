@@ -1,6 +1,6 @@
 # Local prototype stack.
 # Rank deploys to Cloudflare (ADR-015); this compose file is for facts and the
-# Watch engine. Docker is required — see docs/DEV-SETUP.md.
+# Watch engine. Docker is required - see docs/DEV-SETUP.md.
 
 name: marketlens
 

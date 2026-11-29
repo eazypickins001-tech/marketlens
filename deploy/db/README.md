@@ -45,5 +45,5 @@ the machine it protects is not a backup.
 
 ## Memory
 
-384 MB cap. The host also runs Traccar and the Watch stack — check `free -h`
+384 MB cap. The host also runs Traccar and the Watch stack - check `free -h`
 after the first day.

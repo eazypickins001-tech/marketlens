@@ -62,8 +62,8 @@ const FINDING_LABEL: Record<string, string> = {
 function findingRow(finding: Finding): string {
   const label = FINDING_LABEL[finding.type] ?? finding.type;
   const unit = finding.unit === 'price' ? '' : finding.unit === 'position' ? ' (rank)' : '';
-  const before = finding.oldValue === null ? '—' : String(finding.oldValue);
-  const after = finding.newValue === null ? '—' : String(finding.newValue);
+  const before = finding.oldValue === null ? '-' : String(finding.oldValue);
+  const after = finding.newValue === null ? '-' : String(finding.newValue);
 
   return `<tr>
       <td><strong>${esc(label)}</strong><br><span class="muted">${esc(finding.subjectId)}${unit}</span></td>
@@ -109,7 +109,7 @@ export function renderBrief(input: BriefInput): string {
   const failures = input.failures.length
     ? `<h2>Sources unavailable</h2>
        <ul>${input.failures
-         .map((row) => `<li><code>${esc(row.url)}</code> — ${esc(row.reason)}</li>`)
+         .map((row) => `<li><code>${esc(row.url)}</code> - ${esc(row.reason)}</li>`)
          .join('\n')}</ul>
        <p class="muted">These are reported as failures, never as a price of zero.</p>`
     : '';
@@ -119,7 +119,7 @@ export function renderBrief(input: BriefInput): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(input.tenantName)} — weekly brief</title>
+<title>${esc(input.tenantName)} - weekly brief</title>
 <style>
   :root { color-scheme: light; }
   body { margin:0; padding:32px 20px; font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:#111; background:#f6f7f9; }

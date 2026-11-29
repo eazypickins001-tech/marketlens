@@ -36,7 +36,7 @@ systemctl --failed
 ```
 
 A partial failure stays `succeeded` and is listed in the brief under
-*Sources unavailable* — one dead competitor page must not stop the whole run.
+*Sources unavailable* - one dead competitor page must not stop the whole run.
 
 ## Deploying a change
 

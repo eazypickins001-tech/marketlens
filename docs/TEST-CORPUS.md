@@ -36,7 +36,7 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 |---|---|
 | `sku`, `gtin` (if present), `brand`, `title`, `pack_size`, `price`, `currency`, `url` | yes |
 | Competitor URL for the same product | yes |
-| Known-correct match (ground truth) | yes — this is what precision is measured against |
+| Known-correct match (ground truth) | yes - this is what precision is measured against |
 | Deliberate traps | variants, pack-size differences, "from" ranges, stale listings |
 
 ---
@@ -55,7 +55,7 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 
 ## Probe log
 
-### 2026-11-28 — plain HTTP client (residential IP)
+### 2026-11-28 - plain HTTP client (residential IP)
 
 | Store | HTTP | Bytes | Note |
 |---|---|---|---|
@@ -64,26 +64,26 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 | kigalidiscount.com | 429 | 18 | Shopify bot protection |
 | murukali.com | 429 | 18 | Shopify bot protection |
 
-### 2026-11-28 — Chrome via sockpuppetbrowser (server IP, Contabo)
+### 2026-11-28 - Chrome via sockpuppetbrowser (server IP, Contabo)
 
 | Store | HTTP | Rendered bytes | Prices via regex | Note |
 |---|---|---|---|---|
 | sahasraelectronics.rw | 200 | 53,915 | 0 | Renders; price not in `5,000 Rwf` form |
 | kigalidiscount.com | 200 | 377,833 | 0 | Renders; price not currency-suffixed |
-| murukali.com | 200 | 1,265,127 | 4 | `5000 Rwf`, `50,000 Rwf` — **chain confirmed** |
+| murukali.com | 200 | 1,265,127 | 4 | `5000 Rwf`, `50,000 Rwf` - **chain confirmed** |
 
 **Two findings that change the plan**
 
 1. **IP reputation, not the browser, decides the 429.** The same Shopify pages
    that returned 429 to the residential IP returned 200 to the Contabo IP.
-   Anti-bot is therefore a per-host, per-IP risk to be monitored — not a fixed
+   Anti-bot is therefore a per-host, per-IP risk to be monitored - not a fixed
    browser problem.
 2. **A currency-suffixed regex is not enough.** Two of three pages render a
    price that has no adjacent currency token. Extraction needs a DOM-aware
    path (schema.org `offers.price` / meta tags first), with a currency-anchored
    text scan as the fallback. See `src/core/price.ts`.
 
-### 2026-11-28 — structured data inspection
+### 2026-11-28 - structured data inspection
 
 | Store | Price meta tags | JSON-LD price | Text form |
 |---|---|---|---|
@@ -95,7 +95,7 @@ For each store, capture **20 SKUs** and their competitor equivalents:
 - **`RF` is a real Rwandan currency abbreviation** (`35,000 RF`) that no generic
   regex knows. Added to the alias table.
 - sahasraelectronics.rw is a **Rank** target only. It has no price, so it can
-  never be a Watch target — a paid customer would otherwise get silent zeros.
+  never be a Watch target - a paid customer would otherwise get silent zeros.
 - `src/core/extract.ts` now implements: meta → JSON-LD → text, in that order.
 
 ---

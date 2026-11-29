@@ -1,5 +1,5 @@
 /**
- * DataForSEO provider — Google organic SERP (ADR-004 / ADR-016).
+ * DataForSEO provider - Google organic SERP (ADR-004 / ADR-016).
  *
  * Authentication is HTTP Basic with login:password (not an API key).
  *

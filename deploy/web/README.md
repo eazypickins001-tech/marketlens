@@ -31,7 +31,7 @@ EOF
 chmod 600 /opt/marketlens/app/web/.env.local
 ```
 
-- `ALLOWED_EMAILS` is a comma-separated allowlist. **Empty locks everyone out** — deliberately, so a missing value cannot expose the portal.
+- `ALLOWED_EMAILS` is a comma-separated allowlist. **Empty locks everyone out** - deliberately, so a missing value cannot expose the portal.
 - Without `RESEND_API_KEY`, the sign-in link is printed to the journal instead of emailed. Log in with:
 
   ```bash
@@ -59,7 +59,7 @@ redirects to HTTPS, and port 3100 is not reachable from outside. Router:
 `deploy/traefik/marketlens.yaml`.
 
 DNS is a single **A record in Cloudflare** (`marketlens` → 178.18.246.145,
-**proxy off**). Namecheap is only the registrar — do **not** add the domain to
+**proxy off**). Namecheap is only the registrar - do **not** add the domain to
 Namecheap shared hosting, or nameservers move off Cloudflare and the Resend
 SPF/MX records stop working.
 
@@ -106,5 +106,5 @@ Then open <http://localhost:3100>.
 
 Add a Traefik router for `marketlens.ajira.online` pointing at
 `host.docker.internal:3100`, set `COOKIE_SECURE=true`, and restart the service.
-Do that only once DNS and a certificate are in place — otherwise logins fail
+Do that only once DNS and a certificate are in place - otherwise logins fail
 silently because the cookie is refused.

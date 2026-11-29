@@ -1,5 +1,5 @@
 /**
- * Serper provider — SERP only (ADR-004).
+ * Serper provider - SERP only (ADR-004).
  * Returns Google organic results. No keyword volume, no backlinks, no audits.
  */
 

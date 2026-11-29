@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Confirm queue CLI.
  *
  *   node dist/src/confirm.js list
@@ -131,12 +131,12 @@ async function main(): Promise<void> {
 
     if (entry.method === 'unmatched') {
       throw new Error(
-        'this item has no competitor page yet — use "link <n> <source>" or "ignore <n>"',
+        'this item has no competitor page yet - use "link <n> <source>" or "ignore <n>"',
       );
     }
 
     if (command !== 'approve' && command !== 'reject') {
-      throw new Error(`unknown command "${command}" — use list, approve, reject, link or ignore`);
+      throw new Error(`unknown command "${command}" - use list, approve, reject, link or ignore`);
     }
 
     await store.recordDecision({

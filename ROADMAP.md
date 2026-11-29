@@ -10,7 +10,7 @@ Weeks are relative to Phase 0 start. **No phase starts until the previous phase'
 
 ---
 
-## Phase 0 — Decisions and access (Week 0–1)
+## Phase 0 - Decisions and access (Week 0–1)
 
 **Scope**
 - Serper account (2,500 free credits). Bright Data only if it needs no card.
@@ -28,19 +28,19 @@ Weeks are relative to Phase 0 start. **No phase starts until the previous phase'
 
 ---
 
-## Phase 1 — The brief (Week 2–8, **5–7 weeks**)
+## Phase 1 - The brief (Week 2–8, **5–7 weeks**)
 
 This is the big one. Deliberately.
 
 **Scope**
-1. **Facts schema** — `price_history`, `serp_position`, `matches`, `findings`.
-2. **Rules engine** — versioned, unit-tested, no LLM. Emits structured findings.
-3. **Narrative layer** — LLM constrained to findings; number-validator; template fallback.
-4. **Matching** — tiers 1–3 from `docs/MATCHING.md` plus the confirm UI. Tier 4 never alerts.
-5. **Import** — CSV and Shopify export → normalise → match → confirm.
-6. **Watch** — changedetection.io as the fetch/extract/diff engine, webhook into our findings.
-7. **Rank** — open-seo rank checks on Serper, normalised into the same findings table.
-8. **The brief** — one email + one web view, combining both modules.
+1. **Facts schema** - `price_history`, `serp_position`, `matches`, `findings`.
+2. **Rules engine** - versioned, unit-tested, no LLM. Emits structured findings.
+3. **Narrative layer** - LLM constrained to findings; number-validator; template fallback.
+4. **Matching** - tiers 1–3 from `docs/MATCHING.md` plus the confirm UI. Tier 4 never alerts.
+5. **Import** - CSV and Shopify export → normalise → match → confirm.
+6. **Watch** - changedetection.io as the fetch/extract/diff engine, webhook into our findings.
+7. **Rank** - open-seo rank checks on Serper, normalised into the same findings table.
+8. **The brief** - one email + one web view, combining both modules.
 
 **Exit criteria**
 - Matcher precision ≥ 95% on auto-accepted pairs across the 5-store test corpus, and **0 alerts on unconfirmed matches**.
@@ -53,7 +53,7 @@ This is the big one. Deliberately.
 
 ---
 
-## Phase 2 — Real stores, real replies (Week 9–11)
+## Phase 2 - Real stores, real replies (Week 9–11)
 
 **Scope**
 - 5 storefronts onboarded by hand. Weekly briefs sent personally.
@@ -67,7 +67,7 @@ This is the big one. Deliberately.
 
 ---
 
-## Phase 3 — First 10 paying (Week 12–16)
+## Phase 3 - First 10 paying (Week 12–16)
 
 **Scope**
 - **No paying customer on the free plan:** move Rank to Workers Paid ($5/mo) and stand up the Contabo box for always-on Watch.
@@ -84,7 +84,7 @@ This is the big one. Deliberately.
 
 ---
 
-## Phase 4 — Matching depth and Watch breadth (Week 17–22)
+## Phase 4 - Matching depth and Watch breadth (Week 17–22)
 
 **Scope**
 - Tier-4 suggestions with LLM tie-break, still human-confirmed.
@@ -99,7 +99,7 @@ This is the big one. Deliberately.
 
 ---
 
-## Phase 5 — 50 tenants (Week 23+)
+## Phase 5 - 50 tenants (Week 23+)
 
 **Trigger:** 50 tenants or $2,000 list-price MRR, whichever comes first.
 

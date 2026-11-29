@@ -6,7 +6,7 @@
  * a competitor page. That link is the strongest evidence the product ever gets,
  * and it is stored as a normal `confirmed` decision.
  *
- * A decision with an empty competitorItemId means "ignore this row" — it stays
+ * A decision with an empty competitorItemId means "ignore this row" - it stays
  * untracked and stops appearing in the queue.
  */
 

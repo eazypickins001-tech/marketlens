@@ -1,5 +1,5 @@
 [Unit]
-Description=MarketLens weekly competitive brief
+Description=MarketLens weekly brief (all tenants)
 Documentation=https://github.com/eazypickins001-tech/marketlens
 After=network-online.target docker.service
 Wants=network-online.target
@@ -8,10 +8,11 @@ Wants=network-online.target
 Type=oneshot
 WorkingDirectory=/opt/marketlens/app
 Environment=NODE_ENV=production
-# The brief exits non-zero when every configured source fails, so a broken
-# fetch shows up as a failed unit instead of a quiet empty email.
-ExecStart=/usr/bin/node --env-file=.env dist/src/brief.js examples/catalogue.csv examples/competitors.json
-TimeoutStartSec=900
+# Runs the brief once per tenant registered in web_tenant, and emails each
+# tenant's owner. Exits non-zero if any tenant's run failed, so a broken fetch
+# shows up in `systemctl --failed`.
+ExecStart=/usr/bin/node --env-file=.env dist/src/weekly.js
+TimeoutStartSec=1800
 Nice=10
 StandardOutput=journal
 StandardError=journal

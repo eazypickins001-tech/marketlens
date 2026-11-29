@@ -4,74 +4,74 @@ Each decision is dated, stated once, and not re-argued unless its trigger fires.
 
 ---
 
-## ADR-001 — Brand: Ajira umbrella, `marketlens.ajira.online`
+## ADR-001 - Brand: Ajira umbrella, `marketlens.ajira.online`
 **Accepted.** Product sits under Ajira. One brand until one brand has revenue.
 
-## ADR-002 — Build on `every-app/open-seo` (MIT) for Rank
+## ADR-002 - Build on `every-app/open-seo` (MIT) for Rank
 **Accepted, with caveat.** It ships keyword research, rank tracking, backlinks, audit, AI visibility and MCP. Rebuilding is months for zero differentiation.
 **Caveat:** 29.1k★ / 4,132 forks / MIT / upstream hosts it at $10/mo. The code is not a moat.
 **Revisit if:** upstream relicenses or adds price monitoring.
 
-## ADR-003 — ~~One product first: Rank. Watch is Phase 4.~~ **SUPERSEDED by ADR-014**
+## ADR-003 - ~~One product first: Rank. Watch is Phase 4.~~ **SUPERSEDED by ADR-014**
 Superseded on 2026-11-28. Reason: with `changedetection.io` (Apache-2.0) already owned, Watch does not start from zero; the build-order argument that motivated this ADR no longer holds.
 
-## ADR-004 — Data: DataForSEO primary; Serper for rank checks
+## ADR-004 - Data: DataForSEO primary; Serper for rank checks
 **Accepted.** DataForSEO ($0.60/1k standard queue, $50 minimum deposit) is the only provider covering keyword volume, backlinks and audits. Serper ($1/1k, 2,500 free) covers SERP only.
 **Practical:** Phase 1 rank checks run on Serper free credits; buy the DataForSEO deposit when a tenant needs keyword research.
 **Revisit if:** a provider offers keyword + backlink data under $0.60/1k.
 
-## ADR-005 — ~~Hosting: Docker + Postgres on a dedicated small VPS. Not Vercel.~~ **SUPERSEDED by ADR-015**
-Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a Workers app). The jump to a paid VPS was premature — Cloudflare's own free plan hosts the prototype at $0. See ADR-015.
+## ADR-005 - ~~Hosting: Docker + Postgres on a dedicated small VPS. Not Vercel.~~ **SUPERSEDED by ADR-015**
+Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a Workers app). The jump to a paid VPS was premature - Cloudflare's own free plan hosts the prototype at $0. See ADR-015.
 
-## ADR-006 — Explicit non-goals for v1
+## ADR-006 - Explicit non-goals for v1
 **Accepted.** No WhatsApp, invoicing, OCR, booking, ERP, Laravel, Kubernetes, native mobile, second SEO brand. Adding any is a re-plan.
 
-## ADR-007 — Phases gate on exit criteria, not on code existing
+## ADR-007 - Phases gate on exit criteria, not on code existing
 **Accepted.** See `DEFINITION-OF-DONE.md`.
 
-## ADR-008 — Payments: Stripe + one local rail
+## ADR-008 - Payments: Stripe + one local rail
 **Accepted.** Stripe first; add M-Pesa or MoMo as the single local rail when the first non-card customer appears. Manual invoicing is allowed for the first 10.
 
-## ADR-009 — Africa first, global-ready
+## ADR-009 - Africa first, global-ready
 **Accepted 2026-11-28.** Launch in African tier-1 markets; build for global from day 1 (6 currencies, timezone-safe timestamps, no hardcoded locale, i18n-ready strings).
 **Consequence accepted:** lower willingness to pay and mobile-money expectation. We keep list prices and discount through coupons, not price cuts.
 **Trigger to expand:** Phase 5 exit criteria met.
 
-## ADR-010 — Architecture: Facts → Rules → Narrative
+## ADR-010 - Architecture: Facts → Rules → Narrative
 **Accepted 2026-11-28.** Three layers. The LLM never computes a number.
-- Facts: `price_history`, `serp_position`, `matches` — deterministic, stored, replayable.
+- Facts: `price_history`, `serp_position`, `matches` - deterministic, stored, replayable.
 - Rules: versioned, unit-tested, emit structured findings.
 - Narrative: LLM constrained to findings; a validator rejects any number absent from input; deterministic template fallback.
 - No findings → no LLM call.
 **Why:** makes "AI opinion based on real data" an enforced property, removes hallucinated urgency, and aligns cost with value.
-**Revisit only with a written exception per rule** — never per feature.
+**Revisit only with a written exception per rule** - never per feature.
 
-## ADR-011 — Deterministic matching in v1; AI only as a tie-breaker
+## ADR-011 - Deterministic matching in v1; AI only as a tie-breaker
 **Accepted 2026-11-28.** Tiers 1–3 are deterministic (GTIN/SKU → brand+title → scored fuzzy). LLM may *suggest* for tier 3 but never auto-accepts. No alert fires on an unconfirmed match. Every confirm/reject is persisted and feeds the matcher.
 **Why:** the confirmed match graph is the only compounding asset we have.
 **Revisit if:** precision cannot exceed 90% after two iterations (kill criterion).
 
-## ADR-012 — PostHog Cloud for internal analytics only
+## ADR-012 - PostHog Cloud for internal analytics only
 **Accepted 2026-11-28.** Free tier for product analytics, surveys, flags and LLM observability.
 - Never send SKU, price, competitor URL or customer identifier.
 - Session replay **disabled** on catalogue, price and brief screens.
 - Flags never gate entitlements; those live in Postgres.
 - **Never self-host PostHog** (ClickHouse/Kafka/8–16 GB RAM).
-**Licence note:** repo is MIT **except `ee/`** — never white-label or resell it.
+**Licence note:** repo is MIT **except `ee/`** - never white-label or resell it.
 **Umami (MIT)** remains the Phase 5 option for customer-facing analytics. Plausible (AGPL) is excluded.
 
-## ADR-013 — Coupons in Postgres; MRR reported at list price
+## ADR-013 - Coupons in Postgres; MRR reported at list price
 **Accepted 2026-11-28.** Coupons are rows, not Stripe-only objects, so bank/MoMo customers can use them. Acquisition discounts are time-boxed; lifetime discounts only for a capped founding cohort.
 **Why:** protects the $19 anchor and keeps the Phase 3 gate meaningful.
 
-## ADR-014 — One product: the brief. Both modules ship together in Phase 1.
+## ADR-014 - One product: the brief. Both modules ship together in Phase 1.
 **Accepted 2026-11-28.** Rank and Watch arrive as two sections of one weekly brief, sold together by default. Either can be sold alone, but marketing, onboarding and the brief present the pair to a single buyer (the owner).
 **Why:** the bundle is the differentiator; splitting the build doubles surface for no extra proof.
 
-## ADR-015 — Prototype on Cloudflare free; Docker locally; Contabo only when Watch must be always-on
+## ADR-015 - Prototype on Cloudflare free; Docker locally; Contabo only when Watch must be always-on
 **Accepted 2026-11-28.** Supersedes ADR-005.
 
-**Correction of record:** ADR-005 correctly ruled out Vercel but then jumped straight to a paid VPS. Vercel was wrong twice — Hobby is non-commercial (ToS §4) *and* the app cannot run there. A paid box is also unnecessary for a prototype.
+**Correction of record:** ADR-005 correctly ruled out Vercel but then jumped straight to a paid VPS. Vercel was wrong twice - Hobby is non-commercial (ToS §4) *and* the app cannot run there. A paid box is also unnecessary for a prototype.
 
 **Verified 2026-11-28:** Workers Free includes Durable Objects with SQLite storage, Workflows (3,000 steps/day), D1 (5 GB), R2 (10 GB), KV, cron triggers and Browser Rendering (10 min/day), and **permits commercial use**. Workers Paid is $5/mo minimum.
 
@@ -84,12 +84,12 @@ Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a 
 
 **Why Watch cannot follow Rank to Workers:** `changedetection.io` is Python, needs a scheduler and a browser for hard targets.
 
-**Hard cap:** on Free, exceeding 100k requests/day returns Error 1027 until midnight UTC. **Never put a paying customer on the free plan** — move to Workers Paid at first paying tenant.
+**Hard cap:** on Free, exceeding 100k requests/day returns Error 1027 until midnight UTC. **Never put a paying customer on the free plan** - move to Workers Paid at first paying tenant.
 
 **Never** deploy to 178.18.246.145.
 **Revisit if:** Workers Paid + R2 exceeds the cost of a VPS, or Watch reliability demands a dedicated box earlier than Phase 3.
 
-## ADR-016 — Rank providers behind one interface; Serper is the default
+## ADR-016 - Rank providers behind one interface; Serper is the default
 **Accepted 2026-11-28.** Implements the "have both, choose" requirement without forking code.
 
 ```
@@ -102,16 +102,16 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 
 **Verified on this account, 2026-11-28**
 - Serper: 7–8 clean organic URLs for "led bulb kigali", ~2.5 s.
-- DataForSEO: credentials valid, balance $1.00, timezone Africa/Kigali — but **every organic result is a `google.com/goto` redirect with `domain=google.com`**, in Rwanda *and* Kenya, on desktop profile too. A redirect cannot be matched to a storefront, so no rank can be computed.
+- DataForSEO: credentials valid, balance $1.00, timezone Africa/Kigali - but **every organic result is a `google.com/goto` redirect with `domain=google.com`**, in Rwanda *and* Kenya, on desktop profile too. A redirect cannot be matched to a storefront, so no rank can be computed.
 
 **Consequences**
 1. **Serper is the rank provider.** DataForSEO stays wired for keyword volume, backlinks and audits, which it does correctly.
 2. The DataForSEO adapter now **throws** when a SERP contains organic items but zero usable URLs. Returning an empty list silently hid the problem and produced a "0 results" brief.
-3. Re-test DataForSEO rank URLs before any switch — the limitation may be account-plan specific, not permanent.
+3. Re-test DataForSEO rank URLs before any switch - the limitation may be account-plan specific, not permanent.
 
 **Cost note:** DataForSEO bills per 10 results, so `depth: 100` costs 10× `depth: 10`. The default is 10.
 
-## ADR-017 — Watch prototype runs on the Coolify host, hard-capped
+## ADR-017 - Watch prototype runs on the Coolify host, hard-capped
 **Accepted 2026-11-28.** Amends the "never 178.18.246.145" line in ADR-015/ADR-005, knowingly and with limits.
 
 **Why the original target failed:** 84.247.129.45 answers only on 80 and 443 (a standalone Traefik, `CN=TRAEFIK DEFAULT CERT`). SSH is closed from the developer machine **and** from 178.18.246.145 itself (`nc` to :22 times out). Without Contabo console access it cannot be deployed to.
@@ -129,30 +129,30 @@ Selected by `RANK_PROVIDER=serper|dataforseo`; DataForSEO mode by `DATAFORSEO_MO
 **Host load at deployment time (2026-11-28):** 17 containers, ~2.6 GB resident, 4.4 GB available of 7.8 GB.
 
 **Deployed 2026-11-28:** both containers `Up`, `HTTP 200` on `127.0.0.1:5001`, `changedetection` 114.6 MiB / 320 MiB, `sockpuppetbrowser` 69.4 MiB / 1024 MiB, host still had 4.2 GB available.
-**Image source:** Docker Hub (`dgtlmoon/…`), not `ghcr.io` — the first pull over the host's IPv6 route failed with `connection reset by peer` at 141/386 MB.
+**Image source:** Docker Hub (`dgtlmoon/…`), not `ghcr.io` - the first pull over the host's IPv6 route failed with `connection reset by peer` at 141/386 MB.
 
 **Exit trigger:** any sustained memory pressure on the host, or a dedicated VPS becoming available. Then move per `deploy/watch/README.md` and raise the caps.
 
-**Unresolved:** 84.247.129.45's firewall. If Contabo console access appears, this ADR can be revisited — the compose file is already portable.
+**Unresolved:** 84.247.129.45's firewall. If Contabo console access appears, this ADR can be revisited - the compose file is already portable.
 
-## ADR-018 — Price extraction order: meta → JSON-LD → text
+## ADR-018 - Price extraction order: meta → JSON-LD → text
 **Accepted 2026-11-28.** Verified against live storefronts.
 
 - **kigalidiscount.com** exposes `product:price:amount=35,000` + `product:price:currency=RWF` *and* matching JSON-LD.
-- **sahasraelectronics.rw** exposes neither and has no price in its text — it is a spec sheet. It is a Rank target, never a Watch target.
+- **sahasraelectronics.rw** exposes neither and has no price in its text - it is a spec sheet. It is a Rank target, never a Watch target.
 
 Rules:
 1. Prefer `<meta property="product:price:*">`, then schema.org `offers.price`, then a currency-anchored text scan (`src/core/price.ts`).
 2. **`RF` is a currency.** Rwandan storefronts print `35,000 RF`; it is aliased to RWF alongside FRW.
-3. Because `RF` also appears in radio specs (`RF 433MHz`), each currency has a plausibility floor — RWF/KES/TZS/UGX ≥ 500/20/500/500, USD/EUR/GBP ≥ 1.
+3. Because `RF` also appears in radio specs (`RF 433MHz`), each currency has a plausibility floor - RWF/KES/TZS/UGX ≥ 500/20/500/500, USD/EUR/GBP ≥ 1.
 4. Structured and text results that disagree become a finding, never a silent pick.
 
-## ADR-019 — Storage behind one interface: JSON locally, Postgres on the server
+## ADR-019 - Storage behind one interface: JSON locally, Postgres on the server
 **Accepted 2026-11-28.**
 
 ```ts
 Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPending, close }
-  ├── json      ./data/*.json — no Docker, no dependencies, one tenant
+  ├── json      ./data/*.json - no Docker, no dependencies, one tenant
   └── postgres  price_observation, match_decision, match_pending
 ```
 
@@ -169,22 +169,22 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Live finding:** the Xiaomi catalogue row lands in *unmatched*, not the confirm queue, because that page exposes no `brand` and tier 3 requires brand equality. Two options at the next milestone: loosen tier 3 to title-only at lower confidence, or let a human link unmatched rows manually. Manual linking is safer and also grows the match graph.
 
-## ADR-020 — Unmatched rows are linkable by hand, not guessed
+## ADR-020 - Unmatched rows are linkable by hand, not guessed
 **Accepted 2026-11-28.** Triggered by the first live run: a Xiaomi product went to *unmatched* because its page exposes no `brand`, and tier 3 requires brand equality.
 
 **Decision:** keep the matcher strict, and let a human attach the row.
 
 - Unmatched rows enter the confirm queue with `method = "unmatched"`, `tier = 4`, `competitorItemId = ""`.
-- `confirm.js link <row> <source>` records a `confirmed` decision for that pair. The brief then creates the match with `method = "linked"` — provenance survives, it is never relabelled as a plain approval.
+- `confirm.js link <row> <source>` records a `confirmed` decision for that pair. The brief then creates the match with `method = "linked"` - provenance survives, it is never relabelled as a plain approval.
 - `confirm.js ignore <row>` records a rejection against the empty target. Those rows stop being offered, and stay untracked.
 - The chosen source must be a URL fetched in the last run, so `link` can only point at something we can actually monitor. `data/sources.json` records what was fetched.
 - `approve`/`reject` on an unmatched row is a clear error, not a silent no-op.
 
 **Why not loosen tier 3:** that trades precision for coverage, and precision is the product. A wrong link produces a confident wrong alert.
 
-**Revisit if:** linking is used on more than ~20% of a catalogue — that means the matcher, or the data the pages expose, is the problem.
+**Revisit if:** linking is used on more than ~20% of a catalogue - that means the matcher, or the data the pages expose, is the problem.
 
-## ADR-021 — Delivery is a scheduled run and a file, not a dashboard
+## ADR-021 - Delivery is a scheduled run and a file, not a dashboard
 **Accepted 2026-11-29.** The product is a weekly brief that arrives, not a tool you log into.
 
 - Schedule: `marketlens-brief.timer`, `OnCalendar=Mon *-*-* 08:00:00 Africa/Kigali`. The timezone is explicit because the host runs CET and the customer is in EAT.
@@ -196,17 +196,17 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Revisit if:** a customer asks to log in rather than read an email, or a second tenant needs its own brief.
 
-## ADR-022 — A real web portal: Next.js, magic-link login, two screens
+## ADR-022 - A real web portal: Next.js, magic-link login, two screens
 **Accepted 2026-11-29.** Supersedes the "one server-rendered screen, no framework" recommendation, because the requirement is an attractive product surface with proper login, not a form.
 
 **Stack:** Next.js 15 (App Router) + React 19 + Tailwind 4 + `pg`, in `web/`, on the Postgres the CLI already writes to.
 
 **Screens, and only these:**
-1. `/login` — magic link. No passwords, no registration, no reset flow.
-2. `/dashboard` — tracked sources, confirmed links, pending count, recent price movements between the last two collections.
-3. `/confirm` — the moat: approve, reject, link an unmatched row to a monitored page, ignore.
+1. `/login` - magic link. No passwords, no registration, no reset flow.
+2. `/dashboard` - tracked sources, confirmed links, pending count, recent price movements between the last two collections.
+3. `/confirm` - the moat: approve, reject, link an unmatched row to a monitored page, ignore.
 
-**Auth:** single-use token emailed via Resend, stored as a SHA-256 hash in `web_login_token`, 20-minute expiry. Session is an HMAC-SHA256 signed cookie (14 days). `ALLOWED_EMAILS` is an allowlist that **locks everyone out when empty** — a missing config cannot expose the portal.
+**Auth:** single-use token emailed via Resend, stored as a SHA-256 hash in `web_login_token`, 20-minute expiry. Session is an HMAC-SHA256 signed cookie (14 days). `ALLOWED_EMAILS` is an allowlist that **locks everyone out when empty** - a missing config cannot expose the portal.
 
 **Exposure:** binds `127.0.0.1:3100`. No public hostname until DNS and TLS exist, because `COOKIE_SECURE=true` over plain HTTP would make logins fail silently.
 
@@ -214,22 +214,22 @@ Store { getSeries, appendPoint, getDecisions, recordDecision, getPending, setPen
 
 **Cost accepted:** a second runtime to patch on a host that also runs a live customer's GPS. Mitigated by the loopback bind and a memory-light Next build.
 
-**Revisit if:** more than ~5 screens, or a second tenant needs separate logins — that is when auth becomes tenancy and this design stops being enough.
+**Revisit if:** more than ~5 screens, or a second tenant needs separate logins - that is when auth becomes tenancy and this design stops being enough.
 
-## ADR-023 — The portal is public behind Traefik, on an sslip.io hostname
+## ADR-023 - The portal is public behind Traefik, on an sslip.io hostname
 **Accepted 2026-11-29.** Supersedes the loopback-only rule in ADR-022 for the **web app only**; `changedetection.io` stays on loopback.
 
-**Blocker found:** `ajira.online` does not exist — no NS, no A record anywhere. There was nothing to issue a certificate for.
+**Blocker found:** `ajira.online` does not exist - no NS, no A record anywhere. There was nothing to issue a certificate for.
 
 **Chosen host:** `marketlens.178.18.246.145.sslip.io`, which resolves to this server by construction. Let's Encrypt issues over HTTP-01, so the portal is real HTTPS with zero DNS work. Verified: `CN=marketlens.178.18.246.145.sslip.io`, issuer `Let's Encrypt`.
 
-**Networking:** the web app binds **10.0.0.1:3100** (docker0), because inside the proxy container `host.docker.internal` resolves to 10.0.0.1, not 127.0.0.1 — binding loopback gave a 502. Port 3100 is not reachable from the internet; verified closed from outside.
+**Networking:** the web app binds **10.0.0.1:3100** (docker0), because inside the proxy container `host.docker.internal` resolves to 10.0.0.1, not 127.0.0.1 - binding loopback gave a 502. Port 3100 is not reachable from the internet; verified closed from outside.
 
 **Router:** `/data/coolify/proxy/dynamic/marketlens.yaml`, file provider (watched, no restart). Repo copy at `deploy/traefik/marketlens.yaml`.
 
-**Auth hardening now that it is public:** `COOKIE_SECURE=true`, so the session cookie is never sent over plain HTTP. The allowlist (`ALLOWED_EMAILS`) is the only thing standing between the internet and the confirm queue — it is not optional.
+**Auth hardening now that it is public:** `COOKIE_SECURE=true`, so the session cookie is never sent over plain HTTP. The allowlist (`ALLOWED_EMAILS`) is the only thing standing between the internet and the confirm queue - it is not optional.
 
-**Move to a real domain:** the intended domain is **`getajira.online`**, not `ajira.online` — the latter has no NS records and does not exist. `getajira.online` is active in Cloudflare.
+**Move to a real domain:** the intended domain is **`getajira.online`**, not `ajira.online` - the latter has no NS records and does not exist. `getajira.online` is active in Cloudflare.
 
 Blocked: the wrangler OAuth token on this machine lists zones but **cannot read or write DNS records** (`code 10000 Authentication error` on `/dns_records`), and no DNS-scoped API token exists locally. Needed:
 
@@ -239,9 +239,9 @@ Type A · Name marketlens · Content 178.18.246.145 · Proxy: DNS only (grey clo
 
 Grey cloud so Let's Encrypt HTTP-01 reaches the origin. Once it resolves, add the second `Host()` rule to `deploy/traefik/marketlens.yaml`; Traefik issues the certificate itself.
 
-**Resolved 2026-11-29:** the record was added by hand (the supplied API token never gained zone access — 403 on `/zones` even after being scoped to all zones). `marketlens.getajira.online` now answers on 1.1.1.1, 8.8.8.8 and 9.9.9.9, Let's Encrypt issued one certificate covering both hostnames, and the router keeps the sslip.io host as a fallback. Namecheap stays registrar-only; the subdomain is a Cloudflare DNS record, never a hosting feature.
+**Resolved 2026-11-29:** the record was added by hand (the supplied API token never gained zone access - 403 on `/zones` even after being scoped to all zones). `marketlens.getajira.online` now answers on 1.1.1.1, 8.8.8.8 and 9.9.9.9, Let's Encrypt issued one certificate covering both hostnames, and the router keeps the sslip.io host as a fallback. Namecheap stays registrar-only; the subdomain is a Cloudflare DNS record, never a hosting feature.
 
-## ADR-024 — Multi-tenant by email: signing in is signing up
+## ADR-024 - Multi-tenant by email: signing in is signing up
 **Accepted 2026-11-29.** Replaces the single global `TENANT_KEY`.
 
 **Model**
@@ -268,7 +268,7 @@ ON CONFLICT DO NOTHING;
 ## Open questions
 
 1. Which VPS: new Contabo Cloud VPS (~$7) or the spare 84.247.129.45? Need `free -h` / `df -h`.
-2. Do Serper and Bright Data permit reselling derived rank data to end customers? Read their ToS — legal, not technical.
+2. Do Serper and Bright Data permit reselling derived rank data to end customers? Read their ToS - legal, not technical.
 3. Does the open-seo rank-check layer allow a provider swap, or is it coupled to DataForSEO? Read `src/` before designing.
 
 ---

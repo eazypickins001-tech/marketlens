@@ -254,7 +254,7 @@ function toIso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
-/** Host and database only — never echo credentials into logs. */
+/** Host and database only - never echo credentials into logs. */
 function describeTarget(connectionString: string): string {
   try {
     const url = new URL(connectionString);

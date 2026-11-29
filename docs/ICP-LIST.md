@@ -1,4 +1,4 @@
-# ICP List — 10 named targets
+# ICP List - 10 named targets
 
 Phase 0 exit criterion. Fill this before writing code.
 
@@ -23,8 +23,8 @@ Rules:
 ## How to find them
 
 1. Search the money keyword for each sector in the local market (e.g. "solar panels Kigali").
-2. Take businesses ranking **4–20** — they have a site and a reason to care; #1 has nothing to buy.
+2. Take businesses ranking **4–20** - they have a site and a reason to care; #1 has nothing to buy.
 3. Check they have a visible competitor ranking above them.
-4. Record the competitor too — that is the report.
+4. Record the competitor too - that is the report.
 
 Status values: `identified` → `report sent` → `replied` → `call` → `design partner`.

@@ -8,7 +8,7 @@ We sell our own product, but it is built on other people's work. These obligatio
 
 ## In use
 
-### changedetection.io — Apache License 2.0
+### changedetection.io - Apache License 2.0
 `dgtlmoon/changedetection.io` (36.1k★) · our fork: `eazypickins001-tech/changedetection.io`
 
 Obligations:
@@ -18,7 +18,7 @@ Obligations:
 
 Permitted: commercial use, modification, distribution, private use. No copyleft on our own code.
 
-### open-seo — MIT
+### open-seo - MIT
 `every-app/open-seo` (29.1k★) · our fork: `eazypickins001-tech/open-seo`
 
 Obligations:
@@ -27,13 +27,13 @@ Obligations:
 
 Permitted: commercial use, sublicensing, modification. No obligation to publish our changes.
 
-### price-parser — BSD 3-Clause
+### price-parser - BSD 3-Clause
 `scrapinghub/price-parser` (352★)
 
 Obligations: retain copyright notice, the three conditions, and the disclaimer. **Do not use contributor names to endorse MarketLens.**
 
-### crawlee — Apache License 2.0
-`apify/crawlee` (26.6k★) — fetch/anti-bot escalation layer.
+### crawlee - Apache License 2.0
+`apify/crawlee` (26.6k★) - fetch/anti-bot escalation layer.
 
 Obligations: same as Apache-2.0 above.
 
@@ -41,7 +41,7 @@ Obligations: same as Apache-2.0 above.
 
 ## In use, but not resold
 
-### PostHog — MIT except `ee/`
+### PostHog - MIT except `ee/`
 `PostHog/posthog` (41.2k★, GitHub reports NOASSERTION)
 
 Used as **PostHog Cloud** (a hosted third-party service), not embedded or distributed. We never copy code from `ee/`, never self-host, never white-label. See ADR-012.
@@ -65,7 +65,7 @@ Used as **PostHog Cloud** (a hosted third-party service), not embedded or distri
 
 ## Process
 
-1. Before adding any dependency, check its LICENSE in the repo root — not the README badge.
+1. Before adding any dependency, check its LICENSE in the repo root - not the README badge.
 2. If AGPL/GPL and it touches the product, stop and find an alternative.
 3. If no LICENSE file, treat as proprietary.
 4. Add the entry here **in the same commit** that adds the dependency.
@@ -73,4 +73,4 @@ Used as **PostHog Cloud** (a hosted third-party service), not embedded or distri
 
 ## Review cadence
 
-Reviewed at every phase gate, and immediately if an upstream licence changes. `every-app/open-seo` and `dgtlmoon/changedetection.io` are the two to watch — a licence change there changes our business.
+Reviewed at every phase gate, and immediately if an upstream licence changes. `every-app/open-seo` and `dgtlmoon/changedetection.io` are the two to watch - a licence change there changes our business.

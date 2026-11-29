@@ -3,7 +3,7 @@
  *
  * STORE must be explicit: `json` (default) or `postgres`.
  *
- * Inferring from DATABASE_URL was a mistake — a developer copying .env.example
+ * Inferring from DATABASE_URL was a mistake - a developer copying .env.example
  * ends up with a DATABASE_URL pointing at a localhost that has no Postgres, and
  * the brief dies on ECONNREFUSED with no hint. Explicit plus a warning is
  * quieter to debug and impossible to get wrong silently.

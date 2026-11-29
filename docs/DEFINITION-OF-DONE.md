@@ -1,10 +1,10 @@
 # Definition of Done
 
-Two levels: **per feature**, and **per phase**. A phase is done when its exit criteria are met with a real customer — not when the code exists.
+Two levels: **per feature**, and **per phase**. A phase is done when its exit criteria are met with a real customer - not when the code exists.
 
 ---
 
-## Definition of Done — any feature
+## Definition of Done - any feature
 
 A feature is done only when **all** of these are true:
 
@@ -14,17 +14,17 @@ A feature is done only when **all** of these are true:
 4. **Failures are visible.** The system tells us; the customer doesn't.
 5. **Cost is measured** per tenant per month.
 6. **Rollback exists** without a redeploy.
-7. **Documented in one paragraph** in `docs/` — what it does, what it costs, what breaks it.
+7. **Documented in one paragraph** in `docs/` - what it does, what it costs, what breaks it.
 8. **Licence obligation recorded** in `docs/THIRD-PARTY-NOTICES.md` if a new dependency was added.
 
 ---
 
-## Definition of Done — matching (the moat)
+## Definition of Done - matching (the moat)
 
 Matching is a product surface, not a helper function. Done means:
 
 1. **No alert ever fires on an unconfirmed match.** Not once.
-2. **Ambiguity is a task, not a guess** — every pair in 0.60–0.90 confidence appears in the confirm queue.
+2. **Ambiguity is a task, not a guess** - every pair in 0.60–0.90 confidence appears in the confirm queue.
 3. **Precision measured on the corpus:** ≥ 95% on auto-accepted pairs, 0 false alerts on confirmed pairs.
 4. **Every confirm/reject is persisted** and fed back into the matcher score.
 5. **A re-match path exists** for when a competitor restructures their site.
@@ -32,10 +32,10 @@ Matching is a product surface, not a helper function. Done means:
 
 ---
 
-## Definition of Done — the AI layer
+## Definition of Done - the AI layer
 
 1. **The LLM computes nothing.** All numbers arrive from the findings table.
-2. **Validator runs on every response** — output numbers must exist in input.
+2. **Validator runs on every response** - output numbers must exist in input.
 3. **Validator rejection rate is instrumented** in PostHog.
 4. **Template fallback exists** and is used automatically when validation fails twice.
 5. **No findings → no LLM call** (asserted in a test).
@@ -43,16 +43,16 @@ Matching is a product surface, not a helper function. Done means:
 
 ---
 
-## Definition of Done — analytics
+## Definition of Done - analytics
 
 1. **No SKU, price, URL or customer identifier** is sent to PostHog.
 2. **Session replay is disabled** on catalogue, price and brief screens.
-3. **Entitlements are never gated on a feature flag** — those live in Postgres.
+3. **Entitlements are never gated on a feature flag** - those live in Postgres.
 4. **Every event is in the schema** in `docs/ANALYTICS.md`. Undocumented events are a defect.
 
 ---
 
-## Definition of Done — per phase
+## Definition of Done - per phase
 
 | Phase | Done when |
 |---|---|

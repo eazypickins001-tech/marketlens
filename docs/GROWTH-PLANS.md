@@ -8,7 +8,7 @@ List prices are fixed at **$19 / $49 / $99**. Africa is discounted with coupons,
 
 - A regional price list becomes a permanent ceiling and a support argument ("why does he pay less?").
 - A coupon is **time-boxed, auditable, revocable**, and expires on its own.
-- Coupons must work for **bank transfer and mobile money**, so they live in our DB — not only in Stripe.
+- Coupons must work for **bank transfer and mobile money**, so they live in our DB - not only in Stripe.
 
 ---
 
@@ -73,7 +73,7 @@ This exists so the Phase 3 gate can't be gamed.
 
 - Redemption count per code.
 - Discount depth (target: < 25% of list-price MRR).
-- Conversion of `AFRICA50` users at expiry — the only number that proves the promo worked.
+- Conversion of `AFRICA50` users at expiry - the only number that proves the promo worked.
 - Any code with zero redemptions after 60 days is deleted, not left to rot.
 
 ---
@@ -83,4 +83,4 @@ This exists so the Phase 3 gate can't be gamed.
 - Permanent price cuts.
 - "Pay what you want".
 - Discounts negotiated per deal without a code (unpriceable and unauditable).
-- Discounting the setup fee to close — it exists to pay for matching work.
+- Discounting the setup fee to close - it exists to pay for matching work.

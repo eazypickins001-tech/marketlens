@@ -9,7 +9,7 @@ The moat. Deterministic first, LLM only as a tie-breaker, human confirms before 
 **Customer catalogue** (CSV or Shopify product export):
 `sku, gtin, brand, title, variant, pack_size, price, currency, url`
 
-**Competitor pages** — discovered from the customer's competitor list: product URLs, or a category page we expand into product URLs.
+**Competitor pages** - discovered from the customer's competitor list: product URLs, or a category page we expand into product URLs.
 
 ---
 
@@ -20,11 +20,11 @@ The moat. Deterministic first, LLM only as a tie-breaker, human confirms before 
 | 1 | Exact **GTIN / UPC / EAN / SKU** match | 1.00 | Auto-accept, no confirm needed |
 | 2 | **Brand + normalised title** exact match | 0.95 | Auto-accept |
 | 3 | Brand exact **+** title token overlap ≥ 0.85 **+** same category **+** price ratio within 0.33–3.0 | 0.80 | **Confirm queue.** LLM may suggest with rationale. Never auto-accept |
-| 4 | Anything below tier 3 | — | **Unmatched. Never alerts.** Shown to the user with a reason |
+| 4 | Anything below tier 3 | - | **Unmatched. Never alerts.** Shown to the user with a reason |
 
 **Normalisation** (deterministic, in this order): lowercase → strip accents → collapse whitespace → strip promo tokens ("sale", "new", "-20%", "free shipping") → extract pack size (`2 x 500ml`, `1kg`, `500 g`) → canonical unit → remove punctuation.
 
-**Pack-size rule:** if pack sizes differ but unit price is computable, compare **unit price**, not pack price. If a pack size cannot be parsed, the pair is tier 4 — not a guess.
+**Pack-size rule:** if pack sizes differ but unit price is computable, compare **unit price**, not pack price. If a pack size cannot be parsed, the pair is tier 4 - not a guess.
 
 ---
 
@@ -32,7 +32,7 @@ The moat. Deterministic first, LLM only as a tie-breaker, human confirms before 
 
 1. Customer imports a catalogue → we return matched / ambiguous / unmatched counts.
 2. Ambiguous pairs are shown as tasks: *"Is this the same product?"* with both titles, both images, both prices.
-3. Customer confirms or rejects. **One confirmation per pair is enough** — it persists.
+3. Customer confirms or rejects. **One confirmation per pair is enough** - it persists.
 4. Only confirmed (or tier-1/2) pairs can produce alerts.
 
 **Hard rule: no alert ever fires on an unconfirmed pair.** Not on a promise, not on a high-confidence guess.
@@ -52,7 +52,7 @@ finding         (id, tenant_id, type, subject_id, old_value, new_value, delta,
                  source_url, confidence, rule_version, created_at, narrative_id)
 ```
 
-`match.method` records exactly which tier fired, so precision can be measured per tier — not just overall.
+`match.method` records exactly which tier fired, so precision can be measured per tier - not just overall.
 
 ---
 
@@ -75,7 +75,7 @@ This is the compounding asset: **it is not in the upstream repo, it is not in an
 | Rejected pairs re-offered later | 0 | Phase 1 |
 | Tier-4 correctly left unmatched | > 90% | Phase 4 |
 
-Precision is measured by sampling and manual review, per tier. If auto-accepted precision drops below 95%, **tighten the tier — do not add an LLM to fix it.**
+Precision is measured by sampling and manual review, per tier. If auto-accepted precision drops below 95%, **tighten the tier - do not add an LLM to fix it.**
 
 ---
 
@@ -95,7 +95,7 @@ Precision is measured by sampling and manual review, per tier. If auto-accepted 
 ## 8. Manual linking (ADR-020)
 
 Some pages publish neither a brand nor a usable title. Those rows go to
-`unmatched` — and now to the queue, with `method = "unmatched"`.
+`unmatched` - and now to the queue, with `method = "unmatched"`.
 
 ```
 confirm.js list                       # shows pairs to approve and rows to link

@@ -13,6 +13,7 @@
         "demo": "npm run build && node dist/src/index.js",
         "verify:ranks": "npm run build && node --env-file-if-exists=.env dist/src/verify.js",
         "brief": "npm run build && node --env-file-if-exists=.env dist/src/brief.js",
+    "weekly": "npm run build && node --env-file-if-exists=.env dist/src/weekly.js",
         "confirm": "npm run build && node --env-file-if-exists=.env dist/src/confirm.js"
     },
     "devDependencies": {

@@ -1,4 +1,4 @@
-# MarketLens — Traefik router
+# MarketLens - Traefik router
 #
 # Lives at /data/coolify/proxy/dynamic/marketlens.yaml on 178.18.246.145.
 # Traefik's file provider watches that directory, so no restart is needed.

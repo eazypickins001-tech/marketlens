@@ -23,6 +23,7 @@ import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRo
 import { applyDecisions } from './confirm/apply.js';
 import { applyLinks, ignoredCatalogueIds, sourcesOf } from './core/link.js';
 import { createStore } from './store/index.js';
+import { briefSubject, briefText, sendEmail } from './mail.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
 interface CompetitorConfig {
@@ -49,6 +50,7 @@ interface Cli {
   sourcesPath: string;
   noFetch: boolean;
   tenant?: string;
+  email?: string;
 }
 
 const BOOLEAN_FLAGS = new Set(['no-fetch']);
@@ -92,6 +94,7 @@ function parseCli(argv: string[]): Cli {
     noFetch:
       flags.get('no-fetch') === true || /^(1|true|yes)$/i.test(process.env.NO_FETCH ?? ''),
     tenant: typeof flags.get('tenant') === 'string' ? (flags.get('tenant') as string) : undefined,
+    email: typeof flags.get('email') === 'string' ? (flags.get('email') as string) : process.env.BRIEF_TO,
   };
 }
 
@@ -363,6 +366,24 @@ async function main(): Promise<void> {
   );
   if (pending.length > 0) {
     console.log(`pending     ${pending.length} - review with: node dist/src/confirm.js list`);
+  }
+
+  // Delivery: the brief is only a product if it arrives.
+  if (cli.email) {
+    const result = await sendEmail(process.env.RESEND_API_KEY ?? '', {
+      to: cli.email,
+      from: process.env.BRIEF_MAIL_FROM ?? '',
+      subject: briefSubject(findings.length),
+      html,
+      text: briefText(competitorsFile.tenantName, findings),
+    });
+
+    if (result.ok) {
+      console.log(`email       sent to ${cli.email}${result.id ? ` (${result.id})` : ''}`);
+    } else {
+      console.error(`email       failed: ${result.reason}`);
+      process.exitCode = 1;
+    }
   }
 
   // A scheduled run that fetched nothing must not look like a success.

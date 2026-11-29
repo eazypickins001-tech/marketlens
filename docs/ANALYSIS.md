@@ -6,7 +6,7 @@ Numbers marked **(verify)** are estimates or unverified list prices. Confirm bef
 
 ## 1. Market approach
 
-**Africa first, global-ready.** The beachhead is not a TAM slide — it is **50 named stores in one or two cities**, then 10 paying. Bottom-up:
+**Africa first, global-ready.** The beachhead is not a TAM slide - it is **50 named stores in one or two cities**, then 10 paying. Bottom-up:
 
 | Step | Target |
 |---|---|
@@ -37,7 +37,7 @@ The genuine competitor is **"I'll just check their site myself"** and a VA. The 
 
 ---
 
-## 3. Moat — the uncomfortable part
+## 3. Moat - the uncomfortable part
 
 | Asset | Defensible? | Why |
 |---|---|---|
@@ -57,9 +57,9 @@ Research on 2026-11-28. The purpose-built price trackers are mostly unusable com
 
 | Repo | Stars | Licence | Usable? |
 |---|---|---|---|
-| `dgtlmoon/changedetection.io` | 36.1k | **Apache-2.0** | ✅ Yes — our Watch base |
-| `apify/crawlee` | 26.6k | Apache-2.0 | ✅ Yes — fetch/anti-bot escalation |
-| `scrapinghub/price-parser` | 352 | BSD-3 | ✅ Yes — price extraction |
+| `dgtlmoon/changedetection.io` | 36.1k | **Apache-2.0** | ✅ Yes - our Watch base |
+| `apify/crawlee` | 26.6k | Apache-2.0 | ✅ Yes - fetch/anti-bot escalation |
+| `scrapinghub/price-parser` | 352 | BSD-3 | ✅ Yes - price extraction |
 | `huginn/huginn` | 50.6k | MIT | ⚠️ Yes but Ruby/dated |
 | `clucraft/PriceGhost` | 1,170 | **none** | ❌ All rights reserved |
 | `techwithtim/Price-Tracking-Web-Scraper` | 1,292 | **none** | ❌ |
@@ -91,21 +91,21 @@ Assumptions: 50 SKUs matched, 20 keywords, weekly brief, one tenant.
 
 **Support is the real cost.** One hour at $20/hour exceeds the $19 subscription. The operating constraint is **≤ 15 minutes per tenant per month** at the $19 tier. That constraint, not compute, decides whether the business works.
 
-**Ignore the "26% margin at $39" figure** that has circulated: it implies ~$29 of COGS. Unless it counts founder time at market rate or 500+ keywords per tenant, it does not apply to this architecture. If it *does* count support time, the conclusion is "you cannot hand-hold at $39" — a self-serve design problem, not a pricing one.
+**Ignore the "26% margin at $39" figure** that has circulated: it implies ~$29 of COGS. Unless it counts founder time at market rate or 500+ keywords per tenant, it does not apply to this architecture. If it *does* count support time, the conclusion is "you cannot hand-hold at $39" - a self-serve design problem, not a pricing one.
 
 ---
 
 ## 6. Analytics stack decision
 
-**PostHog Cloud free tier — internal only.** Roughly 1M events/mo, ~5,000 replays, flags, surveys, LLM observability at $0 **(verify current limits)**.
+**PostHog Cloud free tier - internal only.** Roughly 1M events/mo, ~5,000 replays, flags, surveys, LLM observability at $0 **(verify current limits)**.
 
 Hard rules (`docs/ANALYTICS.md`):
 - Never send SKU, price, competitor URL, or customer identifier.
-- Session replay **disabled** on catalogue/price/brief screens — a replay would record a third party's scraped commercial data.
+- Session replay **disabled** on catalogue/price/brief screens - a replay would record a third party's scraped commercial data.
 - Feature flags never gate entitlements. PostHog being down must not lock a paying customer out.
-- **Never self-host PostHog** — ClickHouse + Kafka + Redis + 8–16 GB RAM. It would not fit our box.
+- **Never self-host PostHog** - ClickHouse + Kafka + Redis + 8–16 GB RAM. It would not fit our box.
 
-**Umami (MIT, 40.4k★)** is the safe white-label option if agencies ever ask. Plausible is AGPL-3.0 — avoid. Neither is a v1 need.
+**Umami (MIT, 40.4k★)** is the safe white-label option if agencies ever ask. Plausible is AGPL-3.0 - avoid. Neither is a v1 need.
 
 ---
 
@@ -113,7 +113,7 @@ Hard rules (`docs/ANALYTICS.md`):
 
 | # | Risk | Impact | Mitigation | Cost |
 |---|---|---|---|---|
-| 1 | Matching precision below trust threshold | **Fatal** — false alerts destroy the product | Tiered deterministic matching, confirm-before-alert, ≥95% precision gate | time |
+| 1 | Matching precision below trust threshold | **Fatal** - false alerts destroy the product | Tiered deterministic matching, confirm-before-alert, ≥95% precision gate | time |
 | 2 | Upstream adds price monitoring / local competes | High | Compete on match graph + rails + presence | $0 |
 | 3 | Scraped-data legality (Google ToS, local data law) | High | Compliant provider posture, no resale of raw SERP, retain provenance | $0–$1.50/1k |
 | 4 | Payment collection (mobile money expectation) | High | Stripe + one local rail + coupons work offline; manual invoicing for first 10 | small |
@@ -129,7 +129,7 @@ Hard rules (`docs/ANALYTICS.md`):
 
 > **An e-commerce owner will hand over a catalogue, confirm a few matches once, and pay monthly for a weekly brief they could theoretically assemble themselves.**
 
-Phase 1 and 2 exist to test that. If they won't hand over a catalogue, the matching moat cannot exist and the product is a URL monitor — which is free.
+Phase 1 and 2 exist to test that. If they won't hand over a catalogue, the matching moat cannot exist and the product is a URL monitor - which is free.
 
 ---
 

@@ -65,7 +65,7 @@ Local endpoints:
 
 ## Storage
 
-`STORE` is explicit — it is never inferred from `DATABASE_URL`.
+`STORE` is explicit - it is never inferred from `DATABASE_URL`.
 
 | Value | Where | Use |
 |---|---|---|

@@ -204,7 +204,7 @@ npm run build$|/dashboard| Tracked sources, confirmed links, pending count, pric
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
-Configuration lives in `web/.env.example` — `DATABASE_URL`, `TENANT_KEY`, `AUTH_SECRET`,$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
+Configuration lives in `web/.env.example` - `DATABASE_URL`, `TENANT_KEY`, `AUTH_SECRET`,$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 `ALLOWED_EMAILS`. Without Resend configured the sign-in link is printed to the console.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
@@ -230,7 +230,7 @@ node --env-file-if-exists=.env dist/src/brief.js --no-fetch      # regenerate fr
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
-- First run is a **baseline** — no findings, because every rule needs two observations.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
+- First run is a **baseline** - no findings, because every rule needs two observations.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 - Second run produces findings. That is by design, not a bug.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
@@ -238,7 +238,7 @@ $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 - `BROWSER_WS_ENDPOINT` points at the Chrome service (`ws://sockpuppetbrowser:3000` on the server).$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
-- A failed source is reported under **Sources unavailable** — never as a price of zero.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
+- A failed source is reported under **Sources unavailable** - never as a price of zero.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
@@ -274,7 +274,7 @@ $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 - **Reject / Ignore** remove it permanently; it is never offered again.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
-- Every decision is stored in the store (JSON or Postgres) — this is the confirmed match graph, and the only compounding asset in the product.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
+- Every decision is stored in the store (JSON or Postgres) - this is the confirmed match graph, and the only compounding asset in the product.$|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
 $|/dashboard| Tracked sources, confirmed links, pending count, price movements |
 | /onboarding | Paste a catalogue + competitor URLs, run the collection |
