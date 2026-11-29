@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireSession } from '@/lib/guard';
-import { parseCompetitors, runBrief, saveTenantInputs } from '@/lib/pipeline';
+import { countCatalogueRows, parseCompetitors, runBrief, saveTenantInputs } from '@/lib/pipeline';
+import { canUseProduct, planOf } from '@/lib/plans';
+import { getOrStartSubscription } from '@/lib/subscription';
 
 function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -13,6 +15,12 @@ function toMessage(error: unknown): string {
 export async function runOnboarding(formData: FormData): Promise<void> {
   const { tenantKey } = await requireSession();
 
+  const subscription = await getOrStartSubscription(tenantKey);
+  if (!canUseProduct(subscription.status)) {
+    redirect('/billing?error=' + encodeURIComponent('Your trial has ended. Choose a plan to continue.'));
+  }
+  const plan = planOf(subscription.plan);
+
   const csv = String(formData.get('catalogue') ?? '').trim();
   const competitorsRaw = String(formData.get('competitors') ?? '');
 
@@ -20,6 +28,26 @@ export async function runOnboarding(formData: FormData): Promise<void> {
 
   try {
     const competitors = parseCompetitors(competitorsRaw);
+
+    if (competitors.length > plan.competitors) {
+      redirect(
+        '/onboarding?error=' +
+          encodeURIComponent(
+            `Your plan tracks ${plan.competitors} competitor pages; you entered ${competitors.length}.`,
+          ),
+      );
+    }
+
+    const rows = countCatalogueRows(csv);
+    if (rows > plan.catalogueRows) {
+      redirect(
+        '/onboarding?error=' +
+          encodeURIComponent(
+            `Your plan holds ${plan.catalogueRows.toLocaleString('en-US')} catalogue products; this file has ${rows.toLocaleString('en-US')}.`,
+          ),
+      );
+    }
+
     const { cataloguePath, competitorsPath } = await saveTenantInputs(tenantKey, csv, competitors);
     const result = await runBrief(tenantKey, cataloguePath, competitorsPath);
 

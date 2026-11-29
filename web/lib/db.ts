@@ -28,6 +28,21 @@ export async function ensureTables(): Promise<void> {
       PRIMARY KEY (tenant_key, token_hash)
     );
 
+    CREATE TABLE IF NOT EXISTS web_subscription (
+      tenant_key            TEXT PRIMARY KEY,
+      plan                  TEXT NOT NULL DEFAULT 'starter',
+      status                TEXT NOT NULL DEFAULT 'trialing',
+      trial_ends_at         TIMESTAMPTZ,
+      current_period_end    TIMESTAMPTZ,
+      stripe_customer_id    TEXT,
+      stripe_subscription_id TEXT,
+      updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS web_subscription_stripe_idx
+      ON web_subscription (stripe_subscription_id)
+      WHERE stripe_subscription_id IS NOT NULL;
+
     CREATE TABLE IF NOT EXISTS web_tenant (
       tenant_key    TEXT PRIMARY KEY,
       owner_email   TEXT NOT NULL UNIQUE,

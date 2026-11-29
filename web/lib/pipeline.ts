@@ -21,6 +21,12 @@ export interface RunResult {
   durationMs: number;
 }
 
+export function countCatalogueRows(csv: string): number {
+  const lines = csv.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  // The first non-empty line is the header.
+  return Math.max(0, lines.length - 1);
+}
+
 export function appRoot(): string {
   return process.env.APP_ROOT ?? '/opt/marketlens/app';
 }

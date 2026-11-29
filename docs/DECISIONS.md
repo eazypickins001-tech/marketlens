@@ -263,6 +263,25 @@ ON CONFLICT DO NOTHING;
 
 **Revisit if:** one person needs two shops (then tenants need a selector, not a 1:1 email mapping), or a team needs shared access (then `web_tenant_member`).
 
+## ADR-025 - Billing: plans in code, trial computed on read, Stripe behind a guard
+**Accepted 2026-11-29.**
+
+**Model**
+- `PLANS` in `web/lib/plans.ts` holds the list prices and the two limits that matter: competitor pages and catalogue rows. Prices match `docs/MARKETING.md`; MRR is reported at list (ADR-013).
+- New tenants start a **14-day trial** automatically. The stored status is `trialing`; the *effective* status is computed on read, so a trial lapses on time even if no cron runs.
+- `web_subscription` mirrors the plan, status, trial end, period end and Stripe ids.
+- Onboarding enforces the limits and refuses new work when the status is not `trialing` or `active`.
+
+**Stripe without the SDK.** One form-encoded POST for Checkout and one HMAC for the webhook do not justify a dependency. `verifyStripeSignature` is pure and unit-tested, including secret rotation (multiple `v1` values), stale timestamps and forged payloads.
+
+**Webhook is gated, deliberately.** It returns `503` unless `STRIPE_SECRET_KEY` *and* a non-placeholder `STRIPE_WEBHOOK_SECRET` are set. A public endpoint that trusts a known placeholder would let anyone mint themselves a paid plan. Verified both ways: `200` with a valid signature wrote `growth/active`, `503` with nothing configured.
+
+**No keys, no fake checkout.** The billing page renders the plans, shows the trial, and every upgrade button reads "Not available yet". It never pretends to charge someone.
+
+**To go live:** set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PRICE_STARTER/GROWTH/AGENCY`, then point the Stripe webhook at `https://marketlens.getajira.online/api/stripe/webhook` for `checkout.session.completed` and `customer.subscription.*`.
+
+**Revisit if:** a second payment rail is needed (local mobile money), or proration and invoices become support questions.
+
 ---
 
 ## Open questions
