@@ -6,20 +6,25 @@ Numbers marked **(verify)** are estimates or unverified list prices. Confirm bef
 
 ## 1. Market approach
 
-**Africa first, global-ready.** The beachhead is not a TAM slide - it is **50 named stores in one or two cities**, then 10 paying. Bottom-up:
+**Africa first, global-ready.** The beachhead is not a TAM slide - it is 50 named businesses in one or two cities, then 10 paying. Bottom-up:
 
 | Step | Target |
 |---|---|
-| Named stores with a visible catalogue and real competition | 50 |
-| Willing to hand over a catalogue | 15 |
+| Named businesses with a site and a catalogue | 50 |
+| Willing to hand over a catalogue or a domain | 15 |
 | Reading the brief weekly | 5 |
-| Paying | 3–10 |
+| Paying | 3 to 10 |
 
-Global expansion happens after Phase 5. Do not spend a day on TAM math before 10 people pay.
+Two entry points, because the buyers differ:
 
-**Why Africa first is defensible now and global was not:** the software is a commodity (see §3). In Africa you can be present, sell in person, and accept local payment rails. Globally you would be a worse-priced Prisync with no feedback loop.
+- **SEO** for businesses that know they do not rank and cannot afford Semrush at around $140/month.
+- **Price Watch** for businesses that know what competitors charge and cannot watch it by hand.
 
-**What we must still absorb:** African SMB willingness-to-pay is lower than Western, and mobile money is expected. We keep list prices ($19/$49/$99) and bridge with **time-boxed coupons** (`docs/GROWTH-PLANS.md`) rather than by cutting the price.
+Global expansion happens after Phase G. Do not spend a day on TAM math before 10 people pay.
+
+**Why Africa first is defensible now and global was not:** the software is a commodity (see section 3). In Africa you can be present, sell in person, and accept local payment rails. Globally you would be a worse-priced Prisync with no feedback loop.
+
+**What we must still absorb:** willingness to pay is lower than Western, and mobile money is expected. List prices stay fixed ($29 SEO, $19 Price Watch, $39 bundle, and up) and we bridge with time-boxed coupons (docs/GROWTH-PLANS.md), not price cuts.
 
 ---
 
@@ -136,5 +141,10 @@ Phase 1 and 2 exist to test that. If they won't hand over a catalogue, the match
 ## 9. Verdict
 
 - As a **global generic SEO+price SaaS**: no. Commodity code, established incumbents, no distribution.
-- As an **Africa-first bundle with a proprietary match graph and local rails**: plausibly yes.
-- The weakest link is not infrastructure or data cost. It is **matching precision and whether you will sell to store owners yourself.** Decide the second before Phase 1.
+- As an **Africa-first Semrush alternative plus price tracking, sold separately and bundled**: plausibly yes, for one reason. Semrush Pro is around $140/month and prices in USD. An SMB in Kigali cannot enter that funnel at all. A $29 entry that bills in local currency is not a worse Semrush, it is a different buyer.
+- **What is not a moat:** the OpenSEO code. MIT, 4,132 forks, upstream hosts it at $10/month. If we sell only fork features, we lose to a link.
+- **What is a moat:** the confirmed match graph on the price side, the accumulated price history, and the strategy layer that reads both datasets. Nobody can fork the third one, because it depends on our facts.
+- **The two constraints that decide this:**
+  1. **DataForSEO spend.** Keyword volume and backlinks are the SEO product's cost of goods. Without per-plan caps, a heavy tenant can erase the margin on a $29 plan. It is the first number to measure after Phase A.
+  2. **Whether you will sell.** Nothing above fixes distribution. The first five customers come from you, in person, not from the product.
+- **The weakest link is not infrastructure.** It is matching precision and sales effort. Both are measurable now: `npm run precision` for the first, Phase F for the second.

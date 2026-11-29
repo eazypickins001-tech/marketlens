@@ -1,113 +1,150 @@
 # Roadmap
 
-Weeks are relative to Phase 0 start. **No phase starts until the previous phase's exit criteria are met.**
+Two products, one account, one fact store. Sold separately, bundled by default.
 
 **Strategic rules**
-- Africa first, global-ready from day 1 (multi-currency, timezone-safe, no hardcoded locale).
-- One product: **the brief**. Two modules behind it, sold together by default.
-- **Facts → Rules → Narrative** (ADR-010). The LLM never computes a number.
-- **Matching ships in v1** (ADR-011). It is the moat, not a later feature.
+- **MarketLens is the affordable alternative to Semrush for the African market**, plus competitor price monitoring. Not a brief with an SEO widget.
+- Both products share one login, one tenant scope, one Postgres.
+- **Facts -> Rules -> Narrative -> Strategy** (ADR-010, ADR-028). The LLM never computes a number.
+- SEO is the OpenSEO fork (MIT), deployed standalone at `seo.getajira.online` (ADR-029). MarketLens links to it from the menu, and links back.
+- Matching ships in v1 (ADR-011). It is the price-side moat.
 
 ---
 
-## Phase 0 - Decisions and access (Week 0–1)
+## Product map
 
-**Scope**
-- Serper account (2,500 free credits). Bright Data only if it needs no card.
-- Hosting per ADR-015: Rank on **Cloudflare Workers free**, Watch in **local Docker**, no VPS yet. **Never** 178.18.246.145.
-- Run changedetection.io and open-seo locally via Docker Compose; deploy Rank to the Cloudflare free plan.
-- Write the ICP list (10 named businesses) and the test corpus (5 public storefronts).
-- PostHog Cloud project created, with the privacy config from `docs/ANALYTICS.md`.
-
-**Exit criteria**
-- `docker compose up` serves both engines locally.
-- Secrets in `.env`, never committed; `.env.example` present.
-- ADR-001 … ADR-013 accepted.
-- `docs/ICP-LIST.md` and `docs/TEST-CORPUS.md` filled.
-- `docs/THIRD-PARTY-NOTICES.md` covers every dependency currently in the build.
+| Product | Where | What it does |
+|---|---|---|
+| **SEO** | `seo.getajira.online` | Keyword research, rank tracking, backlinks, site audit, AI visibility, competitor insights. OpenSEO fork, MIT |
+| **Price Watch** | `marketlens.getajira.online` | Competitor prices, change detection, deterministic matching, confirm queue, weekly brief |
+| **Bundle** | both | One account, one fact store, one strategy memo over both datasets |
 
 ---
 
-## Phase 1 - The brief (Week 2–8, **5–7 weeks**)
+## Phase A - Deploy the SEO product (Week 1-2)
 
-This is the big one. Deliberately.
+**Blocker, stated plainly:** the OpenSEO data layer requires DataForSEO. Keyword volume, backlinks and site audits are not available from Serper. The account currently holds **$1** of credit, which is enough to prove the integration and nothing more. Production use needs the **$50 minimum deposit**.
 
 **Scope**
-1. **Facts schema** - `price_history`, `serp_position`, `matches`, `findings`.
-2. **Rules engine** - versioned, unit-tested, no LLM. Emits structured findings.
-3. **Narrative layer** - LLM constrained to findings; number-validator; template fallback.
-4. **Matching** - tiers 1–3 from `docs/MATCHING.md` plus the confirm UI. Tier 4 never alerts.
-5. **Import** - CSV and Shopify export → normalise → match → confirm.
-6. **Watch** - changedetection.io as the fetch/extract/diff engine, webhook into our findings.
-7. **Rank** - open-seo rank checks on Serper, normalised into the same findings table.
-8. **The brief** - one email + one web view, combining both modules.
+- Fund DataForSEO (or explicitly accept a reduced SEO product, see Risks).
+- Deploy the OpenSEO fork to Cloudflare, `seo.getajira.online`, its native target.
+- Wire the fork to our Postgres for tenant identity (Drizzle schema mapping).
+- Run one real domain with 20 keywords for 7 days.
 
 **Exit criteria**
-- Matcher precision ≥ 95% on auto-accepted pairs across the 5-store test corpus, and **0 alerts on unconfirmed matches**.
-- 2 weeks of unattended data on a real storefront: no manual step, no silent failure.
-- The brief is readable by a shop owner in under 3 minutes.
-- Cost per tenant per month measured and recorded.
-- Validator rejection rate measured (this is the health metric of the AI layer).
-
-**Explicitly not in this phase:** billing, self-serve signup, tier-4 fuzzy matching, variants, public API import, agency tier.
+- A real domain tracks 20 keywords for 7 consecutive days, unattended.
+- Keyword research returns volume and difficulty for that domain.
+- A site audit completes and stores issues.
+- Cost per tenant per month measured for keywords, backlinks and audits.
 
 ---
 
-## Phase 2 - Real stores, real replies (Week 9–11)
+## Phase B - One account, one menu (Week 3)
 
 **Scope**
-- 5 storefronts onboarded by hand. Weekly briefs sent personally.
-- Instrument opens, clicks, replies, and the one-question survey.
+- Email bridge: a MarketLens user lands in the same tenant on `seo.getajira.online` without a second signup.
+- Menu links both ways: SEO in the MarketLens nav, Price Watch in the SEO nav.
+- Single nav, single brand: MarketLens is the umbrella.
 
 **Exit criteria**
-- ≥ 3 stores reading the brief weekly by choice.
-- ≥ 1 states a price they would pay, with a number.
+- Sign in once, reach both products, see the same tenant name.
+- No second password prompt in the normal path.
+- A user with no SEO project sees a clear "start a project" state, not an empty dashboard.
+
+---
+
+## Phase C - One fact store (Week 4-5)
+
+**Scope**
+- SEO facts (keyword metrics, positions, backlinks, audit issues) land in the tenant scope our portal already queries.
+- Portal dashboard shows SEO and price side by side for one tenant.
+- A daily job keeps SEO positions current.
+
+**Exit criteria**
+- One tenant, one query path, both datasets.
+- Dashboard renders both without a page reload.
+- Backfill of 7 days of positions works after a cold start.
+
+---
+
+## Phase D - The strategy layer (Week 6-8) - the differentiator
+
+Deterministic first, AI second. This is the part Semrush and the upstream fork do not have.
+
+**Layer 1, opportunities (rules, no LLM)**
+- `RANK_GAP`: you rank 4-20, a competitor ranks 1-3, volume above a threshold.
+- `UNDERCUT_RISK`: a competitor is below your price on SKUs behind your best keywords.
+- `CONTENT_GAP`: competitors rank for a cluster you do not target.
+- `AUDIT_BLOCKER`: an audit issue plausibly suppressing rank.
+- `PRICE_ADVANTAGE`: you are below them where you already rank well, so margin is available.
+
+**Layer 2, the memo (LLM, constrained)**
+- Input is opportunity objects only, never raw pages.
+- Every claim must cite an opportunity id; the number validator rejects anything absent from the input.
+- Template fallback when the model drifts.
+- Delivered in the weekly brief and as a Strategy page in the portal.
+
+**Exit criteria**
+- 0 unsupported numbers in 50 consecutive generations.
+- Every sentence traces to an opportunity id.
+- Validator rejection rate instrumented in PostHog.
+- A shop owner can act on the memo without asking a question.
+
+---
+
+## Phase E - Packaging and billing (Week 9-10)
+
+**Scope**
+- Plans gain a product dimension: SEO, Price Watch, Bundle (ADR-030).
+- Limits per plan: keywords tracked, backlink lookups, audit runs, competitor pages, catalogue rows.
+- Both payment rails live (Stripe and Paystack).
+
+**Exit criteria**
+- A customer can buy SEO only, Price Watch only, or the bundle.
+- Limits enforced at onboarding and at run time.
+- MRR reported at list price, discounted MRR separated.
+
+---
+
+## Phase F - Real stores, real replies (Week 11-13)
+
+**Scope**
+- 5 businesses onboarded by hand, across both products.
+- Weekly brief plus strategy memo sent personally.
+- Instrument opens, clicks, replies.
+
+**Exit criteria**
+- 3 businesses using it weekly by choice.
+- 1 names a price they would pay, with a number.
 - Every "no" documented verbatim.
-- Support minutes/week per tenant measured.
 
 ---
 
-## Phase 3 - First 10 paying (Week 12–16)
+## Phase G - First 10 paying, then 50 (Week 14+)
 
 **Scope**
-- **No paying customer on the free plan:** move Rank to Workers Paid ($5/mo) and stand up the Contabo box for always-on Watch.
-- Self-serve signup, Stripe + one local rail, coupon engine (`docs/GROWTH-PLANS.md`).
-- Multi-tenant isolation on Postgres.
-- PostHog wired per `docs/ANALYTICS.md`.
+- Self-serve signup for both products.
+- Support under 2 hours per tenant per month.
+- Second box or split workers when RAM exceeds 80% sustained.
 
 **Exit criteria**
-- 10 paying tenants **at list price** (discounted MRR reported separately).
-- List-price MRR ≥ $190.
-- Monthly churn < 10%.
-- Infra + data COGS < 20% of revenue.
-- Support < 2 hours per tenant per month.
+- 10 paying at list price, churn under 10%, COGS under 20% of revenue.
+- At 50 tenants: churn under 8%, COGS under 15%, no outage over 1 hour in 60 days.
 
 ---
 
-## Phase 4 - Matching depth and Watch breadth (Week 17–22)
+## Risks
 
-**Scope**
-- Tier-4 suggestions with LLM tie-break, still human-confirmed.
-- Variants (size/colour/pack), pack-size normalisation.
-- Multi-source per competitor: price-page + feed + sitemap.
-- Re-match queue when a competitor restructures their site.
-
-**Exit criteria**
-- ≥ 5 of 10 tenants import a catalogue of 50+ SKUs successfully.
-- Scrape success rate > 95%. Failures alert the admin, never the customer.
-- 90 days of uninterrupted price history.
+| Risk | Impact | Mitigation |
+|---|---|---|
+| DataForSEO unfunded | **SEO product cannot ship** | Fund the $50 deposit, or accept a rank-only SEO product and rewrite the data layer to Serper |
+| Keyword and backlink cost scales with tenants | COGS eats margin | Hard per-plan caps, 24 hour cache on keyword lookups, backlinks only on paid plans |
+| Upstream hosts the same fork at $10/month | Price pressure on software alone | Compete on local pricing, local support, and the strategy layer they do not have |
+| Two runtimes (Workers + VPS) | More to operate | Keep SEO on its native platform, do not duplicate auth before Phase E |
+| Strategy memo produces generic advice | Destroys trust faster than no AI | Opportunity objects are mandatory inputs; validator rejects unsupported claims |
 
 ---
 
-## Phase 5 - 50 tenants (Week 23+)
+## Out of scope until Phase G
 
-**Trigger:** 50 tenants or $2,000 list-price MRR, whichever comes first.
-
-**Scope**
-- Second box or split workers when RAM > 80% sustained.
-- Agency/reseller tier. Umami only if agencies actually ask for white-label analytics.
-- Second African region, then first non-African market.
-
-**Exit criteria**
-- 50 tenants, churn < 8%, COGS < 15%.
-- No unplanned outage > 1 hour in 60 days.
+Invoicing, receipt OCR, booking, ERP, Laravel apps, Kubernetes, native mobile, a second SEO brand.

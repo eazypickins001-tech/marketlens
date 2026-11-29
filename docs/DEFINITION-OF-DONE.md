@@ -56,18 +56,30 @@ Matching is a product surface, not a helper function. Done means:
 
 | Phase | Done when |
 |---|---|
-| 0 | Both engines run locally; ADRs accepted; ICP list + test corpus filled; notices file current |
-| 1 | `npm run precision` green: matcher >=95% precision on 100+ labelled real pairs, 0 unconfirmed alerts; 2 weeks unattended; brief readable in <3 min; cost/tenant known |
-| 2 | ≥3 stores reading weekly by choice; ≥1 names a price; all "no"s documented |
-| 3 | 10 paying **at list price**; list-price MRR ≥ $190; churn <10%; COGS <20%; support <2h/tenant/month |
-| 4 | ≥5 tenants import 50+ SKUs; scrape success >95%; 90 days price history |
-| 5 | 50 tenants; churn <8%; COGS <15%; no outage >1h in 60 days |
+| A - SEO deployed | A real domain tracks 20 keywords for 7 days unattended; keyword research and one site audit complete; cost per tenant measured |
+| B - One account | One sign-in reaches both products with the same tenant; no second password in the normal path |
+| C - One fact store | Both datasets readable for one tenant through one query path; 7 days of positions backfilled after a cold start |
+| D - Strategy layer | 0 unsupported numbers in 50 consecutive memos; every sentence cites an opportunity id; rejection rate instrumented |
+| E - Packaging | SEO, Price Watch and Bundle all purchasable; limits enforced at onboarding and at run time |
+| F - Design partners | 3 businesses using it weekly by choice; 1 names a price; every "no" documented |
+| G - Paying | 10 paying at list price, list-price MRR >= $290, churn < 10%, COGS < 20%, support < 2h/tenant/month |
+
+---
+
+## Definition of Done - the strategy layer
+
+1. **Input is opportunity objects only.** No raw pages, no free text.
+2. **Every sentence cites an opportunity id** that exists in the input.
+3. **The number validator runs on every generation.** Unsupported figures are rejected, regenerated once, then replaced by a template.
+4. **Rejection rate is instrumented** in PostHog.
+5. **No opportunities means no model call**, and an explicit "nothing to advise this week".
+6. **A customer can trace each recommendation** to the price gap or the rank gap that caused it.
 
 ---
 
 ## Non-goals
 
-Out of scope until Phase 5 completes, and probably forever:
+Out of scope until Phase G completes, and probably forever:
 
 - WhatsApp anything (sales desk, messaging, Cloud API, Twilio)
 - Invoicing / "Get Paid"
@@ -88,19 +100,20 @@ Adding any of these is a re-plan, not a feature request.
 
 Written down now so the decision is not emotional later:
 
-1. **Fewer than 3 active stores by Week 11.** The demand assumption is wrong.
-2. **Fewer than 10 paying by Week 16.** Willingness to pay is wrong.
-3. **Matcher precision below 90% after two iterations.** The moat cannot be built at this scope.
-4. **Support above 4 hours per tenant per month.** It's a service, priced as software.
-5. **COGS above 35% of revenue for two consecutive months.** Unit economics fail at this price.
-6. **A tenant churns to a free changedetection.io instance.** The bundle isn't worth anything.
+1. **Fewer than 3 active businesses by Phase F.** The demand assumption is wrong.
+2. **Fewer than 10 paying by Phase G.** Willingness to pay is wrong.
+3. **Matcher precision below 90% after two iterations.** The price moat cannot be built at this scope.
+4. **Support above 4 hours per tenant per month.** It is a service, priced as software.
+5. **COGS above 35% of revenue for two months, or above 45% on the SEO plan alone.** DataForSEO spend eats the margin.
+6. **A tenant churns to a free changedetection.io instance, or to upstream OpenSEO at $10/month.** The bundle is not worth anything.
+7. **Strategy memo rejection rate above 10% for a month, or one customer reports an invented number.** The AI layer is no longer trustworthy.
 
-One trigger → written review. Two at once → stop.
+One trigger means a written review. Two at once means stop.
 
 ---
 
 ## The single "done" for the whole project (v1)
 
-> **10 paying e-commerce businesses at list price, ≥ $190 MRR, < 10% monthly churn, ≤ 20% COGS, matcher precision ≥ 95%, and one tenant who renewed without being asked.**
+> **10 paying accounts at list price across both products, at least 3 on the bundle, list-price MRR of at least $290, churn under 10%, COGS under 20%, matcher precision at least 95%, and one strategy memo that changed a decision the customer can name.**
 
 Everything else is a milestone.

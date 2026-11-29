@@ -6,16 +6,19 @@ The code is a commodity. The marketing and the match graph are the business.
 
 ## 1. Positioning
 
-> **"Competitive intelligence for e-commerce: what your market ranks for, what it charges, and what changed this week."**
+> **"The affordable alternative to Semrush, plus competitor price tracking, built for African businesses."**
 
-Not "SEO tool". Not "price tracker". **One weekly brief for one buyer.**
+Two products, one account:
+- **SEO** at `seo.getajira.online` - keyword research, rank tracking, backlinks, site audit, AI visibility, competitor insights.
+- **Price Watch** at `marketlens.getajira.online` - competitor prices, change detection, weekly brief.
+- **Bundle** - both, plus a strategy memo that is grounded in both datasets.
 
 Supporting lines:
+- "Semrush costs more than your rent. This starts at $29."
 - "Know what your competitors charge, and where you rank. Every Monday."
-- "Semrush costs more than your website. This costs less than a restock."
-- "We set it up for you. You approve the matches once. Then it's an email."
+- "Set it up once. Approve the matches. Then it is an email and a strategy note."
 
-**Two-buyer risk and our answer:** agencies care about rankings, pricing managers care about prices. We sell to **the owner of a small e-commerce business**, who owns both. If a prospect has two separate people for these, they are the wrong customer - not a reason to split the product.
+**Two-buyer risk, resolved rather than argued.** An SEO buyer and a pricing buyer are different people. Selling the products separately is the answer; the bundle is for the owner who owns both problems, and the strategy memo is the only thing that needs both datasets.
 
 ---
 
@@ -38,23 +41,24 @@ Supporting lines:
 
 ## 3. Pricing (list price is fixed)
 
-| Plan | Price | Includes |
-|---|---|---|
-| Free report (one-off) | $0 | One competitor snapshot, no account |
-| Starter | **$19/mo** | 20 keywords, 50 SKUs matched, 5 competitors, weekly brief |
-| Growth | **$49/mo** | 100 keywords, 500 SKUs, 20 competitors, price alerts |
-| Agency | **$99/mo** | 5 stores, white-label brief |
-| Setup | **$49 one-off** | We import the catalogue and confirm the matches |
+| Plan | SEO only | Price Watch only | **Bundle** |
+|---|---|---|---|
+| Starter | **$29/mo** - 1 project, 100 keywords | **$19/mo** - 5 rivals, 50 products | **$39/mo** |
+| Growth | **$79/mo** - 3 projects, 500 keywords, backlinks | **$49/mo** - 20 rivals, 500 products | **$109/mo** |
+| Agency | **$129/mo** - 10 projects, 2,000 keywords | **$99/mo** - 100 rivals, 2,000 products | **$199/mo** |
+| Setup | **$49 one-off** | We import the catalogue and confirm the matches | Included |
+
+**Why these numbers:** Semrush Pro is roughly $140/month, so a $29 SEO entry is a different conversation. The bundle is about 13-19% below the sum of the two, which rewards the combined strategy without making the separate plans look like a trap. See ADR-030 for the full reasoning.
 
 **Never cut these numbers.** Discount in Africa via **time-boxed coupons**, never by lowering list price - see `docs/GROWTH-PLANS.md`.
 
 | Code | Offer | Constraint |
 |---|---|---|
 | `FOUNDING10` | 30% off, lifetime | max 10 accounts, first cohort only |
-| `AFRICA50` | 50% off first 3 months | Africa tier 1–2, expires in 90 days |
+| `AFRICA50` | 50% off first 3 months | Africa tier 1-2, expires in 90 days |
 | `AGENCY20` | 20% recurring | partner accounts only |
 
-Why this works: the anchor stays at $19, promos are reversible, and the **$49 setup fee** filters tyre-kickers and pays for your first hour of matching work.
+Why this works: the anchors stay fixed, promos are reversible, and the **$49 setup fee** filters tyre-kickers and pays for the first hour of matching work.
 
 ---
 

@@ -7,10 +7,14 @@ Each decision is dated, stated once, and not re-argued unless its trigger fires.
 ## ADR-001 - Brand: Ajira umbrella, `marketlens.ajira.online`
 **Accepted.** Product sits under Ajira. One brand until one brand has revenue.
 
-## ADR-002 - Build on `every-app/open-seo` (MIT) for Rank
-**Accepted, with caveat.** It ships keyword research, rank tracking, backlinks, audit, AI visibility and MCP. Rebuilding is months for zero differentiation.
-**Caveat:** 29.1k★ / 4,132 forks / MIT / upstream hosts it at $10/mo. The code is not a moat.
-**Revisit if:** upstream relicenses or adds price monitoring.
+## ADR-002 - OpenSEO fork IS the SEO product, not a rank-check helper
+**Accepted, amended 2026-11-29.** The fork ships keyword research, rank tracking, backlinks, site audit, AI visibility and MCP. It is deployed as its own application at `seo.getajira.online` (ADR-029) and sold as one of the two products.
+
+**Why the amendment:** the original wording ("build on open-seo for Rank") let the roadmap degrade into "one rank-check step inside an email". That was the wrong shape for a Semrush alternative.
+
+**Hard dependency:** OpenSEO cannot function without DataForSEO. Keyword volume, backlinks and audits are not available from Serper. The account holds $1, so Phase A is blocked until the $50 minimum deposit is funded.
+
+**Caveat:** 29.1k stars / 4,132 forks / MIT / upstream hosts it at $10/mo. The code is not a moat. The strategy layer (ADR-028) and the price-side match graph are.
 
 ## ADR-003 - ~~One product first: Rank. Watch is Phase 4.~~ **SUPERSEDED by ADR-014**
 Superseded on 2026-11-28. Reason: with `changedetection.io` (Apache-2.0) already owned, Watch does not start from zero; the build-order argument that motivated this ADR no longer holds.
@@ -64,9 +68,8 @@ Superseded on 2026-11-28. The "not Vercel" conclusion was correct (OpenSEO is a 
 **Accepted 2026-11-28.** Coupons are rows, not Stripe-only objects, so bank/MoMo customers can use them. Acquisition discounts are time-boxed; lifetime discounts only for a capped founding cohort.
 **Why:** protects the $19 anchor and keeps the Phase 3 gate meaningful.
 
-## ADR-014 - One product: the brief. Both modules ship together in Phase 1.
-**Accepted 2026-11-28.** Rank and Watch arrive as two sections of one weekly brief, sold together by default. Either can be sold alone, but marketing, onboarding and the brief present the pair to a single buyer (the owner).
-**Why:** the bundle is the differentiator; splitting the build doubles surface for no extra proof.
+## ADR-014 - ~~One product: the brief. Both modules ship together in Phase 1.~~ **SUPERSEDED by ADR-027**
+Superseded 2026-11-29. "One product: the brief" was the wrong shape. It folded a full SEO application into one section of an email and removed the Semrush-alternative positioning the project exists for.
 
 ## ADR-015 - Prototype on Cloudflare free; Docker locally; Contabo only when Watch must be always-on
 **Accepted 2026-11-28.** Supersedes ADR-005.
@@ -294,6 +297,78 @@ Current result: 13 cases, 8 true pairs, precision 100%, recall 100%, 7 auto-acce
 **Honest limit:** the 13 cases were written by the same person who wrote the matcher. This is a **regression gate**, not market evidence. The Phase 1 exit criterion stays unmet until the corpus contains human-labelled pairs from real storefronts, which is why the fixture is a plain JSON file anyone can extend.
 
 **Revisit if:** the gate passes on 100+ real labelled pairs. At that point the number means something.
+
+## ADR-027 - Two products under one brand, sold separately with a bundle
+**Accepted 2026-11-29.** Supersedes ADR-014.
+
+| Product | Surface | Buyer's question it answers |
+|---|---|---|
+| **SEO** | `seo.getajira.online` | "Why don't I rank, and what are competitors doing that I am not?" |
+| **Price Watch** | `marketlens.getajira.online` | "What do competitors charge, and what changed this week?" |
+| **Bundle** | one login, both | "What should I do about either of those?" |
+
+**One account.** One tenant scope, one Postgres, one invoice. The menu in each product links to the other, so the bundle is discoverable without forcing it.
+
+**Why separate products, one brand:** the entry buyer differs. Someone hunting Semrush wants keyword data; someone watching prices wants alerts. A single "brief" page converts neither. But the strategy layer (ADR-028) only becomes useful when it can see both datasets, which is what the bundle sells.
+
+**MarketLens stays the umbrella.** `seo.getajira.online` is a product surface, not a separate brand.
+
+---
+
+## ADR-028 - Strategy layer: facts, rules, narrative, then advice
+**Accepted 2026-11-29.** Extends ADR-010 with a fourth layer. ADR-010 stops at describing what changed; this adds what to do about it.
+
+```
+FACTS      price_history, matches, serp_position, keyword_metrics,
+           backlinks, audit_issues            (stored, replayable)
+   down
+RULES      PRICE_*, RANK_*, AUDIT_*, then OPPORTUNITY_* and RISK_*
+           (deterministic, versioned, unit-tested)
+   down
+NARRATION  "what changed"                     (built)
+   down
+STRATEGY   "what to do about it"              (this ADR)
+```
+
+**The LLM receives opportunity objects, never raw pages or free text.** Each object carries an id, a subject, the evidence values and a confidence. The memo must cite ids; the existing number validator rejects any figure absent from the input; a template fallback exists.
+
+**Why a separate rule layer for strategy:** without it the model writes "improve your SEO", which is worse than silence. With it, advice is traceable to a specific gap between a price and a ranking.
+
+**First objects:** `RANK_GAP`, `UNDERCUT_RISK`, `CONTENT_GAP`, `AUDIT_BLOCKER`, `PRICE_ADVANTAGE`.
+
+**Exit gate:** 0 unsupported numbers in 50 consecutive generations, and every sentence traceable to an opportunity id.
+
+---
+
+## ADR-029 - SEO is deployed standalone, joined by email
+**Accepted 2026-11-29.**
+
+OpenSEO is a Cloudflare Workers app (Vite + wrangler + Drizzle + D1/Postgres, Durable Objects, 5-minute cron) with its own auth. Three options were considered:
+
+1. **Standalone + email bridge** - deploy as-is at `seo.getajira.online`, map identity by email, cross-link menus. **Chosen.**
+2. **Re-auth through our magic links** - fork its session layer. Better UX, meaningful work.
+3. **Extract modules into our Next app** - permanent merge burden. Rejected.
+
+**Why 1:** it is the fork's native deployment path, it keeps security patching to upstream, and it does not couple two auth systems before either has a customer. Option 2 is a Phase E+ improvement if login friction shows up in support.
+
+**Consequences:** two runtimes to operate (Workers + VPS), two deploy processes, and an identity mapping table that must stay in sync. Accepted knowingly.
+
+---
+
+## ADR-030 - Packaging: separate plans, bundle at roughly 20 percent off
+**Accepted 2026-11-29.** Advisory answer to "should SEO and Price Watch be sold separately".
+
+| Plan | SEO only | Price Watch only | **Bundle** | Discount |
+|---|---|---|---|---|
+| Starter | $29 (1 project, 100 keywords) | $19 (5 rivals, 50 products) | **$39** | 19% |
+| Growth | $79 (3 projects, 500 keywords, backlinks) | $49 (20 rivals, 500 products) | **$109** | 15% |
+| Agency | $129 (10 projects, 2,000 keywords) | $99 (100 rivals, 2,000 products) | **$199** | 13% |
+
+**Why separate entry plans:** the two buyers differ, and a single price forces one to pay for what they do not want. Semrush Pro is roughly $140/month, so $29 at entry is a different conversation entirely.
+
+**Why the bundle is not deeper:** the strategy layer needs both datasets, so the bundle is the product we actually want people on. But discounting past ~20% makes the separate plans look like a trap, and every bundle discount is margin given away on customers who would have bought both anyway.
+
+**Limits are the real gate:** keywords tracked, backlink lookups, audit runs per month, competitor pages, catalogue rows. Enforced at onboarding and at run time, not on an honour system.
 
 ---
 
