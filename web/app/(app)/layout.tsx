@@ -3,7 +3,7 @@ import { requireSession } from '@/lib/guard';
 import { NavIcon } from './nav-icons';
 import { logout } from './actions';
 
-const ITEM = 'flex items-center gap-1.5 hover:text-slate-900';
+const ITEM = 'flex items-center gap-1.5 hover:text-ink';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
@@ -11,12 +11,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3.5">
           <a href="/dashboard" className="text-base font-semibold tracking-tight">
             MarketLens
           </a>
-          <nav className="flex gap-5 text-sm text-slate-600">
+          <nav className="flex gap-5 text-sm text-ink/70">
             <a href="/dashboard" className={ITEM}>
               <NavIcon name="dashboard" />
               Dashboard
@@ -49,9 +49,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             ) : null}
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <span className="hidden text-slate-500 sm:inline">{session.displayName}</span>
+            <span className="hidden text-ink/60 sm:inline">{session.displayName}</span>
             <form action={logout}>
-              <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+              <button className="rounded-lg border border-line px-3 py-1.5 text-ink/80 hover:bg-ink/5">
                 Sign out
               </button>
             </form>

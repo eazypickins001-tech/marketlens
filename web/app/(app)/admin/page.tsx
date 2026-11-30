@@ -21,11 +21,11 @@ interface Row {
 const STATUSES = ['trialing', 'active', 'past_due', 'canceled'] as const;
 
 const INPUT =
-  'rounded-lg border border-slate-300 px-2 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+  'rounded-lg border border-line px-2 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20';
 const BTN =
-  'rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50';
+  'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5';
 const PRIMARY =
-  'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700';
+  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover';
 const DANGER =
   'rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50';
 
@@ -62,7 +62,7 @@ export default async function AdminPage({
     <div className="space-y-8">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Admin</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink/60">
           Operator surface. Every write is recorded in the audit log at the bottom.
         </p>
       </div>
@@ -85,18 +85,18 @@ export default async function AdminPage({
           });
 
           return (
-            <div key={row.tenant_key} className="rounded-xl border border-slate-200 bg-white p-5">
+            <div key={row.tenant_key} className="rounded-xl border border-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{row.display_name ?? row.tenant_key}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink/60">
                     {row.owner_email} · {row.tenant_key} · {Number(row.observations)} price observations
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-ink/45">
                     Limits: {limits.competitors} competitor pages, {limits.catalogueRows} catalogue rows
                   </p>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                <span className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink/80">
                   {statusLabel(status)}
                   {status === 'trialing'
                     ? ` · ${daysLeft(row.trial_ends_at ? row.trial_ends_at.toISOString() : null)}d left`
@@ -107,17 +107,17 @@ export default async function AdminPage({
               <form action={updateTenant} className="mt-4 flex flex-wrap items-end gap-3">
                 <input type="hidden" name="tenantKey" value={row.tenant_key} />
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Display name
                   <input name="displayName" defaultValue={row.display_name ?? ''} className={`${INPUT} w-44`} />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Owner email
                   <input name="ownerEmail" defaultValue={row.owner_email} className={`${INPUT} w-56`} />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Plan
                   <select name="plan" defaultValue={row.plan} className={INPUT}>
                     {PLAN_ORDER.map((id) => (
@@ -128,7 +128,7 @@ export default async function AdminPage({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Status
                   <select name="status" defaultValue={row.status} className={INPUT}>
                     {STATUSES.map((value) => (
@@ -139,7 +139,7 @@ export default async function AdminPage({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Override competitors
                   <input
                     name="overrideCompetitors"
@@ -149,7 +149,7 @@ export default async function AdminPage({
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Override rows
                   <input
                     name="overrideCatalogueRows"
@@ -164,7 +164,7 @@ export default async function AdminPage({
                 </button>
               </form>
 
-              <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-4">
                 <form action={runTenantNow}>
                   <input type="hidden" name="tenantKey" value={row.tenant_key} />
                   <button type="submit" className={BTN}>
@@ -182,11 +182,11 @@ export default async function AdminPage({
 
                 <form action={deleteTenant} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="tenantKey" value={row.tenant_key} />
-                  <label className="flex flex-col gap-1 text-xs text-slate-500">
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
                     Reason
                     <input name="reason" className={`${INPUT} w-48`} placeholder="why this is being deleted" />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-slate-500">
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
                     Type {row.tenant_key}
                     <input name="confirm" className={`${INPUT} w-40`} placeholder={row.tenant_key} />
                   </label>
@@ -200,22 +200,22 @@ export default async function AdminPage({
         })}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-100 px-5 py-4">
+      <section className="rounded-xl border border-line bg-white">
+        <div className="border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold">Audit log</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Last 15 actions, newest first</p>
+          <p className="mt-0.5 text-xs text-ink/60">Last 15 actions, newest first</p>
         </div>
         {audit.rows.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-slate-500">No admin actions yet.</p>
+          <p className="px-5 py-6 text-sm text-ink/60">No admin actions yet.</p>
         ) : (
           <table className="w-full text-sm">
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {audit.rows.map((entry, index) => (
                 <tr key={`${entry.tenant_key}-${index}`}>
                   <td className="px-5 py-2.5 font-medium">{entry.action}</td>
-                  <td className="px-5 py-2.5 text-slate-600">{entry.tenant_key}</td>
-                  <td className="px-5 py-2.5 text-slate-500">{entry.admin_email}</td>
-                  <td className="px-5 py-2.5 text-right text-xs text-slate-400">
+                  <td className="px-5 py-2.5 text-ink/70">{entry.tenant_key}</td>
+                  <td className="px-5 py-2.5 text-ink/60">{entry.admin_email}</td>
+                  <td className="px-5 py-2.5 text-right text-xs text-ink/45">
                     {new Date(entry.created_at).toLocaleString('en-GB', {
                       dateStyle: 'medium',
                       timeStyle: 'short',

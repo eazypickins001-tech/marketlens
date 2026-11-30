@@ -21,10 +21,10 @@ const hostOf = (value: string): string => {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+    <div className="rounded-xl border border-line bg-white p-5">
+      <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{label}</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-400">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-ink/45">{hint}</p> : null}
     </div>
   );
 }
@@ -38,14 +38,14 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{displayName}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink/60">
             Last collection: {when(data.lastCapture)}
           </p>
         </div>
         {data.pending > 0 ? (
           <Link
             href="/confirm"
-            className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-hover"
           >
             Review {data.pending} item{data.pending === 1 ? '' : 's'}
           </Link>
@@ -63,21 +63,21 @@ export default async function DashboardPage() {
         />
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-100 px-5 py-4">
+      <section className="rounded-xl border border-line bg-white">
+        <div className="border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold">Recent price movements</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Between the last two collections per page</p>
+          <p className="mt-0.5 text-xs text-ink/60">Between the last two collections per page</p>
         </div>
 
         {data.changes.length === 0 ? (
-          <p className="px-5 py-8 text-sm text-slate-500">
+          <p className="px-5 py-8 text-sm text-ink/60">
             No price movement yet. The first run is a baseline; movements appear from the second
             collection onward.
           </p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="text-left text-xs uppercase tracking-wide text-ink/60">
                 <th className="px-5 py-2.5 font-medium">Page</th>
                 <th className="px-5 py-2.5 text-right font-medium">Was</th>
                 <th className="px-5 py-2.5 text-right font-medium">Now</th>
@@ -85,16 +85,16 @@ export default async function DashboardPage() {
                 <th className="px-5 py-2.5 text-right font-medium">Seen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.changes.map((change) => {
                 const down = change.deltaPct < 0;
                 return (
                   <tr key={`${change.competitorItemId}-${change.capturedAt}`}>
                     <td className="px-5 py-3">
                       <span className="font-medium">{change.title ?? hostOf(change.competitorItemId)}</span>
-                      <span className="ml-2 text-xs text-slate-400">{hostOf(change.competitorItemId)}</span>
+                      <span className="ml-2 text-xs text-ink/45">{hostOf(change.competitorItemId)}</span>
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-slate-500">
+                    <td className="px-5 py-3 text-right tabular-nums text-ink/60">
                       {money(change.previous, change.currency)}
                     </td>
                     <td className="px-5 py-3 text-right font-medium tabular-nums">
@@ -106,7 +106,7 @@ export default async function DashboardPage() {
                       {change.deltaPct > 0 ? '+' : ''}
                       {change.deltaPct.toFixed(1)}%
                     </td>
-                    <td className="px-5 py-3 text-right text-xs text-slate-400">
+                    <td className="px-5 py-3 text-right text-xs text-ink/45">
                       {when(change.capturedAt)}
                     </td>
                   </tr>

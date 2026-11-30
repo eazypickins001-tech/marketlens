@@ -30,7 +30,7 @@ const TONE: Record<string, string> = {
   Trial: 'border-sky-200 bg-sky-50 text-sky-900',
   Active: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   'Payment overdue': 'border-amber-200 bg-amber-50 text-amber-900',
-  Canceled: 'border-slate-200 bg-slate-50 text-slate-700',
+  Canceled: 'border-line bg-surface text-ink/80',
   Expired: 'border-rose-200 bg-rose-50 text-rose-900',
 };
 
@@ -54,7 +54,7 @@ export default async function BillingPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Billing</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink/60">
           Plans are charged monthly. Changes take effect on the next collection.
         </p>
       </div>
@@ -65,7 +65,7 @@ export default async function BillingPage({
         </div>
       ) : null}
       {status === 'cancelled' ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink/80">
           Checkout cancelled. Nothing was charged.
         </div>
       ) : null}
@@ -103,7 +103,7 @@ export default async function BillingPage({
       ) : null}
 
       {!paymentsConfigured ? (
-        <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+        <div className="rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink/70">
           Card payments are not connected yet. Nothing will be charged; we will enable checkout once
           the Stripe keys are set.
         </div>
@@ -119,13 +119,13 @@ export default async function BillingPage({
             <div
               key={plan.id}
               className={`flex flex-col rounded-xl border bg-white p-5 ${
-                isCurrent ? 'border-blue-300 ring-1 ring-blue-100' : 'border-slate-200'
+                isCurrent ? 'border-brand ring-1 ring-brand/20' : 'border-line'
               }`}
             >
               <div className="flex items-baseline justify-between">
                 <h2 className="text-sm font-semibold">{plan.name}</h2>
                 {isCurrent ? (
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
                     Current
                   </span>
                 ) : null}
@@ -133,11 +133,11 @@ export default async function BillingPage({
 
               <p className="mt-3 text-2xl font-semibold tabular-nums">
                 ${plan.priceUsd}
-                <span className="text-sm font-normal text-slate-500">/mo</span>
+                <span className="text-sm font-normal text-ink/60">/mo</span>
               </p>
-              <p className="mt-2 text-sm text-slate-600">{plan.blurb}</p>
+              <p className="mt-2 text-sm text-ink/70">{plan.blurb}</p>
 
-              <ul className="mt-4 space-y-1 text-sm text-slate-600">
+              <ul className="mt-4 space-y-1 text-sm text-ink/70">
                 <li>{plan.competitors} competitor pages</li>
                 <li>{plan.catalogueRows.toLocaleString('en-US')} catalogue products</li>
                 <li>Weekly brief by email</li>
@@ -148,7 +148,7 @@ export default async function BillingPage({
                 <button
                   type="submit"
                   disabled={!paymentsConfigured || !configured || isCurrent}
-                  className="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                  className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/60"
                 >
                   {isCurrent
                     ? 'Current plan'
@@ -164,7 +164,7 @@ export default async function BillingPage({
                   <button
                     type="submit"
                     disabled={isCurrent}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Pay locally with Paystack
                   </button>
@@ -175,7 +175,7 @@ export default async function BillingPage({
         })}
       </div>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-ink/45">
         Amounts are in US dollars. Local payment options can be arranged by replying to any brief
         email.
       </p>

@@ -13,9 +13,9 @@ const hostOf = (value: string): string => {
 };
 
 const BUTTON =
-  'rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50';
+  'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5';
 const PRIMARY =
-  'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700';
+  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover';
 
 export default async function ConfirmPage(
   { searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> },
@@ -29,7 +29,7 @@ export default async function ConfirmPage(
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Confirm matches</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+        <p className="mt-1 max-w-2xl text-sm text-ink/60">
           Nothing alerts until you decide. Approving a pair makes it alertable; linking attaches a
           product the matcher could not identify; ignoring leaves it untracked.
         </p>
@@ -42,14 +42,14 @@ export default async function ConfirmPage(
       ) : null}
 
       {pending.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center">
+        <div className="rounded-xl border border-line bg-white px-5 py-10 text-center">
           <p className="text-sm font-medium">Nothing to confirm.</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-md text-sm text-ink/60">
             Every tracked product has a decision. New items appear after the next collection.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <div className="divide-y divide-line rounded-xl border border-line bg-white">
           {pending.map((row) => {
             const unmatched = row.method === 'unmatched';
             return (
@@ -57,7 +57,7 @@ export default async function ConfirmPage(
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{row.label}</p>
-                    <p className="mt-0.5 text-sm text-slate-500">
+                    <p className="mt-0.5 text-sm text-ink/60">
                       {unmatched ? (
                         <>No competitor page could be identified</>
                       ) : (
@@ -66,7 +66,7 @@ export default async function ConfirmPage(
                         </>
                       )}
                     </p>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-ink/45">
                       {unmatched ? 'unmatched' : `tier ${row.tier} · ${row.method}`}
                       {unmatched ? '' : ` · confidence ${row.confidence.toFixed(2)}`}
                     </p>
@@ -80,7 +80,7 @@ export default async function ConfirmPage(
                           name="competitorItemId"
                           required
                           defaultValue=""
-                          className="max-w-56 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                          className="max-w-56 rounded-lg border border-line bg-white px-2 py-1.5 text-xs"
                         >
                           <option value="" disabled>
                             Choose a page…
@@ -117,7 +117,7 @@ export default async function ConfirmPage(
 
                     <form action={ignore}>
                       <input type="hidden" name="catalogueItemId" value={row.catalogueItemId} />
-                      <button type="submit" className="rounded-lg px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50">
+                      <button type="submit" className="rounded-lg px-3 py-1.5 text-xs text-ink/60 hover:bg-ink/5">
                         Ignore
                       </button>
                     </form>
@@ -130,7 +130,7 @@ export default async function ConfirmPage(
       )}
 
       {sources.length > 0 ? (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-ink/45">
           {sources.length} monitored page{sources.length === 1 ? '' : 's'} available for linking.
         </p>
       ) : null}

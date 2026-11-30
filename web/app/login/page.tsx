@@ -40,12 +40,12 @@ export default async function LoginPage({
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">MarketLens</h1>
-          <p className="mt-1 text-sm text-slate-500">Competitive intelligence for e-commerce</p>
+          <p className="mt-1 text-sm text-ink/60">Competitive intelligence for e-commerce</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm">
           <form action={requestLink} className="space-y-4">
-            <label className="block text-sm font-medium text-slate-700" htmlFor="email">
+            <label className="block text-sm font-medium text-ink/80" htmlFor="email">
               Work email
             </label>
             <input
@@ -55,11 +55,11 @@ export default async function LoginPage({
               required
               autoComplete="email"
               placeholder="you@company.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20"
             />
             <button
               type="submit"
-              className="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-hover"
             >
               Send sign-in link
             </button>
@@ -72,7 +72,7 @@ export default async function LoginPage({
           ) : null}
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
+        <p className="mt-6 text-center text-xs text-ink/45">
           No passwords. A one-time link is emailed to you and expires in 20 minutes.
         </p>
       </div>
