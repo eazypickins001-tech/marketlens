@@ -26,13 +26,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/billing" className="hover:text-slate-900">
               Billing
             </Link>
-            <a
-              href="https://seo.getajira.online"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-slate-900"
-            >
-              SEO
+            <a href="/go/ranklens" className="hover:text-slate-900">
+              RankLens
             </a>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
