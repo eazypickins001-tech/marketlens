@@ -12,6 +12,7 @@ import { parseOverride, planIdOf } from '@/lib/limits';
 import { appRoot, runBrief } from '@/lib/pipeline';
 import { PLAN_ORDER } from '@/lib/plans';
 import { isProductId } from '@/lib/products';
+import { tenantSlugFor } from '@/lib/tenant-slug';
 
 const EDITABLE_STATUS = new Set(['trialing', 'active', 'past_due', 'canceled']);
 const TRIAL_DAYS = 14;
@@ -223,4 +224,58 @@ export async function deleteTenant(formData: FormData): Promise<void> {
 
   revalidatePath('/admin');
   notice(`Deleted ${tenantKey}. Reason recorded: ${reason}`);
+}
+
+/** Create a tenant from the admin panel. */
+export async function createTenant(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+
+  const ownerEmail = String(formData.get('ownerEmail') ?? '').trim().toLowerCase();
+  const displayName = String(formData.get('displayName') ?? '').trim();
+  const product = String(formData.get('product') ?? '').trim();
+  const plan = String(formData.get('plan') ?? '').trim();
+  const status = String(formData.get('status') ?? '').trim();
+
+  if (!EMAIL.test(ownerEmail)) fail(`"${ownerEmail}" is not a valid email.`);
+  if (!isProductId(product)) fail(`Unknown product "${product}".`);
+  if (!PLAN_ORDER.includes(plan as (typeof PLAN_ORDER)[number])) fail(`Unknown plan "${plan}".`);
+  if (!EDITABLE_STATUS.has(status)) fail(`Unknown status "${status}".`);
+
+  const tenantKey = tenantSlugFor(ownerEmail);
+  const trialEnds = status === 'trialing' ? new Date(Date.now() + TRIAL_DAYS * 86_400_000) : null;
+
+  try {
+    await db().query(
+      `INSERT INTO web_tenant (tenant_key, owner_email, display_name) VALUES ($1, $2, $3)`,
+      [tenantKey, ownerEmail, displayName || null],
+    );
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === '23505') {
+      fail('That email already has an account.');
+    }
+    throw error;
+  }
+
+  await db().query(
+    `INSERT INTO web_subscription (tenant_key, product, plan, status, trial_ends_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, now())
+     ON CONFLICT (tenant_key) DO UPDATE
+       SET product = EXCLUDED.product,
+           plan = EXCLUDED.plan,
+           status = EXCLUDED.status,
+           trial_ends_at = EXCLUDED.trial_ends_at,
+           updated_at = now()`,
+    [tenantKey, product, plan, status, trialEnds],
+  );
+
+  await audit(admin.email, tenantKey, 'create_tenant', null, {
+    owner_email: ownerEmail,
+    display_name: displayName || null,
+    product,
+    plan,
+    status,
+  });
+
+  revalidatePath('/admin');
+  notice(`${ownerEmail} added as ${tenantKey}.`);
 }

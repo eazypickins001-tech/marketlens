@@ -1,8 +1,8 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { publicBaseUrl } from '@/lib/base-url';
 import { requireSession } from '@/lib/guard';
 import { initializeTransaction } from '@/lib/paystack';
 import { PRODUCT_PLANS, isProductId, isTier, type ProductId, type Tier } from '@/lib/products';
@@ -21,10 +21,7 @@ function readSelection(formData: FormData): { product: ProductId; tier: Tier } |
 }
 
 async function baseUrl(): Promise<string> {
-  const headerList = await headers();
-  const host = headerList.get('x-forwarded-host') ?? headerList.get('host') ?? 'localhost:3100';
-  const proto = headerList.get('x-forwarded-proto') ?? 'http';
-  return `${proto}://${host}`;
+  return publicBaseUrl();
 }
 
 export async function startCheckout(formData: FormData): Promise<void> {

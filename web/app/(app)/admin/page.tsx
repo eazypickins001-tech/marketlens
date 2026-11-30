@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { resolveLimits } from '@/lib/limits';
 import { PLANS, PLAN_ORDER, daysLeft, effectiveStatus, planOf, statusLabel } from '@/lib/plans';
 import { PRODUCTS, PRODUCT_ORDER } from '@/lib/products';
-import { deleteTenant, runTenantNow, updateTenant } from './actions';
+import { createTenant, deleteTenant, runTenantNow, updateTenant } from './actions';
 
 interface Row {
   tenant_key: string;
@@ -78,6 +78,56 @@ export default async function AdminPage({
       {error ? (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
       ) : null}
+
+      <section className="rounded-xl border border-line bg-card p-5">
+        <h2 className="text-sm font-semibold">Add user</h2>
+        <p className="mt-0.5 text-xs text-ink/60">
+          Creates a tenant and its subscription. The tenant key is derived from the email.
+        </p>
+        <form action={createTenant} className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs text-ink/60">
+            Email
+            <input name="ownerEmail" type="email" required className={`${INPUT} w-56`} />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ink/60">
+            Display name
+            <input name="displayName" className={`${INPUT} w-40`} />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ink/60">
+            Product
+            <select name="product" defaultValue="pricelens" className={INPUT}>
+              {PRODUCT_ORDER.map((id) => (
+                <option key={id} value={id}>
+                  {PRODUCTS[id].name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ink/60">
+            Plan
+            <select name="plan" defaultValue="starter" className={INPUT}>
+              {PLAN_ORDER.map((id) => (
+                <option key={id} value={id}>
+                  {PLANS[id].name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ink/60">
+            Status
+            <select name="status" defaultValue="trialing" className={INPUT}>
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className={PRIMARY}>
+            Create user
+          </button>
+        </form>
+      </section>
 
       <section className="space-y-4">
         {tenants.rows.map((row) => {
