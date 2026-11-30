@@ -1,0 +1,137 @@
+export const dynamic = 'force-dynamic';
+
+import Link from 'next/link';
+
+import { requireSession } from '@/lib/guard';
+
+const CARD = 'rounded-xl border border-slate-200 bg-white p-6';
+const H2 = 'text-base font-semibold';
+const STEP = 'ml-5 list-decimal space-y-1.5 text-sm text-slate-600';
+const LINK = 'font-medium text-blue-700 hover:underline';
+
+export default async function HelpPage() {
+  const { displayName } = await requireSession();
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-xl font-semibold tracking-tight">Help</h1>
+        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          {displayName}, this is everything you need for the first week. Two products, one account:
+          PriceLens tells you what competitors charge, RankLens tells you where you rank.
+        </p>
+      </header>
+
+      <section className={CARD}>
+        <h2 className={H2}>PriceLens: your first weekly brief</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Takes about ten minutes, once. After that it arrives by email.
+        </p>
+        <ol className={`mt-3 ${STEP}`}>
+          <li>
+            Open <Link href="/onboarding" className={LINK}>PriceLens</Link> and paste your catalogue.
+            Only <code className="rounded bg-slate-100 px-1">title</code> and{' '}
+            <code className="rounded bg-slate-100 px-1">price</code> are required.
+          </li>
+          <li>
+            Add competitor product pages, one per line as{' '}
+            <code className="rounded bg-slate-100 px-1">Name|url</code>. Start with three to five.
+          </li>
+          <li>Press <strong>Save and run collection</strong>. Each page is rendered in a real browser, so it can take a minute.</li>
+          <li>
+            Open <Link href="/confirm" className={LINK}>Confirm</Link>. Approve pairs you recognise,
+            link products we could not identify, ignore the rest.
+          </li>
+          <li>
+            That is it. The first run is a <strong>baseline</strong>: it records prices and changes
+            nothing. Findings start from the second run.
+          </li>
+        </ol>
+      </section>
+
+      <section className={CARD}>
+        <h2 className={H2}>RankLens: your search positions</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          RankLens is a separate tool with its own login the first time, then it remembers you.
+        </p>
+        <ol className={`mt-3 ${STEP}`}>
+          <li>Open <a href="/go/ranklens" className={LINK}>RankLens</a> from the menu.</li>
+          <li>In the sidebar, open the project switcher and choose <strong>New project</strong>. Give it your domain.</li>
+          <li>Go to <strong>Rank Tracking</strong> and add the keywords you actually sell on. Ten is a good start.</li>
+          <li>Set the schedule to daily or weekly. More keywords means more data cost, not more insight.</li>
+        </ol>
+      </section>
+
+      <section className={CARD}>
+        <h2 className={H2}>What arrives, and when</h2>
+        <ul className="mt-3 ml-5 list-disc space-y-1.5 text-sm text-slate-600">
+          <li><strong>Every Monday morning</strong> a brief is emailed to the address on this account.</li>
+          <li>It lists what changed since the last run, plus the prices we are tracking.</li>
+          <li>Nothing changed means nothing changed. A short brief is a result, not a fault.</li>
+          <li>Every number comes from stored data. If we say a price moved, that price was fetched and saved.</li>
+        </ul>
+      </section>
+
+      <section className={CARD}>
+        <h2 className={H2}>If something looks wrong</h2>
+        <div className="mt-3 overflow-hidden rounded-lg border border-slate-200">
+          <table className="w-full text-sm">
+            <tbody className="divide-y divide-slate-100">
+              <tr>
+                <td className="w-1/2 px-4 py-3 font-medium">A competitor sits under “Sources unavailable”</td>
+                <td className="px-4 py-3 text-slate-600">
+                  Their site blocked us or is down. We report the failure rather than a price of zero.
+                  Try again next week, or remove the page.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">A product is “unmatched”</td>
+                <td className="px-4 py-3 text-slate-600">
+                  We would not guess. On Confirm, link it to a page we already watch, or ignore it.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">“Nothing material changed”</td>
+                <td className="px-4 py-3 text-slate-600">
+                  That is the honest answer for that week. It appears most weeks.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">No brief in your inbox</td>
+                <td className="px-4 py-3 text-slate-600">
+                  Check spam first. Then check the plan has not lapsed under{' '}
+                  <Link href="/billing" className={LINK}>Billing</Link>.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">RankLens asks for a password</td>
+                <td className="px-4 py-3 text-slate-600">
+                  Expected on the first visit: RankLens keeps its own sign-in. Use the same address.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">You want fewer checks</td>
+                <td className="px-4 py-3 text-slate-600">
+                  Fewer keywords costs less and produces more signal. Start small and add only what you act on.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={CARD}>
+        <h2 className={H2}>Plans and limits</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          Every plan is monthly and includes the weekly brief. See{' '}
+          <Link href="/billing" className={LINK}>Billing</Link> for what each tier covers. If a limit
+          blocks you, the page says exactly which one and by how much.
+        </p>
+      </section>
+
+      <p className="text-xs text-slate-400">
+        Still stuck? Reply to any brief email. That inbox is read.
+      </p>
+    </div>
+  );
+}

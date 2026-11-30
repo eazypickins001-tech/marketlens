@@ -23,12 +23,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/onboarding" className="hover:text-slate-900">
               PriceLens
             </Link>
-            <Link href="/billing" className="hover:text-slate-900">
-              Billing
-            </Link>
             <a href="/go/ranklens" className="hover:text-slate-900">
               RankLens
             </a>
+            <Link href="/billing" className="hover:text-slate-900">
+              Billing
+            </Link>
+            <Link href="/help" className="hover:text-slate-900">
+              Help
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
             <span className="hidden text-slate-500 sm:inline">{session.displayName}</span>
