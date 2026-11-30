@@ -43,7 +43,7 @@ export default async function LoginPage({
           <p className="mt-1 text-sm text-ink/60">Competitive intelligence for e-commerce</p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-line bg-card p-6 shadow-sm">
           <form action={requestLink} className="space-y-4">
             <label className="block text-sm font-medium text-ink/80" htmlFor="email">
               Work email
@@ -55,7 +55,7 @@ export default async function LoginPage({
               required
               autoComplete="email"
               placeholder="you@company.com"
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
             <button
               type="submit"

@@ -21,7 +21,7 @@ interface Row {
 const STATUSES = ['trialing', 'active', 'past_due', 'canceled'] as const;
 
 const INPUT =
-  'rounded-lg border border-line px-2 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20';
+  'rounded-lg border border-line px-2 py-1.5 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 const BTN =
   'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5';
 const PRIMARY =
@@ -85,7 +85,7 @@ export default async function AdminPage({
           });
 
           return (
-            <div key={row.tenant_key} className="rounded-xl border border-line bg-white p-5">
+            <div key={row.tenant_key} className="rounded-xl border border-line bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{row.display_name ?? row.tenant_key}</p>
@@ -200,7 +200,7 @@ export default async function AdminPage({
         })}
       </section>
 
-      <section className="rounded-xl border border-line bg-white">
+      <section className="rounded-xl border border-line bg-card">
         <div className="border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold">Audit log</h2>
           <p className="mt-0.5 text-xs text-ink/60">Last 15 actions, newest first</p>

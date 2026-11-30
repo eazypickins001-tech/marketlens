@@ -34,7 +34,7 @@ export default async function OnboardingPage({
       ) : null}
 
       <form action={runOnboarding} className="space-y-6">
-        <section className="rounded-xl border border-line bg-white p-5">
+        <section className="rounded-xl border border-line bg-card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor="catalogue" className="block text-sm font-medium">
               Your catalogue
@@ -84,12 +84,12 @@ export default async function OnboardingPage({
               rows={8}
               spellCheck={false}
               placeholder={SAMPLE}
-              className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-mono text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20"
+              className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-mono text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
         </section>
 
-        <section className="rounded-xl border border-line bg-white p-5">
+        <section className="rounded-xl border border-line bg-card p-5">
           <label htmlFor="competitors" className="block text-sm font-medium">
             Competitor pages
           </label>
@@ -103,7 +103,7 @@ export default async function OnboardingPage({
             required
             spellCheck={false}
             placeholder={COMPETITORS}
-            className="mt-3 w-full rounded-lg border border-line px-3 py-2 font-mono text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-brand/20"
+            className="mt-3 w-full rounded-lg border border-line px-3 py-2 font-mono text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
         </section>
 

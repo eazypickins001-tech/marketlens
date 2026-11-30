@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Ink and Violet (Option A).
- * Deep violet is unclaimed in the SEO category at this depth, and it stays away
- * from the green and rose that already mean "price fell" and "price rose".
+ * Ink and Violet (Option A), light and dark.
+ *
+ * Utilities compile to var(--color-*), so a [data-theme] block swaps the whole
+ * palette with no dark: variants anywhere. Brand stays dark enough for white
+ * button text in both themes.
  */
 @theme {
   --color-brand: #5b21b6;
@@ -11,6 +13,7 @@
   --color-brand-soft: #f3eefb;
   --color-accent: #f59e0b;
   --color-surface: #faf8f5;
+  --color-card: #ffffff;
   --color-ink: #14161a;
   --color-line: #e7e2da;
 }
@@ -22,9 +25,29 @@
   --accent: #f59e0b;
 }
 
+[data-theme='dark'] {
+  --color-brand: #7c3aed;
+  --color-brand-hover: #6d28d9;
+  --color-brand-soft: #241b3a;
+  --color-accent: #fbbf24;
+  --color-surface: #121317;
+  --color-card: #1a1c21;
+  --color-ink: #f4f2ee;
+  --color-line: #2b2d34;
+
+  --ink: #f4f2ee;
+  --muted: #9aa0a6;
+  --line: #2b2d34;
+  --accent: #fbbf24;
+}
+
 html,
 body {
   height: 100%;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {

@@ -92,7 +92,7 @@ export default async function BillingPage({
                   : `${label}. New collections are paused.`}
             </p>
           </div>
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium">{label}</span>
+          <span className="rounded-full bg-card/70 px-3 py-1 text-xs font-medium">{label}</span>
         </div>
       </section>
 
@@ -103,7 +103,7 @@ export default async function BillingPage({
       ) : null}
 
       {!paymentsConfigured ? (
-        <div className="rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink/70">
+        <div className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink/70">
           Card payments are not connected yet. Nothing will be charged; we will enable checkout once
           the Stripe keys are set.
         </div>
@@ -118,7 +118,7 @@ export default async function BillingPage({
           return (
             <div
               key={plan.id}
-              className={`flex flex-col rounded-xl border bg-white p-5 ${
+              className={`flex flex-col rounded-xl border bg-card p-5 ${
                 isCurrent ? 'border-brand ring-1 ring-brand/20' : 'border-line'
               }`}
             >

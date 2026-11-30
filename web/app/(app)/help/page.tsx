@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { requireSession } from '@/lib/guard';
 
-const CARD = 'rounded-xl border border-line bg-white p-6';
+const CARD = 'rounded-xl border border-line bg-card p-6';
 const H2 = 'text-base font-semibold';
 const STEP = 'ml-5 list-decimal space-y-1.5 text-sm text-ink/70';
 const LINK = 'font-medium text-brand hover:underline';

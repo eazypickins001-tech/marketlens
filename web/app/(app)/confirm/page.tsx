@@ -42,14 +42,14 @@ export default async function ConfirmPage(
       ) : null}
 
       {pending.length === 0 ? (
-        <div className="rounded-xl border border-line bg-white px-5 py-10 text-center">
+        <div className="rounded-xl border border-line bg-card px-5 py-10 text-center">
           <p className="text-sm font-medium">Nothing to confirm.</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-ink/60">
             Every tracked product has a decision. New items appear after the next collection.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-line rounded-xl border border-line bg-white">
+        <div className="divide-y divide-line rounded-xl border border-line bg-card">
           {pending.map((row) => {
             const unmatched = row.method === 'unmatched';
             return (
@@ -80,7 +80,7 @@ export default async function ConfirmPage(
                           name="competitorItemId"
                           required
                           defaultValue=""
-                          className="max-w-56 rounded-lg border border-line bg-white px-2 py-1.5 text-xs"
+                          className="max-w-56 rounded-lg border border-line bg-card px-2 py-1.5 text-xs"
                         >
                           <option value="" disabled>
                             Choose a page…

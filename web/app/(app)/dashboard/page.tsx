@@ -21,7 +21,7 @@ const hostOf = (value: string): string => {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-5">
+    <div className="rounded-xl border border-line bg-card p-5">
       <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{label}</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
       {hint ? <p className="mt-1 text-xs text-ink/45">{hint}</p> : null}
@@ -63,7 +63,7 @@ export default async function DashboardPage() {
         />
       </div>
 
-      <section className="rounded-xl border border-line bg-white">
+      <section className="rounded-xl border border-line bg-card">
         <div className="border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold">Recent price movements</h2>
           <p className="mt-0.5 text-xs text-ink/60">Between the last two collections per page</p>
