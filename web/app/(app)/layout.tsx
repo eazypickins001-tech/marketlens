@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               Confirm
             </Link>
             <Link href="/onboarding" className="hover:text-slate-900">
-              Start tracking
+              PriceLens
             </Link>
             <Link href="/billing" className="hover:text-slate-900">
               Billing

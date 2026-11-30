@@ -6,7 +6,7 @@ export function db(): Pool {
   if (!pool) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error('DATABASE_URL is not set for the web app');
-    pool = new Pool({ connectionString, max: 3 });
+    pool = new Pool({ connectionString, max: 5 });
   }
   return pool;
 }
@@ -15,44 +15,82 @@ export function tenantKey(): string {
   return process.env.TENANT_KEY ?? 'ajira';
 }
 
-/** The web app owns its auth and tenant tables; the pipeline tables come from the CLI. */
+const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS web_login_token (
+    tenant_key  TEXT NOT NULL,
+    token_hash  TEXT NOT NULL,
+    email       TEXT NOT NULL,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    used_at     TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_key, token_hash)
+  );
+
+  CREATE TABLE IF NOT EXISTS web_tenant (
+    tenant_key    TEXT PRIMARY KEY,
+    owner_email   TEXT NOT NULL UNIQUE,
+    display_name  TEXT,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS web_subscription (
+    tenant_key             TEXT PRIMARY KEY,
+    plan                   TEXT NOT NULL DEFAULT 'starter',
+    status                 TEXT NOT NULL DEFAULT 'trialing',
+    trial_ends_at          TIMESTAMPTZ,
+    current_period_end     TIMESTAMPTZ,
+    stripe_customer_id     TEXT,
+    stripe_subscription_id TEXT,
+    updated_at             TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE UNIQUE INDEX IF NOT EXISTS web_subscription_stripe_idx
+    ON web_subscription (stripe_subscription_id)
+    WHERE stripe_subscription_id IS NOT NULL;
+
+  ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'stripe';
+  ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS external_id TEXT;
+  CREATE INDEX IF NOT EXISTS web_subscription_external_idx
+    ON web_subscription (provider, external_id);
+`;
+
+/**
+ * Arbitrary but stable key. Two processes starting at once would otherwise
+ * deadlock on the AccessExclusiveLock that CREATE/ALTER take.
+ */
+const SCHEMA_LOCK = 48_293_711;
+
+let ensured: Promise<void> | null = null;
+
+/**
+ * Schema setup, once per process.
+ *
+ * This used to run on every request, and `ALTER TABLE ... ADD COLUMN IF NOT
+ * EXISTS` still takes an AccessExclusiveLock even when the column exists. Two
+ * concurrent page loads then deadlocked (Postgres 40P01) and the dashboard
+ * showed "a server-side exception has occurred". Memoise it here, and guard it
+ * with an advisory lock for the case of a second process.
+ */
 export async function ensureTables(): Promise<void> {
-  await db().query(`
-    CREATE TABLE IF NOT EXISTS web_login_token (
-      tenant_key  TEXT NOT NULL,
-      token_hash  TEXT NOT NULL,
-      email       TEXT NOT NULL,
-      expires_at  TIMESTAMPTZ NOT NULL,
-      used_at     TIMESTAMPTZ,
-      created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-      PRIMARY KEY (tenant_key, token_hash)
-    );
+  ensured ??= runSchema().catch((error: unknown) => {
+    // Let the next request try again rather than caching a failure forever.
+    ensured = null;
+    throw error;
+  });
+  return ensured;
+}
 
-    CREATE TABLE IF NOT EXISTS web_subscription (
-      tenant_key            TEXT PRIMARY KEY,
-      plan                  TEXT NOT NULL DEFAULT 'starter',
-      status                TEXT NOT NULL DEFAULT 'trialing',
-      trial_ends_at         TIMESTAMPTZ,
-      current_period_end    TIMESTAMPTZ,
-      stripe_customer_id    TEXT,
-      stripe_subscription_id TEXT,
-      updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-
-    CREATE UNIQUE INDEX IF NOT EXISTS web_subscription_stripe_idx
-      ON web_subscription (stripe_subscription_id)
-      WHERE stripe_subscription_id IS NOT NULL;
-
-    ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'stripe';
-    ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS external_id TEXT;
-    CREATE INDEX IF NOT EXISTS web_subscription_external_idx
-      ON web_subscription (provider, external_id);
-
-    CREATE TABLE IF NOT EXISTS web_tenant (
-      tenant_key    TEXT PRIMARY KEY,
-      owner_email   TEXT NOT NULL UNIQUE,
-      display_name  TEXT,
-      created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-  `);
+async function runSchema(): Promise<void> {
+  const client = await db().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock($1)', [SCHEMA_LOCK]);
+    await client.query(SCHEMA);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 }

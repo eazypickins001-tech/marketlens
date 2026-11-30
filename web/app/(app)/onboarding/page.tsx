@@ -20,7 +20,7 @@ export default async function OnboardingPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Start tracking</h1>
+        <h1 className="text-xl font-semibold tracking-tight">PriceLens</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-500">
           Paste your catalogue and the competitor pages to watch. The first run only records prices -
           changes appear from the next collection onward.
