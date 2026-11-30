@@ -6,6 +6,7 @@ const base: BriefInput = {
   tenantName: 'Ajira Demo Store',
   generatedAt: '2026-11-28',
   narrative: 'One competitor cut prices this week.',
+  strategy: '',
   findings: [],
   prices: [],
   confirm: [],
@@ -49,6 +50,16 @@ test('renders a finding with before and after values', () => {
   assert.match(html, /26000/);
   assert.match(html, /22000/);
   assert.match(html, /1 finding\(s\)/);
+});
+
+test('renders the strategy section when there is advice', () => {
+  const html = renderBrief({ ...base, strategy: 'You charge 39000 RWF where a competitor charges 32000.' });
+  assert.match(html, /What to do next/);
+  assert.match(html, /39000 RWF/);
+});
+
+test('omits the strategy section when there is nothing to advise', () => {
+  assert.ok(!renderBrief(base).includes('What to do next'));
 });
 
 test('renders tracked prices in the local currency', () => {

@@ -70,6 +70,8 @@ const ACTION: Record<Opportunity['type'], string> = {
   RANK_GAP: 'Tighten that page: a specific title, the exact product name, and links from your related pages.',
   CONTENT_GAP: 'Decide whether that keyword deserves its own page before spending on it.',
   UTILITY_PAGE_RANKS: 'Point that result at a shop page instead, so the click lands somewhere that sells.',
+  PRICE_GAP_ABOVE: 'Decide whether to match, and only where the margin allows it.',
+  PRICE_GAP_BELOW: 'You have room to test a higher price, or to say so on the page.',
 };
 
 export function templateStrategy(opportunities: Opportunity[]): string {

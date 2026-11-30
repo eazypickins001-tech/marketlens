@@ -28,6 +28,8 @@ export interface BriefInput {
   tenantName: string;
   generatedAt: string;
   narrative: string;
+  /** Deterministic or model-written advice, already validated. */
+  strategy: string;
   findings: Finding[];
   prices: BriefPriceRow[];
   confirm: BriefConfirmRow[];
@@ -146,6 +148,12 @@ export function renderBrief(input: BriefInput): string {
 
   <h2>What changed</h2>
   ${changed}
+
+  ${
+    input.strategy
+      ? `<h2>What to do next</h2><div class="lead">${esc(input.strategy)}</div>`
+      : ''
+  }
 
   <h2>Prices we are tracking</h2>
   ${prices}

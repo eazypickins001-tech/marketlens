@@ -80,6 +80,7 @@ const LABELS: Record<string, string> = {
 export function briefText(
   tenantName: string,
   findings: Array<{ type: string; subjectId: string; oldValue: number | null; newValue: number | null }>,
+  strategy?: string,
 ): string {
   const lines = [`${tenantName} - weekly competitive brief`, ''];
 
@@ -92,6 +93,10 @@ export function briefText(
       const after = finding.newValue === null ? '-' : String(finding.newValue);
       lines.push(`- ${label}: ${finding.subjectId} (${before} -> ${after})`);
     }
+  }
+
+  if (strategy) {
+    lines.push('', 'What to do next:', strategy);
   }
 
   lines.push('', 'Figures come from stored facts only. Reply to this email to change what you track.');

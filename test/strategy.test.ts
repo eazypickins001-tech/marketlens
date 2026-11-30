@@ -13,7 +13,7 @@ import type { Opportunity } from '../src/core/opportunity.js';
 const opportunity = (over: Partial<Opportunity> = {}): Opportunity => ({
   id: 'RANK_GAP:led bulb',
   type: 'RANK_GAP',
-  keyword: 'led bulb',
+  subject: 'led bulb',
   severity: 'medium',
   evidence: { keyword: 'led bulb', volume: 1000, position: 7, url: 'https://shop.rw/led', capturedAt: 'x' },
   summary: 'You rank 7 for "led bulb". The first three places take most of the clicks.',
@@ -71,7 +71,7 @@ test('the template only uses numbers present in the evidence', () => {
     opportunity({
       id: 'CONTENT_GAP:naira4coin',
       type: 'CONTENT_GAP',
-      keyword: 'naira4coin',
+      subject: 'naira4coin',
       evidence: { keyword: 'naira4coin', volume: 1300, position: null, url: null, capturedAt: 'x' },
       summary: 'You do not rank in the top 20 for "naira4coin", which gets 1300 searches.',
     }),
@@ -88,7 +88,7 @@ test('the template only uses numbers present in the evidence', () => {
 test('the template cites every opportunity id', () => {
   const opportunities = [
     opportunity(),
-    opportunity({ id: 'UTILITY_PAGE_RANKS:naira4dollar', type: 'UTILITY_PAGE_RANKS', keyword: 'naira4dollar' }),
+    opportunity({ id: 'UTILITY_PAGE_RANKS:naira4dollar', type: 'UTILITY_PAGE_RANKS', subject: 'naira4dollar' }),
   ];
   const text = templateStrategy(opportunities);
   assert.match(text, /RANK_GAP:led bulb/);
@@ -99,7 +99,7 @@ test('digits inside a keyword are not treated as claims', () => {
   const coin = opportunity({
     id: 'CONTENT_GAP:naira4coin',
     type: 'CONTENT_GAP',
-    keyword: 'naira4coin',
+    subject: 'naira4coin',
     evidence: { keyword: 'naira4coin', volume: 1300, position: null, url: null, capturedAt: 'x' },
   });
   assert.deepEqual(

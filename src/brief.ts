@@ -10,7 +10,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { extractPagePrice } from './core/extract.js';
 import { matchCatalogue } from './core/match-all.js';
@@ -24,6 +24,9 @@ import { applyDecisions } from './confirm/apply.js';
 import { applyLinks, ignoredCatalogueIds, sourcesOf } from './core/link.js';
 import { createStore } from './store/index.js';
 import { briefSubject, briefText, sendEmail } from './mail.js';
+import { findAllOpportunities } from './core/opportunity.js';
+import { parseRankJson } from './ingest/ranks.js';
+import { templateStrategy, writeStrategy } from './core/strategy.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
 interface CompetitorConfig {
@@ -301,6 +304,35 @@ async function main(): Promise<void> {
     }
   }
 
+  // Strategy: deterministic opportunities first, prose second.
+  // Rank facts arrive with the SEO sync (Phase C); the price side is live today.
+  const priceFacts = series.map((entry) => {
+    const latest = entry.history[entry.history.length - 1];
+    return {
+      subject: catalogueById.get(entry.catalogueItemId)?.title ?? entry.catalogueItemId,
+      ourPrice: entry.ourPrice,
+      theirPrice: latest?.price ?? 0,
+      currency: entry.currency,
+      status: entry.status,
+      capturedAt: latest?.capturedAt ?? now,
+    };
+  });
+
+  const ranksPath = join(dirname(cli.cataloguePath), 'ranks.json');
+  const rankFacts = existsSync(ranksPath) ? parseRankJson(readFileSync(ranksPath, 'utf8')) : [];
+
+  const opportunities = findAllOpportunities({ ranks: rankFacts, prices: priceFacts });
+  let strategyText = '';
+  if (opportunities.length > 0) {
+    const llm = makeLlm();
+    if (llm) {
+      const result = await writeStrategy(opportunities, llm).catch(() => null);
+      strategyText = result && result.text ? result.text : templateStrategy(opportunities);
+    } else {
+      strategyText = templateStrategy(opportunities);
+    }
+  }
+
   const confirm: BriefConfirmRow[] = applied.ambiguous.map((match) => ({
     label: catalogueById.get(match.catalogueItemId)?.title ?? match.catalogueItemId,
     competitor: competitorById.get(match.competitorItemId)?.title ?? match.competitorItemId,
@@ -334,6 +366,7 @@ async function main(): Promise<void> {
     tenantName: competitorsFile.tenantName,
     generatedAt: now.slice(0, 10),
     narrative: narrativeText,
+    strategy: strategyText,
     findings,
     prices,
     confirm,
@@ -355,6 +388,8 @@ async function main(): Promise<void> {
     `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${unmatched.length} unmatched`,
   );
   console.log(`findings    ${findings.length}`);
+  console.log(`ranks       ${rankFacts.length} keyword(s)`);
+  console.log(`strategy    ${opportunities.length} opportunit${opportunities.length === 1 ? 'y' : 'ies'}`);
   console.log(`failures    ${failures.length}${applied.rejected > 0 ? `, ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
   console.log(
@@ -375,7 +410,7 @@ async function main(): Promise<void> {
       from: process.env.BRIEF_MAIL_FROM ?? '',
       subject: briefSubject(findings.length),
       html,
-      text: briefText(competitorsFile.tenantName, findings),
+      text: briefText(competitorsFile.tenantName, findings, strategyText),
     });
 
     if (result.ok) {

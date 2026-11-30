@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MIN_VOLUME, findOpportunities, isUtilityPath } from '../src/core/opportunity.js';
+import { MIN_VOLUME, findRankOpportunities, isUtilityPath } from '../src/core/opportunity.js';
 import type { RankFact } from '../src/core/opportunity.js';
 
 const fact = (over: Partial<RankFact>): RankFact => ({
@@ -14,21 +14,21 @@ const fact = (over: Partial<RankFact>): RankFact => ({
 });
 
 test('ranks 4 to 20 become RANK_GAP', () => {
-  const out = findOpportunities([fact({ keyword: 'led bulb', position: 7 })]);
+  const out = findRankOpportunities([fact({ keyword: 'led bulb', position: 7 })]);
   assert.equal(out.length, 1);
   assert.equal(out[0]!.type, 'RANK_GAP');
   assert.equal(out[0]!.evidence.position, 7);
 });
 
 test('absence from the top 20 becomes CONTENT_GAP', () => {
-  const out = findOpportunities([fact({ keyword: 'naira4coin', position: null, volume: 1300 })]);
+  const out = findRankOpportunities([fact({ keyword: 'naira4coin', position: null, volume: 1300 })]);
   assert.equal(out.length, 1);
   assert.equal(out[0]!.type, 'CONTENT_GAP');
   assert.equal(out[0]!.severity, 'high');
 });
 
 test('a top-3 result on a login page is called out', () => {
-  const out = findOpportunities([
+  const out = findRankOpportunities([
     fact({ keyword: 'naira4dollar', position: 2, url: 'https://naira4dollar.com/login', volume: 1000 }),
   ]);
   assert.equal(out.length, 1);
@@ -37,37 +37,37 @@ test('a top-3 result on a login page is called out', () => {
 });
 
 test('a top-3 result on a real page produces nothing', () => {
-  assert.deepEqual(findOpportunities([fact({ position: 1, url: 'https://shop.rw/led-bulb' })]), []);
+  assert.deepEqual(findRankOpportunities([fact({ position: 1, url: 'https://shop.rw/led-bulb' })]), []);
 });
 
 test('keywords without demand are ignored', () => {
-  assert.deepEqual(findOpportunities([fact({ volume: MIN_VOLUME - 1, position: 15 })]), []);
-  assert.deepEqual(findOpportunities([fact({ volume: null, position: null })]), []);
+  assert.deepEqual(findRankOpportunities([fact({ volume: MIN_VOLUME - 1, position: 15 })]), []);
+  assert.deepEqual(findRankOpportunities([fact({ volume: null, position: null })]), []);
 });
 
 test('a rank-20 keyword is a gap, rank 21 is a content gap', () => {
-  assert.equal(findOpportunities([fact({ position: 20 })])[0]!.type, 'RANK_GAP');
-  assert.equal(findOpportunities([fact({ position: 21 })])[0]!.type, 'CONTENT_GAP');
+  assert.equal(findRankOpportunities([fact({ position: 20 })])[0]!.type, 'RANK_GAP');
+  assert.equal(findRankOpportunities([fact({ position: 21 })])[0]!.type, 'CONTENT_GAP');
 });
 
 test('severity follows volume and position', () => {
-  assert.equal(findOpportunities([fact({ position: 8, volume: 1000 })])[0]!.severity, 'high');
-  assert.equal(findOpportunities([fact({ position: null, volume: 200 })])[0]!.severity, 'medium');
-  assert.equal(findOpportunities([fact({ position: 8, volume: 200 })])[0]!.severity, 'low');
+  assert.equal(findRankOpportunities([fact({ position: 8, volume: 1000 })])[0]!.severity, 'high');
+  assert.equal(findRankOpportunities([fact({ position: null, volume: 200 })])[0]!.severity, 'medium');
+  assert.equal(findRankOpportunities([fact({ position: 8, volume: 200 })])[0]!.severity, 'low');
 });
 
 test('results are ordered by severity then volume, deterministically', () => {
-  const out = findOpportunities([
+  const out = findRankOpportunities([
     fact({ keyword: 'b', position: 8, volume: 200 }),
     fact({ keyword: 'a', position: null, volume: 1300 }),
     fact({ keyword: 'c', position: 8, volume: 1000 }),
   ]);
   assert.deepEqual(
-    out.map((o) => o.keyword),
+    out.map((o) => o.subject),
     ['a', 'c', 'b'],
   );
 
-  const again = findOpportunities([
+  const again = findRankOpportunities([
     fact({ keyword: 'b', position: 8, volume: 200 }),
     fact({ keyword: 'a', position: null, volume: 1300 }),
     fact({ keyword: 'c', position: 8, volume: 1000 }),
@@ -88,7 +88,7 @@ test('utility paths are recognised with and without a host', () => {
 });
 
 test('every opportunity carries evidence and a deterministic summary', () => {
-  const out = findOpportunities([fact({ keyword: 'led bulb', position: 9 })]);
+  const out = findRankOpportunities([fact({ keyword: 'led bulb', position: 9 })]);
   assert.match(out[0]!.summary, /You rank 9/);
   assert.equal(out[0]!.evidence.keyword, 'led bulb');
   assert.equal(out[0]!.evidence.volume, 1000);
