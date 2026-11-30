@@ -67,6 +67,19 @@ const SCHEMA = `
     after        JSONB,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  CREATE TABLE IF NOT EXISTS web_email_event (
+    id          BIGSERIAL PRIMARY KEY,
+    tenant_key  TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    target      TEXT,
+    run_id      TEXT,
+    user_agent  TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS web_email_event_tenant_idx
+    ON web_email_event (tenant_key, created_at DESC);
 `;
 
 /**

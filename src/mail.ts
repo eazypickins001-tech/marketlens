@@ -81,6 +81,7 @@ export function briefText(
   tenantName: string,
   findings: Array<{ type: string; subjectId: string; oldValue: number | null; newValue: number | null }>,
   strategy?: string,
+  dashboardUrl?: string,
 ): string {
   const lines = [`${tenantName} - weekly competitive brief`, ''];
 
@@ -97,6 +98,10 @@ export function briefText(
 
   if (strategy) {
     lines.push('', 'What to do next:', strategy);
+  }
+
+  if (dashboardUrl) {
+    lines.push('', `Open the dashboard: ${dashboardUrl}/dashboard`);
   }
 
   lines.push('', 'Figures come from stored facts only. Reply to this email to change what you track.');

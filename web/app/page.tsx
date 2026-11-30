@@ -65,57 +65,125 @@ export default async function LandingPage({
 
   return (
     <main className="min-h-screen bg-surface text-ink">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <span className="text-lg font-semibold tracking-tight">MarketLens</span>
-        <nav className="flex items-center gap-6 text-sm text-ink/70">
-          <a href="#pricelens" className="hover:text-ink">
-            PriceLens
-          </a>
-          <a href="#ranklens" className="hover:text-ink">
-            RankLens
-          </a>
-          <a href="#pricing" className="hover:text-ink">
-            Pricing
-          </a>
-          <Link
-            href={signedIn ? '/dashboard' : '/login'}
-            className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-hover"
-          >
-            {signedIn ? 'Dashboard' : 'Sign in'}
-          </Link>
-        </nav>
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <span className="text-lg font-semibold tracking-tight">MarketLens</span>
+          <nav className="flex items-center gap-6 text-sm text-ink/70">
+            <a href="#pricelens" className="hover:text-ink">
+              PriceLens
+            </a>
+            <a href="#ranklens" className="hover:text-ink">
+              RankLens
+            </a>
+            <a href="#pricing" className="hover:text-ink">
+              Pricing
+            </a>
+            <Link
+              href={signedIn ? '/dashboard' : '/login'}
+              className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-hover"
+            >
+              {signedIn ? 'Dashboard' : 'Sign in'}
+            </Link>
+          </nav>
+        </div>
       </header>
 
       <section className="mx-auto max-w-5xl px-6 pt-14 pb-20">
-        <p className="text-xs font-medium uppercase tracking-widest text-brand-ink">
-          Weekly competitive brief
-        </p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-          Competitive intelligence for your business: what your market ranks for, and competitor
-          price tracking.
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70">
-          Stop opening 20 tabs every morning. We watch your competitors&apos; prices and rankings,
-          and send one Monday brief with what changed, what it costs you, and the three things worth
-          doing this week.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link
-            href={signedIn ? '/dashboard' : '/login'}
-            className="rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
-          >
-            {signedIn ? 'Go to dashboard' : 'Start a free trial'}
-          </Link>
-          <a
-            href="#pricing"
-            className="rounded-lg border border-line bg-card px-5 py-2.5 text-sm font-medium hover:border-ink/30"
-          >
-            See pricing
-          </a>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-widest text-brand-ink">
+              Weekly competitive brief
+            </p>
+            <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+              Competitive intelligence for your business: what your market ranks for, and competitor
+              price tracking.
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70">
+              Stop opening 20 tabs every morning. We watch your competitors&apos; prices and
+              rankings, and send one Monday brief with what changed, what it costs you, and the three
+              things worth doing this week.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href={signedIn ? '/dashboard' : '/login'}
+                className="rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
+              >
+                {signedIn ? 'Go to dashboard' : 'Start a free trial'}
+              </Link>
+              <a
+                href="#pricing"
+                className="rounded-lg border border-line bg-card px-5 py-2.5 text-sm font-medium hover:border-ink/30"
+              >
+                See pricing
+              </a>
+            </div>
+            <p className="mt-4 text-xs text-ink/50">
+              No passwords. No card for the trial. Cancel by deleting your account.
+            </p>
+          </div>
+
+          <figure className="relative">
+            <div className="rounded-xl border border-line bg-card shadow-xl">
+              <div className="flex items-center justify-between border-b border-line px-4 py-3">
+                <span className="flex items-center gap-2 text-xs font-semibold">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-brand text-[10px] font-bold text-on-brand">
+                    M
+                  </span>
+                  MarketLens
+                </span>
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-on-accent">
+                  Sample brief
+                </span>
+              </div>
+
+              <div className="px-4 py-4">
+                <p className="text-[11px] uppercase tracking-wide text-ink/45">
+                  Monday 08:00 · Weekly brief
+                </p>
+                <p className="mt-1 text-sm font-semibold">
+                  3 price changes, 1 gap worth closing
+                </p>
+
+                <ul className="mt-3 space-y-2 text-xs text-ink/75">
+                  <li className="flex items-start justify-between gap-3">
+                    <span>Aster Home cut the kettle to $24.50 (was $27.90)</span>
+                    <span className="shrink-0 rounded bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-500">
+                      -12%
+                    </span>
+                  </li>
+                  <li className="flex items-start justify-between gap-3">
+                    <span>You moved to #7 for &ldquo;electric kettle&rdquo; (was #4)</span>
+                    <span className="shrink-0 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-500">
+                      -3
+                    </span>
+                  </li>
+                  <li className="flex items-start justify-between gap-3">
+                    <span>Aster ranks with /guides/kettle-size, you have no page</span>
+                    <span className="shrink-0 rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink">
+                      gap
+                    </span>
+                  </li>
+                </ul>
+
+                <div className="mt-4 rounded-lg bg-brand-soft p-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink">
+                    This week
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink/75">
+                    Match the kettle price, publish the size guide, leave the rest alone.
+                  </p>
+                </div>
+
+                <p className="mt-3 text-[10px] text-ink/40">
+                  Every figure computed from your data. The note is checked against those figures.
+                </p>
+              </div>
+            </div>
+            <figcaption className="mt-2 text-center text-[11px] text-ink/40">
+              What lands in your inbox, not a dashboard you forget.
+            </figcaption>
+          </figure>
         </div>
-        <p className="mt-4 text-xs text-ink/50">
-          No passwords. No card for the trial. Cancel by deleting your account.
-        </p>
       </section>
 
       <section className="border-y border-line bg-card/60">

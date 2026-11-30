@@ -74,7 +74,21 @@ function findingRow(finding: Finding): string {
     </tr>`;
 }
 
-export function renderBrief(input: BriefInput): string {
+export interface BriefTracking {
+  /** Public origin, no trailing slash. */
+  baseUrl: string;
+  tenantKey: string;
+  runId: string;
+}
+
+export function renderBrief(input: BriefInput, tracking?: BriefTracking): string {
+  const openUrl = tracking
+    ? `${tracking.baseUrl}/api/track/open?t=${encodeURIComponent(tracking.tenantKey)}&r=${encodeURIComponent(tracking.runId)}`
+    : '';
+  const clickUrl = tracking
+    ? `${tracking.baseUrl}/api/track/click?t=${encodeURIComponent(tracking.tenantKey)}&k=brief&r=${encodeURIComponent(tracking.runId)}&u=${encodeURIComponent(`${tracking.baseUrl}/dashboard`)}`
+    : '';
+
   const changed = input.findings.length
     ? `<table>
       <thead><tr><th>What changed</th><th class="num">Before</th><th class="num">Now</th></tr></thead>
@@ -165,11 +179,14 @@ export function renderBrief(input: BriefInput): string {
 
   ${failures}
 
+  ${tracking ? `<p style="margin:22px 0 0"><a href="${esc(clickUrl)}" style="display:inline-block;background:#d7f501;color:#070b18;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px">Open your dashboard</a></p>` : ''}
+
   <footer>
     Rule version ${esc(input.ruleVersion)} · ${input.findings.length} finding(s) ·
     narrative generated from findings only, never from a model's own arithmetic.
   </footer>
 </main>
+${tracking ? `<img src="${esc(openUrl)}" width="1" height="1" alt="" style="border:0;outline:none;display:block">` : ''}
 </body>
 </html>
 `;

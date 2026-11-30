@@ -362,6 +362,17 @@ async function main(): Promise<void> {
     })),
   ];
 
+  // Tracking only when a public origin is configured. Without it the brief is
+  // byte-identical to before, which keeps the renderer tests honest.
+  const trackingBase = process.env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
+  const tracking = trackingBase
+    ? {
+        baseUrl: trackingBase,
+        tenantKey: process.env.TENANT_KEY ?? 'default',
+        runId: `${now}-${process.pid}`,
+      }
+    : undefined;
+
   const html = renderBrief({
     tenantName: competitorsFile.tenantName,
     generatedAt: now.slice(0, 10),
@@ -373,7 +384,7 @@ async function main(): Promise<void> {
     unmatched: unmatched.map((item) => item.title),
     failures,
     ruleVersion: RULE_VERSION,
-  });
+  }, tracking);
 
   mkdirSync(dirname(cli.outPath), { recursive: true });
   writeFileSync(cli.outPath, html, 'utf8');
@@ -410,7 +421,7 @@ async function main(): Promise<void> {
       from: process.env.BRIEF_MAIL_FROM ?? '',
       subject: briefSubject(findings.length),
       html,
-      text: briefText(competitorsFile.tenantName, findings, strategyText),
+      text: briefText(competitorsFile.tenantName, findings, strategyText, trackingBase),
     });
 
     if (result.ok) {
