@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 
 const BASE = 'flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors';
 const INACTIVE = 'text-ink/70 hover:bg-ink/5 hover:text-ink';
-const ACTIVE = 'bg-brand-soft font-medium text-brand';
-const BRAND_ACTIVE = 'bg-brand-soft font-medium text-brand';
+const ACTIVE = 'bg-brand-soft font-medium text-brand-ink';
+const BRAND_ACTIVE = 'bg-brand-soft font-medium text-brand-ink';
 
 export function NavLink({
   href,

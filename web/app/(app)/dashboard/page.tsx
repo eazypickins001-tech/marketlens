@@ -45,7 +45,7 @@ export default async function DashboardPage() {
         {data.pending > 0 ? (
           <Link
             href="/confirm"
-            className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-hover"
+            className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-on-brand hover:bg-brand-hover"
           >
             Review {data.pending} item{data.pending === 1 ? '' : 's'}
           </Link>

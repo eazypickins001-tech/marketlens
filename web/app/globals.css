@@ -1,44 +1,52 @@
 @import "tailwindcss";
 
 /*
- * Ink and Violet (Option A), light and dark.
+ * Brand palette sampled from the reference design:
+ *   page  #070b18   lime  #d7f501   cream card  #f3f5e9   tan badge  #f1d69d
  *
- * Utilities compile to var(--color-*), so a [data-theme] block swaps the whole
- * palette with no dark: variants anywhere. Brand stays dark enough for white
- * button text in both themes.
+ * Utilities compile to var(--color-*), so [data-theme] swaps everything.
+ * text-white is never used on lime: --color-on-brand is the safe pair.
  */
 @theme {
-  --color-brand: #5b21b6;
-  --color-brand-hover: #4c1d95;
-  --color-brand-soft: #f3eefb;
-  --color-accent: #f59e0b;
-  --color-surface: #faf8f5;
-  --color-card: #ffffff;
-  --color-ink: #14161a;
-  --color-line: #e7e2da;
+  --color-brand: #d7f501;
+  --color-brand-hover: #c3de00;
+  --color-brand-soft: #f4fbd2;
+  --color-brand-ink: #4e5c00;
+  --color-on-brand: #070b18;
+  --color-accent: #f1d69d;
+  --color-accent-soft: #fbeed0;
+  --color-on-accent: #5a3e00;
+  --color-surface: #ecebe1;
+  --color-card: #f3f5e9;
+  --color-ink: #070b18;
+  --color-line: #dedccd;
 }
 
 :root {
-  --ink: #14161a;
+  --ink: #070b18;
   --muted: #6b7280;
-  --line: #e7e2da;
-  --accent: #f59e0b;
+  --line: #dedccd;
+  --accent: #f1d69d;
 }
 
 [data-theme='dark'] {
-  --color-brand: #7c3aed;
-  --color-brand-hover: #6d28d9;
-  --color-brand-soft: #241b3a;
-  --color-accent: #fbbf24;
-  --color-surface: #121317;
-  --color-card: #1a1c21;
-  --color-ink: #f4f2ee;
-  --color-line: #2b2d34;
+  --color-brand: #d7f501;
+  --color-brand-hover: #e7ff33;
+  --color-brand-soft: #1c2603;
+  --color-brand-ink: #d7f501;
+  --color-on-brand: #070b18;
+  --color-accent: #f1d69d;
+  --color-accent-soft: #2a2113;
+  --color-on-accent: #4a3200;
+  --color-surface: #070b18;
+  --color-card: #0d1424;
+  --color-ink: #f3f5e9;
+  --color-line: #1b2436;
 
-  --ink: #f4f2ee;
-  --muted: #9aa0a6;
-  --line: #2b2d34;
-  --accent: #fbbf24;
+  --ink: #f3f5e9;
+  --muted: #9aa3b2;
+  --line: #1b2436;
+  --accent: #f1d69d;
 }
 
 html,

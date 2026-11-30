@@ -15,7 +15,7 @@ const hostOf = (value: string): string => {
 const BUTTON =
   'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5';
 const PRIMARY =
-  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover';
+  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover';
 
 export default async function ConfirmPage(
   { searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> },

@@ -125,7 +125,7 @@ export default async function BillingPage({
               <div className="flex items-baseline justify-between">
                 <h2 className="text-sm font-semibold">{plan.name}</h2>
                 {isCurrent ? (
-                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
+                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-ink">
                     Current
                   </span>
                 ) : null}
@@ -148,7 +148,7 @@ export default async function BillingPage({
                 <button
                   type="submit"
                   disabled={!paymentsConfigured || !configured || isCurrent}
-                  className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/60"
+                  className="w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-on-brand hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/60"
                 >
                   {isCurrent
                     ? 'Current plan'

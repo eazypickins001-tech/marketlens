@@ -124,19 +124,19 @@ export function renderBrief(input: BriefInput): string {
 <title>${esc(input.tenantName)} - weekly brief</title>
 <style>
   :root { color-scheme: light; }
-  body { margin:0; padding:32px 20px; font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:#111; background:#faf8f5; }
-  main { max-width:760px; margin:0 auto; background:#fff; border:1px solid #e7e2da; border-radius:12px; padding:28px 30px; }
+  body { margin:0; padding:32px 20px; font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:#111; background:#eceae0; }
+  main { max-width:760px; margin:0 auto; background:#f3f5e9; border:1px solid #dedccd; border-radius:12px; padding:28px 30px; }
   h1 { font-size:22px; margin:0 0 4px; }
   h2 { font-size:16px; margin:28px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:#4b5563; }
   .sub { color:#6b7280; font-size:13px; margin-bottom:20px; }
-  .lead { background:#f3eefb; border-left:3px solid #5b21b6; padding:14px 16px; border-radius:6px; margin:0 0 8px; }
+  .lead { background:#f4fbd2; border-left:3px solid #7a8f00; padding:14px 16px; border-radius:6px; margin:0 0 8px; }
   table { width:100%; border-collapse:collapse; margin:8px 0 4px; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e7e2da; vertical-align:top; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #dedccd; vertical-align:top; }
   th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
   .muted { color:#6b7280; font-size:13px; }
-  code { font:13px ui-monospace,SFMono-Regular,Menlo,monospace; background:#f3eefb; padding:1px 5px; border-radius:4px; }
-  footer { margin-top:28px; padding-top:14px; border-top:1px solid #e7e2da; color:#9aa0a6; font-size:12px; }
+  code { font:13px ui-monospace,SFMono-Regular,Menlo,monospace; background:#f4fbd2; padding:1px 5px; border-radius:4px; }
+  footer { margin-top:28px; padding-top:14px; border-top:1px solid #dedccd; color:#9aa0a6; font-size:12px; }
 </style>
 </head>
 <body>

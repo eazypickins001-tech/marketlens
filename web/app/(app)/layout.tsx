@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
           <NavLink href="/dashboard" exact>
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-on-brand">
               M
             </span>
             <span className="text-base font-semibold tracking-tight text-ink">MarketLens</span>
@@ -44,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <NavIcon name="confirm" />
               Confirm
               {pending > 0 ? (
-                <span className="ml-0.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-ink">
+                <span className="ml-0.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-on-accent">
                   {pending}
                 </span>
               ) : null}

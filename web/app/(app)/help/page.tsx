@@ -7,7 +7,7 @@ import { requireSession } from '@/lib/guard';
 const CARD = 'rounded-xl border border-line bg-card p-6';
 const H2 = 'text-base font-semibold';
 const STEP = 'ml-5 list-decimal space-y-1.5 text-sm text-ink/70';
-const LINK = 'font-medium text-brand hover:underline';
+const LINK = 'font-medium text-brand-ink hover:underline';
 
 export default async function HelpPage() {
   const { displayName } = await requireSession();

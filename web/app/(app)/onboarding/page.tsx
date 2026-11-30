@@ -41,7 +41,7 @@ export default async function OnboardingPage({
             </label>
             <a
               href="/onboarding/sample"
-              className="text-xs font-medium text-brand hover:underline"
+              className="text-xs font-medium text-brand-ink hover:underline"
             >
               Download a sample CSV
             </a>
@@ -110,7 +110,7 @@ export default async function OnboardingPage({
         <div className="flex items-center gap-4">
           <button
             type="submit"
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-hover"
           >
             Save and run collection
           </button>
