@@ -88,8 +88,9 @@ export default async function LandingPage() {
           price tracking.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70">
-          Two datasets, one brief. Your competitors&apos; prices and your search rankings, read on a
-          schedule and turned into a Monday memo you can act on before lunch.
+          Stop opening 20 tabs every morning. We watch your competitors&apos; prices and rankings,
+          and send one Monday brief with what changed, what it costs you, and the three things worth
+          doing this week.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link
