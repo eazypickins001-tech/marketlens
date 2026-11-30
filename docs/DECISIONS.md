@@ -370,6 +370,10 @@ Three ways out, in order of preference:
 
 **Operational note for redeploys:** Alchemy re-spawns itself, so on Windows the child process must find Node 22.18+ on `PATH` (22.18 strips TypeScript by default). With the system Node 22.17 the deploy fails with `Unknown file extension ".ts"`. Put the 22.18 binary's directory first on `PATH` before running the CLI.
 
+**Phase B, the menu bridge (2026-11-29).** MarketLens nav now links to `seo.getajira.online`, and the OpenSEO sidebar links back to `marketlens.getajira.online`. The fork change is committed to `eazypickins001-tech/open-seo` (`d6d75f1`) so it survives upstream pulls. Verified in both directions: the link is present in `/opt/.../web/app/(app)/layout.tsx` output and in the deployed client bundle `route-DGoJoIf7.js`.
+
+**Identity bridge is email alignment only for now.** Both products hold the same address (`geraldnoria@gmail.com`), but there is no shared session: OpenSEO uses its own password accounts. True single sign-on means either Cloudflare Access in front of both or forking OpenSEO's session layer, and both are deferred until login friction shows up in support.
+
 ---
 
 ## ADR-030 - Packaging: separate plans, bundle at roughly 20 percent off
