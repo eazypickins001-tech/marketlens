@@ -8,6 +8,7 @@
  * Invariant: an empty findings list must produce ZERO llm calls.
  */
 
+import { standaloneNumbers } from './numbers.js';
 import type { Finding } from '../types.js';
 
 export const PROMPT_VERSION = 'narrative-1.0.0';
@@ -60,8 +61,7 @@ function numericTokens(text: string): string[] {
   // Citations such as [PRICE_DROP:42:2026-11-01] are references, not claims.
   // Strip them before extracting numbers, or every valid citation fails.
   const withoutCitations = text.replace(/\[[^\]]*\]/g, ' ');
-  const matches = withoutCitations.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
-  return matches.map((token) => token.replace(/,/g, ''));
+  return standaloneNumbers(withoutCitations);
 }
 
 /** Returns the numbers present in the text that were not in the findings. */
