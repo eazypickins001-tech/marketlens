@@ -98,6 +98,7 @@ Deterministic first, AI second. This is the part Semrush and the upstream fork d
 - Plans gain a product dimension: SEO, Price Watch, Bundle (ADR-030).
 - Limits per plan: keywords tracked, backlink lookups, audit runs, competitor pages, catalogue rows.
 - Both payment rails live (Stripe and Paystack).
+- **Admin panel**: edit tenant profile, plan, status and limits, with an audit log (ADR-031).
 
 **Exit criteria**
 - A customer can buy SEO only, Price Watch only, or the bundle.

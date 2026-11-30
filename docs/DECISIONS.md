@@ -401,6 +401,25 @@ Three ways out, in order of preference:
 
 **Limits are the real gate:** keywords tracked, backlink lookups, audit runs per month, competitor pages, catalogue rows. Enforced at onboarding and at run time, not on an honour system.
 
+## ADR-031 - The admin panel is a full operator surface, not a read-only report
+**Accepted 2026-11-30.** Supersedes the earlier "read-only first" recommendation, which was wrong: an operator who cannot fix a customer's plan or profile still has to open psql, which is the thing a panel exists to remove.
+
+**Scope**
+- Edit tenant profile: display name, and (in a guarded follow-up) owner email.
+- Edit subscription: plan, status, trial end, and per-tenant limit overrides.
+- Operate: trigger a run for one tenant, resend a brief.
+- Read: usage, last run, failures.
+
+**Security, non-negotiable**
+- `ADMIN_EMAILS` is a separate allowlist from `ALLOWED_EMAILS`. Customer signup and operator access must never be the same list.
+- **Every write is audited**: `admin_audit` stores admin email, tenant, action, before and after as JSON. No silent changes.
+- A non-admin is redirected to their dashboard rather than shown a 403, so the panel is not advertised.
+- Impersonation, refunds and tenant deletion need a reason field before they ship.
+
+**Built 2026-11-30:** allowlist, admin page, per-tenant form (display name, plan, status), audit log, nav link visible only to admins. Verified live: an admin save returned `303 -> /admin?saved=ajira`, the row changed to `growth/active`, an audit row was written, and a non-admin got `307 -> /dashboard`.
+
+**Still to build:** owner email change, limit overrides, trigger run, resend brief, delete tenant.
+
 ---
 
 ## Open questions
