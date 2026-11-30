@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { requestManagedSetup } from './managed-actions';
 import { PRODUCTS, PRODUCT_PLANS, TIER_ORDER, type ProductId } from '@/lib/products';
 import { readSession } from '@/lib/session';
 
@@ -53,8 +54,14 @@ function savings(product: ProductId, tier: (typeof TIER_ORDER)[number]): number 
   return Math.round(((separate - PRODUCT_PLANS.bundle[tier].priceUsd) / separate) * 100);
 }
 
-export default async function LandingPage() {
+export default async function LandingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const signedIn = Boolean(await readSession());
+  const params = await searchParams;
+  const managed = typeof params.managed === 'string' ? params.managed : null;
 
   return (
     <main className="min-h-screen bg-surface text-ink">
@@ -233,6 +240,119 @@ export default async function LandingPage() {
           >
             {signedIn ? 'Go to dashboard' : 'Start a free trial'}
           </Link>
+          <p className="mt-3 text-sm text-ink/60">
+            Busy week?{' '}
+            <a href="#managed" className="font-medium text-brand-ink hover:underline">
+              We can set it up for you
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-card/60">
+        <div id="managed" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+          <div className="grid gap-10 md:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-widest text-brand-ink">
+                Done for you
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+                Too busy to set it up yourself?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                We add your catalogue, map every competitor product, confirm the uncertain matches
+                with you once, and hand over your first brief. One setup fee, then the normal
+                monthly price. A few stores each month, so we do it properly.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-ink/75">
+                <li>Bring your store URL and the competitors you already watch</li>
+                <li>We ask questions once, not every week</li>
+                <li>You get the same weekly brief, with the matching already done</li>
+              </ul>
+            </div>
+
+            <div>
+              {managed === 'sent' ? (
+                <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                  Thanks. That reached us, and we reply within one working day.
+                </div>
+              ) : null}
+              {managed === 'invalid' ? (
+                <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                  Add a valid email and your store URL, then try again.
+                </div>
+              ) : null}
+
+              <form
+                action={requestManagedSetup}
+                className="rounded-xl border border-line bg-card p-5"
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Work email
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      className="rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Store URL
+                    <input
+                      type="text"
+                      name="store"
+                      required
+                      placeholder="https://yourstore.com"
+                      className="rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    />
+                  </label>
+                </div>
+
+                <label className="mt-3 flex flex-col gap-1 text-xs text-ink/60">
+                  How many competitors do you watch?
+                  <input
+                    type="text"
+                    name="competitors"
+                    placeholder="3 to 5"
+                    className="rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  />
+                </label>
+
+                <label className="mt-3 flex flex-col gap-1 text-xs text-ink/60">
+                  Anything we should know?
+                  <textarea
+                    name="note"
+                    rows={3}
+                    placeholder="Category, markets, or the products you care about most."
+                    className="resize-y rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  />
+                </label>
+
+                <input
+                  type="text"
+                  name="company_website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden
+                  className="hidden"
+                />
+
+                <button
+                  type="submit"
+                  className="mt-4 w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
+                >
+                  Ask about managed setup
+                </button>
+                <p className="mt-2 text-xs text-ink/50">
+                  We use this to reply. No newsletter, no list.
+                </p>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
 
