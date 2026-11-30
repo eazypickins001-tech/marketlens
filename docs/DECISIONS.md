@@ -374,6 +374,16 @@ Three ways out, in order of preference:
 
 **Identity bridge is email alignment only for now.** Both products hold the same address (`geraldnoria@gmail.com`), but there is no shared session: OpenSEO uses its own password accounts. True single sign-on means either Cloudflare Access in front of both or forking OpenSEO's session layer, and both are deferred until login friction shows up in support.
 
+**Single sign-on, built 2026-11-30, not deployed.** MarketLens mints an HMAC-SHA256 token (`web/lib/sso.ts`, 2-minute life) and `/go/ranklens` redirects to `seo.getajira.online/marketlens-sso?token=...`. The fork adds a Better Auth endpoint `/marketlens/sso` modelled on its own Stripe Projects login plugin: verify signature, resolve the existing account, create a session, set the cookie. It deliberately does not create accounts. Committed as MarketLens `b7f647c` and fork `38087b3`.
+
+**Blocker:** every deploy attempt failed with `TooManyRequests: Rate limited` from the Cloudflare Workers API, across roughly an hour and six attempts (probe upload, then the script-settings read). This is an account-wide API throttle, not a code fault. A local, uncommitted workaround in `deploy/alchemy/alchemy.run.ts` skips the plan probe (we already know the plan is Workers Free), which moved the failure one step later but did not clear the limit.
+
+**Current behaviour is safe:** `SEO_SSO_ENABLED=false` in the portal, so the RankLens menu item redirects to the SEO sign-in instead of a missing handoff page. No broken link, one extra password.
+
+**To finish (once the throttle lifts):**
+1. `node --experimental-strip-types .../alchemy/bin/cli.js deploy deploy/alchemy/alchemy.run.ts --env-file .env.selfhost --stage selfhost --yes` with `CI=1`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and Node 22.18 on `PATH`.
+2. `sed -i 's/^SEO_SSO_ENABLED=false/SEO_SSO_ENABLED=true/' /opt/marketlens/app/web/.env.local && systemctl restart marketlens-web`.
+
 ---
 
 ## ADR-030 - Packaging: separate plans, bundle at roughly 20 percent off
