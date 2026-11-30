@@ -1,10 +1,12 @@
 import Link from 'next/link';
 
+import { isAdmin } from '@/lib/admin';
 import { requireSession } from '@/lib/guard';
 import { logout } from './actions';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
+  const admin = isAdmin(session.email);
 
   return (
     <div className="min-h-screen">

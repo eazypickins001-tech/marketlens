@@ -52,6 +52,16 @@ const SCHEMA = `
   ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS external_id TEXT;
   CREATE INDEX IF NOT EXISTS web_subscription_external_idx
     ON web_subscription (provider, external_id);
+
+  CREATE TABLE IF NOT EXISTS admin_audit (
+    id           BIGSERIAL PRIMARY KEY,
+    admin_email  TEXT NOT NULL,
+    tenant_key   TEXT NOT NULL,
+    action       TEXT NOT NULL,
+    before       JSONB,
+    after        JSONB,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `;
 
 /**
