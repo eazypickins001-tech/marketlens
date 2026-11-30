@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 
 import { PRODUCTS, PRODUCT_PLANS, TIER_ORDER, type ProductId } from '@/lib/products';
 import { readSession } from '@/lib/session';
@@ -55,8 +54,7 @@ function savings(product: ProductId, tier: (typeof TIER_ORDER)[number]): number 
 }
 
 export default async function LandingPage() {
-  const session = await readSession();
-  if (session) redirect('/dashboard');
+  const signedIn = Boolean(await readSession());
 
   return (
     <main className="min-h-screen bg-surface text-ink">
@@ -73,10 +71,10 @@ export default async function LandingPage() {
             Pricing
           </a>
           <Link
-            href="/login"
+            href={signedIn ? '/dashboard' : '/login'}
             className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-hover"
           >
-            Sign in
+            {signedIn ? 'Dashboard' : 'Sign in'}
           </Link>
         </nav>
       </header>
@@ -95,10 +93,10 @@ export default async function LandingPage() {
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link
-            href="/login"
+            href={signedIn ? '/dashboard' : '/login'}
             className="rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
           >
-            Start a free trial
+            {signedIn ? 'Go to dashboard' : 'Start a free trial'}
           </Link>
           <a
             href="#pricing"
@@ -229,10 +227,10 @@ export default async function LandingPage() {
 
         <div className="mt-8">
           <Link
-            href="/login"
+            href={signedIn ? '/dashboard' : '/login'}
             className="inline-block rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
           >
-            Start a free trial
+            {signedIn ? 'Go to dashboard' : 'Start a free trial'}
           </Link>
         </div>
       </section>
@@ -241,8 +239,8 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-ink/50">
           <span>MarketLens, by Ajira</span>
           <span>
-            <Link href="/login" className="hover:text-ink">
-              Sign in
+            <Link href={signedIn ? '/dashboard' : '/login'} className="hover:text-ink">
+              {signedIn ? 'Dashboard' : 'Sign in'}
             </Link>
           </span>
         </div>

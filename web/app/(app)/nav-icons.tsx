@@ -7,6 +7,7 @@ import {
   faCircleQuestion,
   faCreditCard,
   faGauge,
+  faHouse,
   faTags,
   faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
@@ -19,6 +20,7 @@ const ICONS = {
   billing: faCreditCard,
   help: faCircleQuestion,
   admin: faUserShield,
+  site: faHouse,
 } as const;
 
 export type NavIconName = keyof typeof ICONS;

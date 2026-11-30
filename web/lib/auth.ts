@@ -11,10 +11,20 @@ export function allowedEmails(): string[] {
     .filter(Boolean);
 }
 
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Signup is open by default: any well-formed address can start a trial.
+ * Set SIGNUP_OPEN=false to go back to the allowlist-only gate.
+ */
 export function isAllowed(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!EMAIL_SHAPE.test(normalized)) return false;
+
+  if ((process.env.SIGNUP_OPEN ?? 'true').toLowerCase() !== 'false') return true;
+
   const list = allowedEmails();
-  // An empty allowlist locks everyone out rather than letting everyone in.
-  return list.length > 0 && list.includes(email.trim().toLowerCase());
+  return list.length > 0 && list.includes(normalized);
 }
 
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex');
