@@ -18,6 +18,10 @@ interface Row {
   override_competitors: number | null;
   override_catalogue_rows: number | null;
   observations: string;
+  last_open: Date | null;
+  last_click: Date | null;
+  opens_7d: string;
+  clicks_7d: string;
 }
 
 const STATUSES = ['trialing', 'active', 'past_due', 'canceled'] as const;
@@ -30,6 +34,15 @@ const PRIMARY =
   'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover';
 const DANGER =
   'rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50';
+
+/** Short relative age for engagement dates. */
+function ago(value: Date | null): string {
+  if (!value) return 'never';
+  const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return '1d ago';
+  return `${days}d ago`;
+}
 
 export default async function AdminPage({
   searchParams,
@@ -51,7 +64,11 @@ export default async function AdminPage({
               COALESCE(s.plan, 'starter') AS plan,
               COALESCE(s.status, 'trialing') AS status,
               s.trial_ends_at,
-              (SELECT count(*) FROM price_observation p WHERE p.tenant_key = t.tenant_key) AS observations
+              (SELECT count(*) FROM price_observation p WHERE p.tenant_key = t.tenant_key) AS observations,
+              (SELECT max(e.created_at) FROM web_email_event e WHERE e.tenant_key = t.tenant_key AND e.kind = 'open') AS last_open,
+              (SELECT max(e.created_at) FROM web_email_event e WHERE e.tenant_key = t.tenant_key AND e.kind = 'click') AS last_click,
+              (SELECT count(*) FROM web_email_event e WHERE e.tenant_key = t.tenant_key AND e.kind = 'open' AND e.created_at > now() - interval '7 days') AS opens_7d,
+              (SELECT count(*) FROM web_email_event e WHERE e.tenant_key = t.tenant_key AND e.kind = 'click' AND e.created_at > now() - interval '7 days') AS clicks_7d
          FROM web_tenant t
          LEFT JOIN web_subscription s ON s.tenant_key = t.tenant_key
         ORDER BY t.created_at`,
@@ -147,6 +164,10 @@ export default async function AdminPage({
                   </p>
                   <p className="mt-1 text-xs text-ink/45">
                     Limits: {limits.competitors} competitor pages, {limits.catalogueRows} catalogue rows
+                  </p>
+                  <p className="mt-1 text-xs text-ink/45">
+                    Engagement: {Number(row.opens_7d)} open(s), {Number(row.clicks_7d)} click(s) in
+                    7 days · last open {ago(row.last_open)} · last click {ago(row.last_click)}
                   </p>
                 </div>
                 <span className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink/80">
