@@ -85,10 +85,22 @@ export async function updateTenant(formData: FormData): Promise<void> {
     return;
   }
 
-  const trialEnds =
-    status === 'trialing' && !before.trial_ends_at
-      ? new Date(Date.now() + TRIAL_DAYS * 86_400_000)
-      : before.trial_ends_at;
+  const now = Date.now();
+  const currentEnd = before.trial_ends_at ? new Date(before.trial_ends_at).getTime() : null;
+  const trialRunning = currentEnd !== null && currentEnd > now;
+
+  // Changing the status must actually change what the user sees. Setting
+  // "trialing" on an expired trial used to keep the past date, so the account
+  // still rendered as expired and the change looked ignored.
+  let trialEnds = before.trial_ends_at;
+  if (status === 'trialing' && (!trialRunning || before.status !== 'trialing')) {
+    trialEnds = new Date(now + TRIAL_DAYS * 86_400_000);
+  }
+  if (status === 'active') {
+    // Active is not a trial: drop the leftover trial date so nothing shows
+    // "expired" beside an active subscription.
+    trialEnds = null;
+  }
 
   try {
     await db().query(

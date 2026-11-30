@@ -191,7 +191,7 @@ export default async function AdminPage({
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs text-ink/60">
-                  Status
+                  Subscription status
                   <select name="status" defaultValue={row.status} className={INPUT}>
                     {STATUSES.map((value) => (
                       <option key={value} value={value}>
@@ -199,6 +199,10 @@ export default async function AdminPage({
                       </option>
                     ))}
                   </select>
+                  <span className="text-[11px] text-ink/45">
+                    Shown as: {status}
+                    {row.status !== status ? ` (saved: ${row.status})` : ''}
+                  </span>
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs text-ink/60">

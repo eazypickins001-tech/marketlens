@@ -67,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </NavLink>
             <ExternalNavLink href="/">
               <NavIcon name="site" />
-              Website
+              Home
             </ExternalNavLink>
             {admin ? (
               <NavLink href="/admin">
