@@ -357,6 +357,12 @@ OpenSEO is a Cloudflare Workers app (Vite + wrangler + Drizzle + D1/Postgres, Du
 
 **Blocked, not broken:** the Cloudflare account already uses all **5 cron triggers** allowed on the free plan (`ajira-api` 1, `fleetops-backup-ingest` 1, `grantstack` 3). OpenSEO needs 2, so the deploy failed at the cron step after the Workers and domain were already live. The app works; scheduled rank checks do not run.
 
+**Resolved 2026-11-29.** `grantstack` was reduced from 3 crons to 1, freeing the 2 slots. The deploy then completed: 10 resources, `https://seo.getajira.online`, and the account now sits at exactly **5/5**.
+
+**Note on consolidation, because it looks like waste and is not:** OpenSEO already dispatches every workflow from one place. Only `open-seo-selfhost` holds schedules (2: `*/5 * * * *` for rank checks and stale-audit reconcile, `17 3 * * *` for OAuth KV GC). The four Workflow Workers (`rank-check`, `site-audit`, `ai-visibility`, `local-rank`) are invoked from those runs, not scheduled separately. Merging the two into one would save a single slot at the cost of maintaining a divergent fork, with one failure mode taking down every scheduled job at once. Not worth it.
+
+**Zero headroom remains.** Any new Worker with a cron, or an upstream change that adds one, will break the next deploy. Workers Paid ($5/month) removes that ceiling and lifts the audit page limit; it is no longer urgent, but it is the next infrastructure spend when the SEO product gets real use.
+
 Three ways out, in order of preference:
 1. **Workers Paid, $5/month** - 1,000 cron triggers, and it also lifts the audit page limit. This is the documented Phase A requirement.
 2. Free a slot by removing crons from a disposable Worker.
