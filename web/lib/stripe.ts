@@ -19,6 +19,7 @@ export interface CheckoutArgs {
   secretKey: string;
   priceId: string;
   plan: PlanId;
+  product: string;
   tenantKey: string;
   customerEmail: string;
   successUrl: string;
@@ -46,8 +47,10 @@ export async function createCheckoutSession(args: CheckoutArgs): Promise<Checkou
   form.set('customer_email', args.customerEmail);
   form.set('metadata[tenant_key]', args.tenantKey);
   form.set('metadata[plan]', args.plan);
+  form.set('metadata[product]', args.product);
   form.set('subscription_data[metadata][tenant_key]', args.tenantKey);
   form.set('subscription_data[metadata][plan]', args.plan);
+  form.set('subscription_data[metadata][product]', args.product);
   form.set('allow_promotion_codes', 'true');
 
   const doFetch = args.fetchImpl ?? fetch;

@@ -4,12 +4,14 @@ import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { resolveLimits } from '@/lib/limits';
 import { PLANS, PLAN_ORDER, daysLeft, effectiveStatus, planOf, statusLabel } from '@/lib/plans';
+import { PRODUCTS, PRODUCT_ORDER } from '@/lib/products';
 import { deleteTenant, runTenantNow, updateTenant } from './actions';
 
 interface Row {
   tenant_key: string;
   owner_email: string;
   display_name: string | null;
+  product: string;
   plan: string;
   status: string;
   trial_ends_at: Date | null;
@@ -45,6 +47,7 @@ export default async function AdminPage({
     db().query<Row>(
       `SELECT t.tenant_key, t.owner_email, t.display_name,
               t.override_competitors, t.override_catalogue_rows,
+              COALESCE(s.product, 'pricelens') AS product,
               COALESCE(s.plan, 'starter') AS plan,
               COALESCE(s.status, 'trialing') AS status,
               s.trial_ends_at,
@@ -90,7 +93,7 @@ export default async function AdminPage({
                 <div>
                   <p className="font-medium">{row.display_name ?? row.tenant_key}</p>
                   <p className="text-xs text-ink/60">
-                    {row.owner_email} · {row.tenant_key} · {Number(row.observations)} price observations
+                    {row.owner_email} · {row.tenant_key} · {PRODUCTS[row.product as keyof typeof PRODUCTS]?.name ?? 'PriceLens'} · {Number(row.observations)} price observations
                   </p>
                   <p className="mt-1 text-xs text-ink/45">
                     Limits: {limits.competitors} competitor pages, {limits.catalogueRows} catalogue rows
@@ -115,6 +118,15 @@ export default async function AdminPage({
                 <label className="flex flex-col gap-1 text-xs text-ink/60">
                   Owner email
                   <input name="ownerEmail" defaultValue={row.owner_email} className={`${INPUT} w-56`} />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  Product
+                  <select name="product" defaultValue={row.product} className={INPUT}>
+                    {PRODUCT_ORDER.map((id) => (
+                      <option key={id} value={id}>{PRODUCTS[id].name}</option>
+                    ))}
+                  </select>
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs text-ink/60">

@@ -19,6 +19,7 @@ export interface InitializeArgs {
   callbackUrl: string;
   tenantKey: string;
   plan: string;
+  product: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -43,7 +44,7 @@ export async function initializeTransaction(args: InitializeArgs): Promise<Initi
         email: args.email,
         plan: args.planCode,
         callback_url: args.callbackUrl,
-        metadata: { tenant_key: args.tenantKey, plan: args.plan },
+        metadata: { tenant_key: args.tenantKey, plan: args.plan, product: args.product },
       }),
     });
 

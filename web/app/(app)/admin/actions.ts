@@ -11,6 +11,7 @@ import { db } from '@/lib/db';
 import { parseOverride, planIdOf } from '@/lib/limits';
 import { appRoot, runBrief } from '@/lib/pipeline';
 import { PLAN_ORDER } from '@/lib/plans';
+import { isProductId } from '@/lib/products';
 
 const EDITABLE_STATUS = new Set(['trialing', 'active', 'past_due', 'canceled']);
 const TRIAL_DAYS = 14;
@@ -18,6 +19,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Before {
   owner_email: string;
+  product: string;
   display_name: string | null;
   plan: string;
   status: string;
@@ -37,6 +39,7 @@ const notice = (message: string): never => {
 async function loadBefore(tenantKey: string): Promise<Before | null> {
   const result = await db().query<Before>(
     `SELECT t.owner_email, t.display_name, t.override_competitors, t.override_catalogue_rows,
+            COALESCE(s.product, 'pricelens') AS product,
             COALESCE(s.plan, 'starter') AS plan,
             COALESCE(s.status, 'trialing') AS status,
             s.trial_ends_at
@@ -64,6 +67,7 @@ export async function updateTenant(formData: FormData): Promise<void> {
   const ownerEmail = String(formData.get('ownerEmail') ?? '').trim().toLowerCase();
   const plan = String(formData.get('plan') ?? '').trim();
   const status = String(formData.get('status') ?? '').trim();
+  const product = String(formData.get('product') ?? '').trim();
   const overrideCompetitors = parseOverride(formData.get('overrideCompetitors'));
   const overrideCatalogueRows = parseOverride(formData.get('overrideCatalogueRows'));
 
@@ -72,6 +76,7 @@ export async function updateTenant(formData: FormData): Promise<void> {
   if (!planIdOf(plan)) fail(`Unknown plan "${plan}".`);
   if (!PLAN_ORDER.includes(plan as (typeof PLAN_ORDER)[number])) fail(`Unknown plan "${plan}".`);
   if (!EDITABLE_STATUS.has(status)) fail(`Unknown status "${status}".`);
+  if (!isProductId(product)) fail(`Unknown product "${product}".`);
 
   const before = await loadBefore(tenantKey);
   if (!before) {
@@ -100,19 +105,21 @@ export async function updateTenant(formData: FormData): Promise<void> {
   }
 
   await db().query(
-    `INSERT INTO web_subscription (tenant_key, plan, status, trial_ends_at, updated_at)
-     VALUES ($1, $2, $3, $4, now())
+    `INSERT INTO web_subscription (tenant_key, plan, status, trial_ends_at, updated_at, product)
+     VALUES ($1, $2, $3, $4, now(), $5)
      ON CONFLICT (tenant_key) DO UPDATE
-       SET plan = EXCLUDED.plan,
+       SET product = EXCLUDED.product,
+           plan = EXCLUDED.plan,
            status = EXCLUDED.status,
            trial_ends_at = EXCLUDED.trial_ends_at,
            updated_at = now()`,
-    [tenantKey, plan, status, trialEnds],
+    [tenantKey, plan, status, trialEnds, product],
   );
 
   await audit(admin.email, tenantKey, 'update_tenant', before, {
     owner_email: ownerEmail,
     display_name: displayName || null,
+    product,
     plan,
     status,
     trial_ends_at: trialEnds,

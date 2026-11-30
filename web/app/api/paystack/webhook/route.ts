@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server';
 
 import { planOf } from '@/lib/plans';
+import { isProductId } from '@/lib/products';
 import { verifyPaystackSignature } from '@/lib/paystack';
 import { activateSubscription, applyPaystackUpdate } from '@/lib/subscription';
 
@@ -52,11 +53,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (type === 'charge.success' || type === 'subscription.create') {
       const tenantKey = String(metadata['tenant_key'] ?? data['client_reference_id'] ?? '');
       const plan = planOf(String(metadata['plan'] ?? 'starter')).id;
+      const product = isProductId(String(metadata['product'] ?? '')) ? String(metadata['product']) : 'pricelens';
       const subscriptionCode = data['subscription_code'] ?? data['subscription'] ?? data['reference'];
 
       if (tenantKey) {
         await activateSubscription({
           tenantKey,
+          product: product as 'pricelens' | 'ranklens' | 'bundle',
           plan,
           provider: 'paystack',
           externalId: subscriptionCode ? String(subscriptionCode) : null,

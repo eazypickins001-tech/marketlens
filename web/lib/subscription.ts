@@ -6,6 +6,7 @@
  */
 
 import { db, ensureTables } from './db';
+import { isProductId, type ProductId } from './products';
 import {
   TRIAL_DAYS,
   effectiveStatus,
@@ -16,6 +17,7 @@ import {
 
 export interface Subscription {
   tenantKey: string;
+  product: ProductId;
   plan: PlanId;
   rawStatus: string;
   status: SubscriptionStatus;
@@ -26,6 +28,7 @@ export interface Subscription {
 
 interface Row {
   tenant_key: string;
+  product: string;
   plan: string;
   status: string;
   trial_ends_at: Date | null;
@@ -41,6 +44,7 @@ function iso(value: Date | string | null): string | null {
 function map(row: Row, now: number): Subscription {
   return {
     tenantKey: row.tenant_key,
+    product: isProductId(row.product) ? row.product : 'pricelens',
     plan: planOf(row.plan).id,
     rawStatus: row.status,
     status: effectiveStatus(row.status, iso(row.trial_ends_at), now),
@@ -58,7 +62,7 @@ export async function getOrStartSubscription(
   await ensureTables();
 
   const existing = await db().query<Row>(
-    `SELECT tenant_key, plan, status, trial_ends_at, current_period_end, stripe_customer_id
+    `SELECT tenant_key, product, plan, status, trial_ends_at, current_period_end, stripe_customer_id
        FROM web_subscription WHERE tenant_key = $1`,
     [tenantKey],
   );
@@ -73,7 +77,7 @@ export async function getOrStartSubscription(
   );
 
   const created = await db().query<Row>(
-    `SELECT tenant_key, plan, status, trial_ends_at, current_period_end, stripe_customer_id
+    `SELECT tenant_key, product, plan, status, trial_ends_at, current_period_end, stripe_customer_id
        FROM web_subscription WHERE tenant_key = $1`,
     [tenantKey],
   );
@@ -84,6 +88,7 @@ export type Provider = 'stripe' | 'paystack';
 
 export interface Activation {
   tenantKey: string;
+  product: ProductId;
   plan: PlanId;
   provider: Provider;
   /** Stripe subscription id, or Paystack subscription code. */
@@ -97,8 +102,8 @@ export async function activateSubscription(activation: Activation): Promise<void
   await db().query(
     `INSERT INTO web_subscription
        (tenant_key, plan, status, trial_ends_at, provider, external_id,
-        stripe_customer_id, stripe_subscription_id, updated_at)
-     VALUES ($1, $2, 'active', NULL, $3, $4, $5, $6, now())
+        stripe_customer_id, stripe_subscription_id, updated_at, product)
+     VALUES ($1, $2, 'active', NULL, $3, $4, $5, $6, now(), $7)
      ON CONFLICT (tenant_key) DO UPDATE
        SET plan = EXCLUDED.plan,
            status = 'active',
@@ -107,6 +112,7 @@ export async function activateSubscription(activation: Activation): Promise<void
            external_id = COALESCE(EXCLUDED.external_id, web_subscription.external_id),
            stripe_customer_id = COALESCE(EXCLUDED.stripe_customer_id, web_subscription.stripe_customer_id),
            stripe_subscription_id = COALESCE(EXCLUDED.stripe_subscription_id, web_subscription.stripe_subscription_id),
+           product = EXCLUDED.product,
            updated_at = now()`,
     [
       activation.tenantKey,
@@ -115,6 +121,7 @@ export async function activateSubscription(activation: Activation): Promise<void
       activation.externalId,
       activation.customerId,
       activation.stripeSubscriptionId ?? null,
+      activation.product,
     ],
   );
 }

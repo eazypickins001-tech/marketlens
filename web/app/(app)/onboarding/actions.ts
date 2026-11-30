@@ -7,7 +7,8 @@ import { requireSession } from '@/lib/guard';
 import { countCatalogueRows, parseCompetitors, runBrief, saveTenantInputs } from '@/lib/pipeline';
 import { db } from '@/lib/db';
 import { resolveLimits } from '@/lib/limits';
-import { canUseProduct, planOf } from '@/lib/plans';
+import { canUseProduct } from '@/lib/plans';
+import { PRODUCT_PLANS } from '@/lib/products';
 import { getOrStartSubscription } from '@/lib/subscription';
 
 function toMessage(error: unknown): string {
@@ -28,7 +29,10 @@ export async function runOnboarding(formData: FormData): Promise<void> {
     `SELECT override_competitors, override_catalogue_rows FROM web_tenant WHERE tenant_key = $1`,
     [tenantKey],
   );
-  const plan = resolveLimits(planOf(subscription.plan), {
+  const base = PRODUCT_PLANS[subscription.product][subscription.plan].limits;
+  const plan = resolveLimits(
+    { competitors: base.competitors ?? 0, catalogueRows: base.catalogueRows ?? 0 },
+    {
     competitors: overrides.rows[0]?.override_competitors ?? null,
     catalogueRows: overrides.rows[0]?.override_catalogue_rows ?? null,
   });
