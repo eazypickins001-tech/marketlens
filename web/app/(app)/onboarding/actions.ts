@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 
 import { requireSession } from '@/lib/guard';
 import { countCatalogueRows, parseCompetitors, runBrief, saveTenantInputs } from '@/lib/pipeline';
+import { db } from '@/lib/db';
+import { resolveLimits } from '@/lib/limits';
 import { canUseProduct, planOf } from '@/lib/plans';
 import { getOrStartSubscription } from '@/lib/subscription';
 
@@ -19,12 +21,43 @@ export async function runOnboarding(formData: FormData): Promise<void> {
   if (!canUseProduct(subscription.status)) {
     redirect('/billing?error=' + encodeURIComponent('Your trial has ended. Choose a plan to continue.'));
   }
-  const plan = planOf(subscription.plan);
+  const overrides = await db().query<{
+    override_competitors: number | null;
+    override_catalogue_rows: number | null;
+  }>(
+    `SELECT override_competitors, override_catalogue_rows FROM web_tenant WHERE tenant_key = $1`,
+    [tenantKey],
+  );
+  const plan = resolveLimits(planOf(subscription.plan), {
+    competitors: overrides.rows[0]?.override_competitors ?? null,
+    catalogueRows: overrides.rows[0]?.override_catalogue_rows ?? null,
+  });
 
-  const csv = String(formData.get('catalogue') ?? '').trim();
+  const uploaded = formData.get('catalogueFile');
+  let csv = String(formData.get('catalogue') ?? '').trim();
   const competitorsRaw = String(formData.get('competitors') ?? '');
 
-  if (!csv) redirect('/onboarding?error=' + encodeURIComponent('Paste a catalogue CSV first.'));
+  if (uploaded instanceof File && uploaded.size > 0) {
+    if (uploaded.size > 2_000_000) {
+      redirect(
+        '/onboarding?error=' +
+          encodeURIComponent('That file is over 2 MB. Export a smaller catalogue or paste the rows.'),
+      );
+    }
+    if (!uploaded.name.toLowerCase().endsWith('.csv')) {
+      redirect(
+        '/onboarding?error=' +
+          encodeURIComponent('Upload a .csv file. Export your catalogue as CSV first.'),
+      );
+    }
+    csv = (await uploaded.text()).trim();
+  }
+
+  if (!csv) {
+    redirect(
+      '/onboarding?error=' + encodeURIComponent('Upload a CSV file or paste the rows first.'),
+    );
+  }
 
   try {
     const competitors = parseCompetitors(competitorsRaw);

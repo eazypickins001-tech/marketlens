@@ -2,8 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
-import { PLANS, PLAN_ORDER, daysLeft, effectiveStatus, statusLabel } from '@/lib/plans';
-import { updateTenant } from './actions';
+import { resolveLimits } from '@/lib/limits';
+import { PLANS, PLAN_ORDER, daysLeft, effectiveStatus, planOf, statusLabel } from '@/lib/plans';
+import { deleteTenant, runTenantNow, updateTenant } from './actions';
 
 interface Row {
   tenant_key: string;
@@ -12,6 +13,8 @@ interface Row {
   plan: string;
   status: string;
   trial_ends_at: Date | null;
+  override_competitors: number | null;
+  override_catalogue_rows: number | null;
   observations: string;
 }
 
@@ -19,6 +22,12 @@ const STATUSES = ['trialing', 'active', 'past_due', 'canceled'] as const;
 
 const INPUT =
   'rounded-lg border border-slate-300 px-2 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+const BTN =
+  'rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50';
+const PRIMARY =
+  'rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700';
+const DANGER =
+  'rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50';
 
 export default async function AdminPage({
   searchParams,
@@ -26,13 +35,16 @@ export default async function AdminPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdmin();
+
   const params = await searchParams;
   const saved = typeof params.saved === 'string' ? params.saved : null;
   const error = typeof params.error === 'string' ? params.error : null;
+  const notice = typeof params.notice === 'string' ? params.notice : null;
 
   const [tenants, audit] = await Promise.all([
     db().query<Row>(
       `SELECT t.tenant_key, t.owner_email, t.display_name,
+              t.override_competitors, t.override_catalogue_rows,
               COALESCE(s.plan, 'starter') AS plan,
               COALESCE(s.status, 'trialing') AS status,
               s.trial_ends_at,
@@ -42,7 +54,7 @@ export default async function AdminPage({
         ORDER BY t.created_at`,
     ),
     db().query<{ admin_email: string; tenant_key: string; action: string; created_at: Date }>(
-      `SELECT admin_email, tenant_key, action, created_at FROM admin_audit ORDER BY created_at DESC LIMIT 12`,
+      `SELECT admin_email, tenant_key, action, created_at FROM admin_audit ORDER BY created_at DESC LIMIT 15`,
     ),
   ]);
 
@@ -51,54 +63,58 @@ export default async function AdminPage({
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Admin</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Operator surface. Every save is written to the audit log below.
+          Operator surface. Every write is recorded in the audit log at the bottom.
         </p>
       </div>
 
-      {saved ? (
+      {(saved || notice) ? (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          Saved {saved}.
+          {notice ?? `Saved ${saved}.`}
         </div>
       ) : null}
       {error ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {error}
-        </div>
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
       ) : null}
 
       <section className="space-y-4">
         {tenants.rows.map((row) => {
           const status = effectiveStatus(row.status, row.trial_ends_at ? row.trial_ends_at.toISOString() : null);
-          return (
-            <form
-              key={row.tenant_key}
-              action={updateTenant}
-              className="rounded-xl border border-slate-200 bg-white p-5"
-            >
-              <input type="hidden" name="tenantKey" value={row.tenant_key} />
+          const limits = resolveLimits(planOf(row.plan), {
+            competitors: row.override_competitors,
+            catalogueRows: row.override_catalogue_rows,
+          });
 
+          return (
+            <div key={row.tenant_key} className="rounded-xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{row.display_name ?? row.tenant_key}</p>
                   <p className="text-xs text-slate-500">
                     {row.owner_email} · {row.tenant_key} · {Number(row.observations)} price observations
                   </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Limits: {limits.competitors} competitor pages, {limits.catalogueRows} catalogue rows
+                  </p>
                 </div>
                 <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                   {statusLabel(status)}
-                  {status === 'trialing' ? ` · ${daysLeft(row.trial_ends_at ? row.trial_ends_at.toISOString() : null)}d left` : ''}
+                  {status === 'trialing'
+                    ? ` · ${daysLeft(row.trial_ends_at ? row.trial_ends_at.toISOString() : null)}d left`
+                    : ''}
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-end gap-3">
+              <form action={updateTenant} className="mt-4 flex flex-wrap items-end gap-3">
+                <input type="hidden" name="tenantKey" value={row.tenant_key} />
+
                 <label className="flex flex-col gap-1 text-xs text-slate-500">
                   Display name
-                  <input
-                    name="displayName"
-                    defaultValue={row.display_name ?? ''}
-                    className={`${INPUT} w-48`}
-                    placeholder={row.tenant_key}
-                  />
+                  <input name="displayName" defaultValue={row.display_name ?? ''} className={`${INPUT} w-44`} />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                  Owner email
+                  <input name="ownerEmail" defaultValue={row.owner_email} className={`${INPUT} w-56`} />
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -123,14 +139,63 @@ export default async function AdminPage({
                   </select>
                 </label>
 
-                <button
-                  type="submit"
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
-                >
+                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                  Override competitors
+                  <input
+                    name="overrideCompetitors"
+                    defaultValue={row.override_competitors ?? ''}
+                    placeholder="plan default"
+                    className={`${INPUT} w-28`}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs text-slate-500">
+                  Override rows
+                  <input
+                    name="overrideCatalogueRows"
+                    defaultValue={row.override_catalogue_rows ?? ''}
+                    placeholder="plan default"
+                    className={`${INPUT} w-28`}
+                  />
+                </label>
+
+                <button type="submit" className={PRIMARY}>
                   Save
                 </button>
+              </form>
+
+              <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                <form action={runTenantNow}>
+                  <input type="hidden" name="tenantKey" value={row.tenant_key} />
+                  <button type="submit" className={BTN}>
+                    Run now
+                  </button>
+                </form>
+
+                <form action={runTenantNow}>
+                  <input type="hidden" name="tenantKey" value={row.tenant_key} />
+                  <input type="hidden" name="deliver" value="1" />
+                  <button type="submit" className={BTN}>
+                    Resend brief
+                  </button>
+                </form>
+
+                <form action={deleteTenant} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="tenantKey" value={row.tenant_key} />
+                  <label className="flex flex-col gap-1 text-xs text-slate-500">
+                    Reason
+                    <input name="reason" className={`${INPUT} w-48`} placeholder="why this is being deleted" />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-slate-500">
+                    Type {row.tenant_key}
+                    <input name="confirm" className={`${INPUT} w-40`} placeholder={row.tenant_key} />
+                  </label>
+                  <button type="submit" className={DANGER}>
+                    Delete
+                  </button>
+                </form>
               </div>
-            </form>
+            </div>
           );
         })}
       </section>
@@ -138,10 +203,10 @@ export default async function AdminPage({
       <section className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-semibold">Audit log</h2>
-          <p className="mt-0.5 text-xs text-slate-500">Last 12 changes, newest first</p>
+          <p className="mt-0.5 text-xs text-slate-500">Last 15 actions, newest first</p>
         </div>
         {audit.rows.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-slate-500">No admin changes yet.</p>
+          <p className="px-5 py-6 text-sm text-slate-500">No admin actions yet.</p>
         ) : (
           <table className="w-full text-sm">
             <tbody className="divide-y divide-slate-100">
@@ -151,7 +216,10 @@ export default async function AdminPage({
                   <td className="px-5 py-2.5 text-slate-600">{entry.tenant_key}</td>
                   <td className="px-5 py-2.5 text-slate-500">{entry.admin_email}</td>
                   <td className="px-5 py-2.5 text-right text-xs text-slate-400">
-                    {new Date(entry.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+                    {new Date(entry.created_at).toLocaleString('en-GB', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
                   </td>
                 </tr>
               ))}

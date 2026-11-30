@@ -53,6 +53,9 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS web_subscription_external_idx
     ON web_subscription (provider, external_id);
 
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_competitors INTEGER;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_catalogue_rows INTEGER;
+
   CREATE TABLE IF NOT EXISTS admin_audit (
     id           BIGSERIAL PRIMARY KEY,
     admin_email  TEXT NOT NULL,

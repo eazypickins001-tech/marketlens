@@ -99,11 +99,13 @@ Deterministic first, AI second. This is the part Semrush and the upstream fork d
 - Limits per plan: keywords tracked, backlink lookups, audit runs, competitor pages, catalogue rows.
 - Both payment rails live (Stripe and Paystack).
 - **Admin panel**: edit tenant profile, plan, status and limits, with an audit log (ADR-031).
+- **Landing page**: one public page carrying the positioning line, the two products, the three prices and a single call to action.
 
 **Exit criteria**
 - A customer can buy SEO only, Price Watch only, or the bundle.
 - Limits enforced at onboarding and at run time.
 - MRR reported at list price, discounted MRR separated.
+- The landing page states the positioning line, the three prices, and converts to signup without a sales call.
 
 ---
 

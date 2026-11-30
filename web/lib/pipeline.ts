@@ -107,15 +107,22 @@ export async function runBrief(
   tenantKey: string,
   cataloguePath: string,
   competitorsPath: string,
+  options: { email?: string } = {},
 ): Promise<RunResult> {
   const started = Date.now();
 
   return new Promise<RunResult>((resolve) => {
-    const child = spawn(
-      process.execPath,
-      ['--env-file=.env', 'dist/src/brief.js', cataloguePath, competitorsPath, '--tenant', tenantKey],
-      { cwd: appRoot() },
-    );
+    const args = [
+      '--env-file=.env',
+      'dist/src/brief.js',
+      cataloguePath,
+      competitorsPath,
+      '--tenant',
+      tenantKey,
+      ...(options.email ? ['--email', options.email] : []),
+    ];
+
+    const child = spawn(process.execPath, args, { cwd: appRoot() });
 
     let stdout = '';
     let stderr = '';

@@ -1,20 +1,59 @@
 'use server';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
+import { parseOverride, planIdOf } from '@/lib/limits';
+import { appRoot, runBrief } from '@/lib/pipeline';
 import { PLAN_ORDER } from '@/lib/plans';
 
 const EDITABLE_STATUS = new Set(['trialing', 'active', 'past_due', 'canceled']);
 const TRIAL_DAYS = 14;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Before {
+  owner_email: string;
   display_name: string | null;
   plan: string;
   status: string;
   trial_ends_at: Date | null;
+  override_competitors: number | null;
+  override_catalogue_rows: number | null;
+}
+
+const fail = (message: string): never => {
+  redirect(`/admin?error=${encodeURIComponent(message)}`);
+};
+
+const notice = (message: string): never => {
+  redirect(`/admin?notice=${encodeURIComponent(message)}`);
+};
+
+async function loadBefore(tenantKey: string): Promise<Before | null> {
+  const result = await db().query<Before>(
+    `SELECT t.owner_email, t.display_name, t.override_competitors, t.override_catalogue_rows,
+            COALESCE(s.plan, 'starter') AS plan,
+            COALESCE(s.status, 'trialing') AS status,
+            s.trial_ends_at
+       FROM web_tenant t
+       LEFT JOIN web_subscription s ON s.tenant_key = t.tenant_key
+      WHERE t.tenant_key = $1`,
+    [tenantKey],
+  );
+  return result.rows[0] ?? null;
+}
+
+async function audit(adminEmail: string, tenantKey: string, action: string, before: unknown, after: unknown): Promise<void> {
+  await db().query(
+    `INSERT INTO admin_audit (admin_email, tenant_key, action, before, after)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [adminEmail, tenantKey, action, JSON.stringify(before), JSON.stringify(after)],
+  );
 }
 
 export async function updateTenant(formData: FormData): Promise<void> {
@@ -22,37 +61,43 @@ export async function updateTenant(formData: FormData): Promise<void> {
 
   const tenantKey = String(formData.get('tenantKey') ?? '').trim();
   const displayName = String(formData.get('displayName') ?? '').trim();
+  const ownerEmail = String(formData.get('ownerEmail') ?? '').trim().toLowerCase();
   const plan = String(formData.get('plan') ?? '').trim();
   const status = String(formData.get('status') ?? '').trim();
-
-  const fail = (message: string): never => {
-    redirect(`/admin?error=${encodeURIComponent(message)}`);
-  };
+  const overrideCompetitors = parseOverride(formData.get('overrideCompetitors'));
+  const overrideCatalogueRows = parseOverride(formData.get('overrideCatalogueRows'));
 
   if (!tenantKey) fail('Missing tenant.');
+  if (!EMAIL.test(ownerEmail)) fail(`"${ownerEmail}" is not a valid email.`);
+  if (!planIdOf(plan)) fail(`Unknown plan "${plan}".`);
   if (!PLAN_ORDER.includes(plan as (typeof PLAN_ORDER)[number])) fail(`Unknown plan "${plan}".`);
   if (!EDITABLE_STATUS.has(status)) fail(`Unknown status "${status}".`);
 
-  const existing = await db().query<Before>(
-    `SELECT t.display_name, COALESCE(s.plan, 'starter') AS plan,
-            COALESCE(s.status, 'trialing') AS status, s.trial_ends_at
-       FROM web_tenant t
-       LEFT JOIN web_subscription s ON s.tenant_key = t.tenant_key
-      WHERE t.tenant_key = $1`,
-    [tenantKey],
-  );
-  const before = existing.rows[0];
-  if (!before) fail('Tenant not found.');
+  const before = await loadBefore(tenantKey);
+  if (!before) {
+    fail('Tenant not found.');
+    return;
+  }
 
   const trialEnds =
     status === 'trialing' && !before.trial_ends_at
       ? new Date(Date.now() + TRIAL_DAYS * 86_400_000)
       : before.trial_ends_at;
 
-  await db().query(`UPDATE web_tenant SET display_name = $2 WHERE tenant_key = $1`, [
-    tenantKey,
-    displayName || null,
-  ]);
+  try {
+    await db().query(
+      `UPDATE web_tenant
+          SET display_name = $2, owner_email = $3,
+              override_competitors = $4, override_catalogue_rows = $5
+        WHERE tenant_key = $1`,
+      [tenantKey, displayName || null, ownerEmail, overrideCompetitors, overrideCatalogueRows],
+    );
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === '23505') {
+      fail('That email already owns a tenant. One email, one tenant.');
+    }
+    throw error;
+  }
 
   await db().query(
     `INSERT INTO web_subscription (tenant_key, plan, status, trial_ends_at, updated_at)
@@ -65,25 +110,110 @@ export async function updateTenant(formData: FormData): Promise<void> {
     [tenantKey, plan, status, trialEnds],
   );
 
-  await db().query(
-    `INSERT INTO admin_audit (admin_email, tenant_key, action, before, after)
-     VALUES ($1, $2, 'update_tenant', $3, $4)`,
-    [
-      admin.email,
-      tenantKey,
-      JSON.stringify({
-        display_name: before.display_name,
-        plan: before.plan,
-        status: before.status,
-        trial_ends_at: before.trial_ends_at,
-      }),
-      JSON.stringify({ display_name: displayName || null, plan, status, trial_ends_at: trialEnds }),
-    ],
-  );
+  await audit(admin.email, tenantKey, 'update_tenant', before, {
+    owner_email: ownerEmail,
+    display_name: displayName || null,
+    plan,
+    status,
+    trial_ends_at: trialEnds,
+    override_competitors: overrideCompetitors,
+    override_catalogue_rows: overrideCatalogueRows,
+  });
 
   revalidatePath('/admin');
   revalidatePath('/billing');
   revalidatePath('/dashboard');
+  notice(`${tenantKey} saved.`);
+}
 
-  redirect(`/admin?saved=${encodeURIComponent(tenantKey)}`);
+/** Run the pipeline for one tenant, optionally emailing the brief. */
+export async function runTenantNow(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+
+  const tenantKey = String(formData.get('tenantKey') ?? '').trim();
+  const deliver = formData.get('deliver') === '1';
+  if (!tenantKey) fail('Missing tenant.');
+
+  const dir = join(appRoot(), 'data', tenantKey);
+  const catalogue = join(dir, 'catalogue.csv');
+  const competitors = join(dir, 'competitors.json');
+  if (!existsSync(catalogue) || !existsSync(competitors)) {
+    fail(`${tenantKey} has no catalogue imported yet. Import it from their account or the CLI.`);
+  }
+
+  const before = await loadBefore(tenantKey);
+  if (!before) {
+    fail('Tenant not found.');
+    return;
+  }
+
+  const result = await runBrief(tenantKey, catalogue, competitors, deliver ? { email: before.owner_email } : {});
+  await audit(admin.email, tenantKey, deliver ? 'run_and_send' : 'run', null, {
+    ok: result.ok,
+    durationMs: result.durationMs,
+    deliveredTo: deliver ? before.owner_email : null,
+    summary: result.summary.slice(0, 800),
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/dashboard');
+
+  if (!result.ok) {
+    fail(`Run failed after ${Math.round(result.durationMs / 1000)}s. ${result.summary.slice(0, 300)}`);
+  }
+  notice(`Run finished in ${Math.round(result.durationMs / 1000)}s${deliver ? `, brief emailed to ${before.owner_email}` : ''}.`);
+}
+
+/** Destructive. Requires the tenant key typed and a reason. */
+export async function deleteTenant(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+
+  const tenantKey = String(formData.get('tenantKey') ?? '').trim();
+  const confirm = String(formData.get('confirm') ?? '').trim();
+  const reason = String(formData.get('reason') ?? '').trim();
+
+  if (!tenantKey) fail('Missing tenant.');
+  if (confirm !== tenantKey) fail('Type the tenant key exactly to confirm deletion.');
+  if (reason.length < 4) fail('A reason is required.');
+
+  const before = await loadBefore(tenantKey);
+  if (!before) {
+    fail('Tenant not found.');
+    return;
+  }
+
+  const counts = await db().query<{ observations: string; decisions: string; pending: string }>(
+    `SELECT (SELECT count(*) FROM price_observation WHERE tenant_key = $1) AS observations,
+            (SELECT count(*) FROM match_decision     WHERE tenant_key = $1) AS decisions,
+            (SELECT count(*) FROM match_pending      WHERE tenant_key = $1) AS pending`,
+    [tenantKey],
+  );
+
+  const client = await db().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO admin_audit (admin_email, tenant_key, action, before, after)
+       VALUES ($1, $2, 'delete_tenant', $3, $4)`,
+      [
+        admin.email,
+        tenantKey,
+        JSON.stringify({ ...before, ...counts.rows[0] }),
+        JSON.stringify({ reason }),
+      ],
+    );
+    for (const table of ['price_observation', 'match_decision', 'match_pending', 'web_login_token', 'web_subscription']) {
+      await client.query(`DELETE FROM ${table} WHERE tenant_key = $1`, [tenantKey]);
+    }
+    await client.query(`DELETE FROM web_tenant WHERE tenant_key = $1`, [tenantKey]);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  revalidatePath('/admin');
+  notice(`Deleted ${tenantKey}. Reason recorded: ${reason}`);
 }

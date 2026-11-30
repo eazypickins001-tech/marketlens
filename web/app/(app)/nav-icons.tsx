@@ -1,0 +1,29 @@
+'use client';
+
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faChartLine,
+  faCircleCheck,
+  faCircleQuestion,
+  faCreditCard,
+  faGauge,
+  faTags,
+  faUserShield,
+} from '@fortawesome/free-solid-svg-icons';
+
+const ICONS = {
+  dashboard: faGauge,
+  confirm: faCircleCheck,
+  prices: faTags,
+  rank: faChartLine,
+  billing: faCreditCard,
+  help: faCircleQuestion,
+  admin: faUserShield,
+} as const;
+
+export type NavIconName = keyof typeof ICONS;
+
+/** Small, fixed-width so the labels stay aligned. */
+export function NavIcon({ name }: { name: NavIconName }) {
+  return <FontAwesomeIcon icon={ICONS[name]} className="h-3.5 w-3.5" fixedWidth aria-hidden />;
+}
