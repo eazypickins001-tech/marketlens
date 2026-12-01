@@ -303,3 +303,98 @@ export async function createTenant(formData: FormData): Promise<void> {
   revalidatePath('/admin');
   notice(`${ownerEmail} added as ${tenantKey}.`);
 }
+/** Activate a plan by hand, for cash or transfers arranged outside the app. */
+export async function activateTenant(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+
+  const tenantKey = String(formData.get('tenantKey') ?? '').trim();
+  const product = String(formData.get('product') ?? '').trim();
+  const plan = String(formData.get('plan') ?? '').trim();
+  const daysRaw = Number(formData.get('days') ?? 30);
+  const days = Number.isFinite(daysRaw) && daysRaw >= 1 && daysRaw <= 365 ? Math.round(daysRaw) : 30;
+
+  if (!tenantKey) fail('Missing tenant.');
+  if (!isProductId(product)) fail(`Unknown product "${product}".`);
+  if (!PLAN_ORDER.includes(plan as (typeof PLAN_ORDER)[number])) fail(`Unknown plan "${plan}".`);
+
+  await db().query(
+    `INSERT INTO web_subscription (tenant_key, product, plan, status, trial_ends_at, current_period_end, updated_at)
+     VALUES ($1, $2, $3, 'active', NULL, now() + ($4 || ' days')::interval, now())
+     ON CONFLICT (tenant_key) DO UPDATE
+       SET product = EXCLUDED.product,
+           plan = EXCLUDED.plan,
+           status = 'active',
+           trial_ends_at = NULL,
+           current_period_end = EXCLUDED.current_period_end,
+           updated_at = now()`,
+    [tenantKey, product, plan, String(days)],
+  );
+
+  await audit(admin.email, tenantKey, 'activate_plan', null, { product, plan, days });
+  revalidatePath('/admin');
+  revalidatePath('/billing');
+  revalidatePath('/dashboard');
+  notice(`${tenantKey} activated on ${product} ${plan} for ${days} days.`);
+}
+
+/** Mark a bank transfer request paid and start the paid period. */
+export async function resolvePaymentRequest(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+
+  const reference = String(formData.get('reference') ?? '').trim();
+  const decision = String(formData.get('decision') ?? '').trim();
+  const daysRaw = Number(formData.get('days') ?? 30);
+  const days = Number.isFinite(daysRaw) && daysRaw >= 1 && daysRaw <= 365 ? Math.round(daysRaw) : 30;
+
+  if (!reference) fail('Missing reference.');
+  if (decision !== 'activate' && decision !== 'dismiss') fail('Unknown decision.');
+
+  const found = await db().query<{
+    tenant_key: string;
+    product: string;
+    plan: string;
+    status: string;
+  }>(
+    `SELECT tenant_key, product, plan, status FROM web_payment_request WHERE reference = $1`,
+    [reference],
+  );
+  const row = found.rows[0];
+  if (!row) fail('Payment request not found.');
+  if (row.status !== 'pending') fail(`That request is already ${row.status}.`);
+
+  if (decision === 'activate') {
+    await db().query(
+      `INSERT INTO web_subscription (tenant_key, product, plan, status, trial_ends_at, current_period_end, updated_at)
+       VALUES ($1, $2, $3, 'active', NULL, now() + ($4 || ' days')::interval, now())
+       ON CONFLICT (tenant_key) DO UPDATE
+         SET product = EXCLUDED.product,
+             plan = EXCLUDED.plan,
+             status = 'active',
+             trial_ends_at = NULL,
+             current_period_end = EXCLUDED.current_period_end,
+             updated_at = now()`,
+      [row.tenant_key, row.product, row.plan, String(days)],
+    );
+  }
+
+  await db().query(
+    `UPDATE web_payment_request
+        SET status = $2, resolved_at = now(), resolved_by = $3
+      WHERE reference = $1`,
+    [reference, decision === 'activate' ? 'paid' : 'dismissed', admin.email],
+  );
+
+  await audit(admin.email, row.tenant_key, `payment_${decision}`, null, {
+    reference,
+    days,
+    product: row.product,
+    plan: row.plan,
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/billing');
+  revalidatePath('/dashboard');
+  notice(
+    `${reference} ${decision === 'activate' ? 'marked paid and activated' : 'dismissed'}.`,
+  );
+}

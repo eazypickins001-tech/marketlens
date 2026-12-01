@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { resolveLimits } from '@/lib/limits';
 import { PLANS, PLAN_ORDER, daysLeft, effectiveStatus, planOf, statusLabel } from '@/lib/plans';
 import { PRODUCTS, PRODUCT_ORDER } from '@/lib/products';
-import { createTenant, deleteTenant, runTenantNow, updateTenant } from './actions';
+import { activateTenant, createTenant, deleteTenant, resolvePaymentRequest, runTenantNow, updateTenant } from './actions';
 
 interface Row {
   tenant_key: string;
@@ -26,6 +26,15 @@ interface Row {
 }
 
 const STATUSES = ['trialing', 'active', 'past_due', 'canceled'] as const;
+
+interface PaymentRow {
+  reference: string;
+  tenant_key: string;
+  product: string;
+  plan: string;
+  amount_usd: string;
+  created_at: Date;
+}
 
 const INPUT =
   'rounded-lg border border-line px-2 py-1.5 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
@@ -57,7 +66,7 @@ export default async function AdminPage({
   const error = typeof params.error === 'string' ? params.error : null;
   const notice = typeof params.notice === 'string' ? params.notice : null;
 
-  const [tenants, audit] = await Promise.all([
+  const [tenants, audit, pending] = await Promise.all([
     db().query<Row>(
       `SELECT t.tenant_key, t.owner_email, t.display_name,
               t.override_competitors, t.override_catalogue_rows, t.floor_margin_pct,
@@ -76,6 +85,10 @@ export default async function AdminPage({
     ),
     db().query<{ admin_email: string; tenant_key: string; action: string; created_at: Date }>(
       `SELECT admin_email, tenant_key, action, created_at FROM admin_audit ORDER BY created_at DESC LIMIT 15`,
+    ),
+    db().query<PaymentRow>(
+      `SELECT reference, tenant_key, product, plan, amount_usd, created_at
+         FROM web_payment_request WHERE status = 'pending' ORDER BY created_at ASC`,
     ),
   ]);
 
@@ -146,6 +159,50 @@ export default async function AdminPage({
           </button>
         </form>
       </section>
+
+      {pending.rows.length > 0 ? (
+        <section className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-sm font-semibold">Bank transfers waiting</h2>
+          <p className="mt-0.5 text-xs text-ink/60">
+            Mark one paid once the money lands. It starts a paid period for that tenant.
+          </p>
+          <div className="mt-4 space-y-3">
+            {pending.rows.map((row) => (
+              <div
+                key={row.reference}
+                className="flex flex-wrap items-end gap-3 rounded-lg border border-line p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{row.reference}</p>
+                  <p className="text-xs text-ink/60">
+                    {row.tenant_key} &middot;{' '}
+                    {PRODUCTS[row.product as keyof typeof PRODUCTS]?.name ?? row.product}{' '}
+                    {row.plan} &middot; ${Number(row.amount_usd)}
+                  </p>
+                </div>
+                <form action={resolvePaymentRequest} className="flex items-end gap-2">
+                  <input type="hidden" name="reference" value={row.reference} />
+                  <input type="hidden" name="decision" value="activate" />
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Days
+                    <input name="days" defaultValue="30" className={`${INPUT} w-20`} />
+                  </label>
+                  <button type="submit" className={PRIMARY}>
+                    Mark paid and activate
+                  </button>
+                </form>
+                <form action={resolvePaymentRequest}>
+                  <input type="hidden" name="reference" value={row.reference} />
+                  <input type="hidden" name="decision" value="dismiss" />
+                  <button type="submit" className={BTN}>
+                    Dismiss
+                  </button>
+                </form>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="space-y-4">
         {tenants.rows.map((row) => {
@@ -275,6 +332,37 @@ export default async function AdminPage({
                   <input type="hidden" name="deliver" value="1" />
                   <button type="submit" className={BTN}>
                     Resend brief
+                  </button>
+                </form>
+
+                <form action={activateTenant} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="tenantKey" value={row.tenant_key} />
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Product
+                    <select name="product" defaultValue={row.product} className={INPUT}>
+                      {PRODUCT_ORDER.map((id) => (
+                        <option key={id} value={id}>
+                          {PRODUCTS[id].name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Plan
+                    <select name="plan" defaultValue={row.plan} className={INPUT}>
+                      {PLAN_ORDER.map((id) => (
+                        <option key={id} value={id}>
+                          {PLANS[id].name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                    Days
+                    <input name="days" defaultValue="30" className={`${INPUT} w-20`} />
+                  </label>
+                  <button type="submit" className={BTN}>
+                    Activate paid plan
                   </button>
                 </form>
 

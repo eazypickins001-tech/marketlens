@@ -12,8 +12,9 @@ import {
   type ProductId,
   type Tier,
 } from '@/lib/products';
+import { bankConfigured, bankDetails } from '@/lib/bank';
 import { getOrStartSubscription } from '@/lib/subscription';
-import { startCheckout, startPaystackCheckout } from './actions';
+import { startBankTransfer, startCheckout, startPaystackCheckout } from './actions';
 
 const TONE: Record<string, string> = {
   Trial: 'border-brand-ink/25 bg-brand-soft text-ink',
@@ -37,6 +38,7 @@ export default async function BillingPage({
   const params = await searchParams;
   const error = typeof params.error === 'string' ? params.error : null;
   const status = typeof params.status === 'string' ? params.status : null;
+  const transfer = typeof params.transfer === 'string' ? params.transfer : null;
 
   const { tenantKey } = await requireSession();
   const subscription = await getOrStartSubscription(tenantKey);
@@ -65,6 +67,50 @@ export default async function BillingPage({
       ) : null}
       {error ? (
         <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
+      ) : null}
+
+      {transfer ? (
+        <section className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-base font-semibold">Bank transfer</h2>
+          <p className="mt-1 text-sm text-ink/70">
+            Your reference is <code className="rounded bg-ink/5 px-1.5 py-0.5 text-xs">{transfer}</code>.
+            Pay the plan amount and reply to any brief email with that reference. We activate within one
+            working day.
+          </p>
+          {bankConfigured() ? (
+            <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-xs text-ink/50">Bank</dt>
+                <dd>{bankDetails().bankName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink/50">Account name</dt>
+                <dd>{bankDetails().accountName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink/50">Account number</dt>
+                <dd className="font-mono">{bankDetails().accountNumber}</dd>
+              </div>
+              {bankDetails().branch ? (
+                <div>
+                  <dt className="text-xs text-ink/50">Branch</dt>
+                  <dd>{bankDetails().branch}</dd>
+                </div>
+              ) : null}
+              {bankDetails().swift ? (
+                <div>
+                  <dt className="text-xs text-ink/50">SWIFT</dt>
+                  <dd className="font-mono">{bankDetails().swift}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : (
+            <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              Bank details are not set yet. Reply to any brief email and we will send them with your
+              reference.
+            </p>
+          )}
+        </section>
       ) : null}
 
       <section className={`rounded-xl border px-5 py-4 ${TONE[label] ?? TONE.Canceled}`}>
@@ -166,6 +212,18 @@ export default async function BillingPage({
                       </button>
                     </form>
                   ) : null}
+
+                  <form action={startBankTransfer} className="mt-2">
+                    <input type="hidden" name="product" value={product} />
+                    <input type="hidden" name="tier" value={tier} />
+                    <button
+                      type="submit"
+                      disabled={isCurrent}
+                      className="w-full rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Pay by bank transfer
+                    </button>
+                  </form>
                 </div>
               );
             })}

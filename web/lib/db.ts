@@ -79,6 +79,23 @@ const SCHEMA = `
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 
+  CREATE TABLE IF NOT EXISTS web_payment_request (
+    id            BIGSERIAL PRIMARY KEY,
+    tenant_key    TEXT NOT NULL,
+    product       TEXT NOT NULL,
+    plan          TEXT NOT NULL,
+    amount_usd    NUMERIC(10,2),
+    reference     TEXT NOT NULL UNIQUE,
+    note          TEXT,
+    status        TEXT NOT NULL DEFAULT 'pending',
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    resolved_at   TIMESTAMPTZ,
+    resolved_by   TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS web_payment_request_status_idx
+    ON web_payment_request (status, created_at DESC);
+
   CREATE INDEX IF NOT EXISTS web_email_event_tenant_idx
     ON web_email_event (tenant_key, created_at DESC);
 `;
