@@ -8,6 +8,7 @@
 
 import type { Opportunity } from './opportunity.js';
 import { standaloneNumbers } from './numbers.js';
+import { topActions } from './playbook.js';
 
 export type LlmFn = (prompt: string) => Promise<string>;
 
@@ -53,27 +54,19 @@ export function validateStrategy(text: string, opportunities: Opportunity[]): st
 
 export function buildStrategyPrompt(opportunities: Opportunity[]): string {
   return [
-    'You write a short weekly strategy note for a small shop owner.',
+    'You write the opening of a weekly competitive brief for a small shop owner.',
     'Rules, all mandatory:',
     '1. Use ONLY numbers that appear in the OPPORTUNITIES. Never compute, estimate or round.',
-    '2. One recommendation per opportunity. Never print ids, codes, bracket tags, or anything like CONTENT_GAP or PRICE_GAP.',
-    '3. Five sentences maximum. Plain English. No SEO jargon.',
-    '4. For a content gap, say to decide whether the keyword deserves a page. Do not promise rankings.',
-    '5. Do not mention thresholds, rule names, or anything not in the evidence.',
-    '6. Never put internal codes in the text; the reader is a shop owner, not an engineer.',
+    '2. Two sentences maximum. Name the single most important action for this week and the reason.',
+    '3. Do not list every item. The brief already contains step-by-step actions below your text.',
+    '4. Never print ids, codes, bracket tags, or anything like CONTENT_GAP or PRICE_GAP.',
+    '5. Plain English. No SEO jargon, and no promises about rankings.',
     '',
     'OPPORTUNITIES:',
     JSON.stringify(opportunities, null, 2),
   ].join('\n');
 }
 
-const ACTION: Record<Opportunity['type'], string> = {
-  RANK_GAP: 'Tighten that page with the exact phrase, and link to it from your strongest pages.',
-  CONTENT_GAP: 'Decide whether the keyword names a product or a question, then build the page that answers it.',
-  UTILITY_PAGE_RANKS: 'Point that result at a shop page, so the click lands somewhere that sells.',
-  PRICE_GAP_ABOVE: 'Check the other competitors before matching, and only where the margin allows it.',
-  PRICE_GAP_BELOW: 'Test one small increase and watch orders for a week.',
-};
 
 /** No internal ids may reach the reader. */
 export function stripStrategyCodes(text: string): string {
@@ -85,10 +78,10 @@ export function stripStrategyCodes(text: string): string {
 }
 
 export function templateStrategy(opportunities: Opportunity[]): string {
+  const actions = topActions(opportunities);
+  if (actions.length === 0) return '';
   return stripStrategyCodes(
-    opportunities
-      .map((opportunity) => `${opportunity.summary} ${ACTION[opportunity.type]}`)
-      .join(' '),
+    `Start with ${actions[0]}. The steps below say how, and the rest can wait.`,
   );
 }
 
