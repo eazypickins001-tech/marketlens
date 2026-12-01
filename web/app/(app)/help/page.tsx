@@ -31,7 +31,8 @@ export default async function HelpPage() {
           <li>
             Open <Link href="/onboarding" className={LINK}>PriceLens</Link> and paste your catalogue.
             Only <code className="rounded bg-ink/5 px-1">title</code> and{' '}
-            <code className="rounded bg-ink/5 px-1">price</code> are required.
+            <code className="rounded bg-ink/5 px-1">price</code> are required. Add an optional{' '}
+            <code className="rounded bg-ink/5 px-1">cost</code> column and we can check margin before recommending a price change.
           </li>
           <li>
             Add competitor product pages, one per line as{' '}

@@ -10,6 +10,7 @@
  *   prices  - what we matched between the catalogue and a competitor page
  */
 
+import type { AiAnswerFact } from '../ingest/ai-visibility.js';
 import { formatMoney } from './format.js';
 
 export const MIN_VOLUME = 100;
@@ -53,6 +54,10 @@ export interface PriceFact {
   competitorUrl?: string | null;
   /** Our own product page, so the reader can check both sides. */
   ourUrl?: string | null;
+  /** Buying cost, when the catalogue has one. Never leaves the brief. */
+  cost?: number | null;
+  /** Tenant margin floor, as a percentage. */
+  floorPct?: number | null;
 }
 
 export type OpportunityType =
@@ -60,7 +65,8 @@ export type OpportunityType =
   | 'RANK_GAP'
   | 'UTILITY_PAGE_RANKS'
   | 'PRICE_GAP_ABOVE'
-  | 'PRICE_GAP_BELOW';
+  | 'PRICE_GAP_BELOW'
+  | 'AI_ANSWER_GAP';
 
 export type Severity = 'high' | 'medium' | 'low';
 
@@ -189,6 +195,24 @@ export function findPriceOpportunities(prices: PriceFact[]): Opportunity[] {
     const above = gapPct > 0;
     const competitor = fact.competitor ?? 'a competitor';
     const gap = Math.abs(gapPct);
+
+    const cost = fact.cost ?? null;
+    const marginPct =
+      above && cost !== null && cost > 0 && fact.theirPrice > 0
+        ? Math.round(((fact.theirPrice - cost) / fact.theirPrice) * 1000) / 10
+        : null;
+    const floorPct = fact.floorPct ?? null;
+    const marginSafe =
+      marginPct === null || floorPct === null ? null : marginPct >= floorPct;
+    const marginNote =
+      marginPct !== null
+        ? ` Matching their price leaves ${marginPct}% margin${
+            floorPct !== null
+              ? `, ${marginSafe ? 'above' : 'below'} your ${floorPct}% floor`
+              : ''
+          }.`
+        : '';
+
     out.push({
       id: `PRICE_GAP:${fact.subject}`,
       type: above ? 'PRICE_GAP_ABOVE' : 'PRICE_GAP_BELOW',
@@ -203,11 +227,44 @@ export function findPriceOpportunities(prices: PriceFact[]): Opportunity[] {
         competitor,
         competitorUrl: fact.competitorUrl ?? null,
         ourUrl: fact.ourUrl ?? null,
+        marginPct,
+        floorPct,
+        marginSafe: marginSafe === null ? null : marginSafe ? 1 : 0,
         capturedAt: fact.capturedAt,
       },
       summary: above
-        ? `You charge ${formatMoney(fact.ourPrice, fact.currency)} for "${fact.subject}", where ${competitor} charges ${formatMoney(fact.theirPrice, fact.currency)}. You are ${gap}% above them.`
+        ? `You charge ${formatMoney(fact.ourPrice, fact.currency)} for "${fact.subject}", where ${competitor} charges ${formatMoney(fact.theirPrice, fact.currency)}. You are ${gap}% above them.${marginNote}`
         : `You charge ${formatMoney(fact.ourPrice, fact.currency)} for "${fact.subject}", below ${competitor} at ${formatMoney(fact.theirPrice, fact.currency)}. You are ${gap}% cheaper.`,
+    });
+  }
+
+  return sortOpportunities(out);
+}
+
+export function findAiOpportunities(facts: AiAnswerFact[]): Opportunity[] {
+  const out: Opportunity[] = [];
+
+  for (const fact of facts) {
+    if (fact.answers < 1) continue;
+
+    out.push({
+      id: `AI_ANSWER_GAP:${fact.prompt}`,
+      type: 'AI_ANSWER_GAP',
+      subject: fact.prompt,
+      // A competitor being named instead of us is the serious version.
+      severity: fact.competitor ? 'high' : 'medium',
+      evidence: {
+        prompt: fact.prompt,
+        engines: fact.absentEngines.join(', '),
+        engineCount: fact.absentEngines.length,
+        answers: fact.answers,
+        citations: fact.citations,
+        competitor: fact.competitor,
+        capturedAt: fact.capturedAt,
+      },
+      summary: fact.competitor
+        ? `AI assistants answer "${fact.prompt}" without mentioning you, while ${fact.competitor} is named. ${fact.answers} answer(s) checked.`
+        : `AI assistants answer "${fact.prompt}" without mentioning you. ${fact.answers} answer(s) checked.`,
     });
   }
 
@@ -235,9 +292,11 @@ function sortOpportunities(list: Opportunity[]): Opportunity[] {
 export function findAllOpportunities(input: {
   ranks?: RankFact[];
   prices?: PriceFact[];
+  ai?: AiAnswerFact[];
 }): Opportunity[] {
   return sortOpportunities([
     ...findRankOpportunities(input.ranks ?? []),
     ...findPriceOpportunities(input.prices ?? []),
+    ...findAiOpportunities(input.ai ?? []),
   ]);
 }

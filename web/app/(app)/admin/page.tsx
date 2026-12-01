@@ -17,6 +17,7 @@ interface Row {
   trial_ends_at: Date | null;
   override_competitors: number | null;
   override_catalogue_rows: number | null;
+  floor_margin_pct: string | null;
   observations: string;
   last_open: Date | null;
   last_click: Date | null;
@@ -59,7 +60,7 @@ export default async function AdminPage({
   const [tenants, audit] = await Promise.all([
     db().query<Row>(
       `SELECT t.tenant_key, t.owner_email, t.display_name,
-              t.override_competitors, t.override_catalogue_rows,
+              t.override_competitors, t.override_catalogue_rows, t.floor_margin_pct,
               COALESCE(s.product, 'pricelens') AS product,
               COALESCE(s.plan, 'starter') AS plan,
               COALESCE(s.status, 'trialing') AS status,
@@ -233,6 +234,16 @@ export default async function AdminPage({
                     defaultValue={row.override_competitors ?? ''}
                     placeholder="plan default"
                     className={`${INPUT} w-28`}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  Floor margin %
+                  <input
+                    name="floorMarginPct"
+                    defaultValue={row.floor_margin_pct ?? ''}
+                    placeholder="none"
+                    className={`${INPUT} w-24`}
                   />
                 </label>
 

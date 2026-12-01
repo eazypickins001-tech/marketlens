@@ -15,6 +15,8 @@ export interface CatalogueItem {
   title: string;
   packSize?: string | null;
   price: number;
+  /** Optional buying cost, used for margin advice. Never shown to competitors. */
+  cost?: number | null;
   currency: string;
   url?: string | null;
 }

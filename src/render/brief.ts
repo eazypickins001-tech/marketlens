@@ -75,6 +75,7 @@ const ACTION_TITLE: Record<Opportunity['type'], (subject: string) => string> = {
   UTILITY_PAGE_RANKS: (subject) => `Send "${subject}" to a page that sells`,
   PRICE_GAP_ABOVE: (subject) => `Decide the price of "${subject}"`,
   PRICE_GAP_BELOW: (subject) => `Test a higher price on "${subject}"`,
+  AI_ANSWER_GAP: (subject) => `Be in the answer for "${subject}"`,
 };
 
 export interface BriefTracking {
@@ -109,6 +110,17 @@ function evidenceFor(opportunity: Opportunity): string {
   const evidence = opportunity.evidence;
   const url = typeof evidence.url === 'string' ? evidence.url : null;
 
+  if (opportunity.type === 'AI_ANSWER_GAP') {
+    const answers = Number(evidence.answers ?? 0);
+    const competitor =
+      typeof evidence.competitor === 'string' ? evidence.competitor : null;
+    const engines = typeof evidence.engines === 'string' ? evidence.engines : '';
+
+    return `Evidence: ${answers} answer(s) checked &middot; ${
+      competitor ? `${esc(competitor)} named instead &middot; ` : ''
+    }missing from ${esc(engines)}`;
+  }
+
   if (
     opportunity.type === 'PRICE_GAP_ABOVE' ||
     opportunity.type === 'PRICE_GAP_BELOW'
@@ -127,15 +139,23 @@ function evidenceFor(opportunity: Opportunity): string {
       ? `<a href="${esc(competitorUrl)}">${esc(competitor)}</a> ${esc(formatMoney(theirPrice, currency))}`
       : `${esc(competitor)} ${esc(formatMoney(theirPrice, currency))}`;
 
-    return `Evidence: ${you} &middot; ${them}`;
+    const margin =
+      typeof evidence.marginPct === 'number'
+        ? ` &middot; margin at their price ${evidence.marginPct}%${
+            typeof evidence.floorPct === 'number'
+              ? ` (${evidence.marginSafe === 0 ? 'below' : 'above'} your ${evidence.floorPct}% floor)`
+              : ''
+          }`
+        : '';
+
+    return `Evidence: ${you} &middot; ${them}${margin}`;
   }
 
   const volume = evidence.volume === undefined ? null : Number(evidence.volume);
   const position =
     evidence.position === undefined || evidence.position === null
       ? null
-      : Number(evidence.position);
-  const positionText =
+      : Number(evidence.position);  const positionText =
     position === null
       ? 'you do not appear in the top 20'
       : `you are at #${position}`;

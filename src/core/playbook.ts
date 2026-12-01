@@ -78,10 +78,40 @@ const PLAYBOOKS: Record<Opportunity['type'], Omit<Playbook, 'label'> & { label: 
     effort: 'Quick win',
     recheckDays: 7,
   },
+  AI_ANSWER_GAP: {
+    label: 'Invisible in AI answers',
+    why: 'Buyers now ask an assistant instead of scrolling results, and the answer does not mention you.',
+    steps: [
+      'Publish one page that answers the question in the first two sentences, using the buyer\'s wording as the heading.',
+      'Get the facts onto pages the assistants already cite: comparison pages, marketplaces and review sites.',
+      'Keep the product name, price and delivery terms identical everywhere, because contradictions get a brand dropped.',
+      'Recheck in 30 days. These answers move slowly.',
+    ],
+    effort: 'Project',
+    recheckDays: 30,
+  },
 };
 
 export function playbookFor(opportunity: Opportunity): Playbook {
-  return PLAYBOOKS[opportunity.type];
+  const base = PLAYBOOKS[opportunity.type];
+
+  if (opportunity.type !== 'PRICE_GAP_ABOVE') return base;
+
+  const marginPct =
+    typeof opportunity.evidence.marginPct === 'number' ? opportunity.evidence.marginPct : null;
+  const floorPct =
+    typeof opportunity.evidence.floorPct === 'number' ? opportunity.evidence.floorPct : null;
+  if (marginPct === null || floorPct === null) return base;
+
+  const step =
+    opportunity.evidence.marginSafe === 0
+      ? `Do not match. At their price the margin is ${marginPct}%, below your ${floorPct}% floor.`
+      : `You can match: at their price the margin is ${marginPct}%, above your ${floorPct}% floor.`;
+
+  return {
+    ...base,
+    steps: [base.steps[0] ?? '', step, ...base.steps.slice(2)],
+  };
 }
 
 /** One line per opportunity, most serious first: what to do this week. */

@@ -56,6 +56,7 @@ const SCHEMA = `
   ALTER TABLE web_subscription ADD COLUMN IF NOT EXISTS product TEXT NOT NULL DEFAULT 'pricelens';
 
   ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_competitors INTEGER;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS floor_margin_pct NUMERIC(5,2);
   ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_catalogue_rows INTEGER;
 
   CREATE TABLE IF NOT EXISTS admin_audit (

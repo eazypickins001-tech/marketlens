@@ -17,6 +17,7 @@ import { matchCatalogue } from './core/match-all.js';
 import { narrate, template, type LlmFn } from './core/narrative.js';
 import { extractProductMeta } from './core/product.js';
 import { RULE_VERSION, computeFindings } from './core/rules.js';
+import { loadFloorMarginPct } from './settings/tenant.js';
 import { parseCatalogue } from './ingest/csv.js';
 import { createCdpFetcher, isHttpOk } from './providers/browser.js';
 import { renderBrief, type BriefConfirmRow, type BriefFailure, type BriefPriceRow } from './render/brief.js';
@@ -26,6 +27,7 @@ import { createStore } from './store/index.js';
 import { briefSubject, briefText, sendEmail } from './mail.js';
 import { findAllOpportunities } from './core/opportunity.js';
 import { parseRankJson } from './ingest/ranks.js';
+import { parseAiExport } from './ingest/ai-visibility.js';
 import { templateStrategy, writeStrategy } from './core/strategy.js';
 import { topActions } from './core/playbook.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
@@ -40,6 +42,8 @@ interface CompetitorConfig {
 
 interface CompetitorsFile {
   tenantName: string;
+  /** The brand to look for in AI answers. Defaults to tenantName. */
+  ourBrand?: string;
   currency: string;
   competitors: CompetitorConfig[];
 }
@@ -129,6 +133,7 @@ async function main(): Promise<void> {
   const cli = parseCli(process.argv.slice(2));
   // Per-tenant runs: the store and every query are scoped by TENANT_KEY.
   if (cli.tenant) process.env.TENANT_KEY = cli.tenant;
+  const floorMarginPct = await loadFloorMarginPct(process.env.TENANT_KEY ?? 'default');
 
   const competitorsFile = readJson<CompetitorsFile>(cli.competitorsPath);
   if (!existsSync(cli.cataloguePath)) throw new Error(`file not found: ${cli.cataloguePath}`);
@@ -323,13 +328,24 @@ async function main(): Promise<void> {
       competitor: competitorItem?.competitorId ?? competitorItem?.title,
       competitorUrl: competitorItem?.url ?? null,
       ourUrl: catalogueItem?.url ?? null,
+      cost: catalogueItem?.cost ?? null,
+      floorPct: floorMarginPct,
     };
   });
 
   const ranksPath = join(dirname(cli.cataloguePath), 'ranks.json');
   const rankFacts = existsSync(ranksPath) ? parseRankJson(readFileSync(ranksPath, 'utf8')) : [];
 
-  const opportunities = findAllOpportunities({ ranks: rankFacts, prices: priceFacts });
+  // RankLens AI visibility export, dropped next to ranks.json. Optional.
+  const aiPath = join(dirname(cli.cataloguePath), 'ai-visibility.json');
+  const aiFacts = existsSync(aiPath)
+    ? parseAiExport(
+        readFileSync(aiPath, 'utf8'),
+        competitorsFile.ourBrand ?? competitorsFile.tenantName,
+      )
+    : [];
+
+  const opportunities = findAllOpportunities({ ranks: rankFacts, prices: priceFacts, ai: aiFacts });
   let strategyText = '';
   let strategySource = 'template';
   if (opportunities.length > 0) {

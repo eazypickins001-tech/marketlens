@@ -27,6 +27,7 @@ interface Before {
   trial_ends_at: Date | null;
   override_competitors: number | null;
   override_catalogue_rows: number | null;
+  floor_margin_pct: string | null;
 }
 
 const fail = (message: string): never => {
@@ -40,6 +41,7 @@ const notice = (message: string): never => {
 async function loadBefore(tenantKey: string): Promise<Before | null> {
   const result = await db().query<Before>(
     `SELECT t.owner_email, t.display_name, t.override_competitors, t.override_catalogue_rows,
+            t.floor_margin_pct,
             COALESCE(s.product, 'pricelens') AS product,
             COALESCE(s.plan, 'starter') AS plan,
             COALESCE(s.status, 'trialing') AS status,
@@ -71,6 +73,8 @@ export async function updateTenant(formData: FormData): Promise<void> {
   const product = String(formData.get('product') ?? '').trim();
   const overrideCompetitors = parseOverride(formData.get('overrideCompetitors'));
   const overrideCatalogueRows = parseOverride(formData.get('overrideCatalogueRows'));
+  const floorRaw = String(formData.get('floorMarginPct') ?? '').trim();
+  const floorMarginPct = floorRaw === '' ? null : Number(floorRaw);
 
   if (!tenantKey) fail('Missing tenant.');
   if (!EMAIL.test(ownerEmail)) fail(`"${ownerEmail}" is not a valid email.`);
@@ -78,6 +82,12 @@ export async function updateTenant(formData: FormData): Promise<void> {
   if (!PLAN_ORDER.includes(plan as (typeof PLAN_ORDER)[number])) fail(`Unknown plan "${plan}".`);
   if (!EDITABLE_STATUS.has(status)) fail(`Unknown status "${status}".`);
   if (!isProductId(product)) fail(`Unknown product "${product}".`);
+  if (
+    floorMarginPct !== null &&
+    (!Number.isFinite(floorMarginPct) || floorMarginPct < 0 || floorMarginPct > 99)
+  ) {
+    fail('Floor margin must be a number from 0 to 99.');
+  }
 
   const before = await loadBefore(tenantKey);
   if (!before) {
@@ -106,9 +116,10 @@ export async function updateTenant(formData: FormData): Promise<void> {
     await db().query(
       `UPDATE web_tenant
           SET display_name = $2, owner_email = $3,
-              override_competitors = $4, override_catalogue_rows = $5
+              override_competitors = $4, override_catalogue_rows = $5,
+              floor_margin_pct = $6
         WHERE tenant_key = $1`,
-      [tenantKey, displayName || null, ownerEmail, overrideCompetitors, overrideCatalogueRows],
+      [tenantKey, displayName || null, ownerEmail, overrideCompetitors, overrideCatalogueRows, floorMarginPct],
     );
   } catch (error) {
     if (typeof error === 'object' && error !== null && (error as { code?: string }).code === '23505') {
@@ -138,6 +149,7 @@ export async function updateTenant(formData: FormData): Promise<void> {
     trial_ends_at: trialEnds,
     override_competitors: overrideCompetitors,
     override_catalogue_rows: overrideCatalogueRows,
+    floor_margin_pct: floorMarginPct,
   });
 
   revalidatePath('/admin');

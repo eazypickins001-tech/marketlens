@@ -27,6 +27,7 @@ const HEADER_ALIASES: Record<string, string[]> = {
   title: ['title', 'name', 'product', 'product name', 'product title'],
   packSize: ['pack_size', 'packsize', 'pack size', 'size', 'variant'],
   price: ['price', 'selling price', 'retail price', 'variant price'],
+  cost: ['cost', 'unit cost', 'cost price', 'buying price'],
   currency: ['currency', 'ccy'],
   url: ['url', 'link', 'product url', 'handle'],
 };
@@ -130,6 +131,13 @@ export function parseCatalogue(csv: string, options: { defaultCurrency?: string 
       return;
     }
 
+    const rawCost = get('cost');
+    const cost = rawCost === null ? null : parseAmount(rawCost);
+    if (rawCost !== null && cost === null) {
+      errors.push({ row: rowNumber, message: `unparseable cost: ${rawCost}` });
+      return;
+    }
+
     const currency = (get('currency') ?? options.defaultCurrency ?? 'RWF').toUpperCase();
     const sku = get('sku');
 
@@ -141,6 +149,7 @@ export function parseCatalogue(csv: string, options: { defaultCurrency?: string 
       title,
       packSize: get('packSize'),
       price,
+      cost,
       currency,
       url: get('url'),
     });
