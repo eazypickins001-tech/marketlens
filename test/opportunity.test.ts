@@ -89,7 +89,7 @@ test('utility paths are recognised with and without a host', () => {
 
 test('every opportunity carries evidence and a deterministic summary', () => {
   const out = findRankOpportunities([fact({ keyword: 'led bulb', position: 9 })]);
-  assert.match(out[0]!.summary, /You rank 9/);
+  assert.match(out[0]!.summary, /You rank #9/);
   assert.equal(out[0]!.evidence.keyword, 'led bulb');
   assert.equal(out[0]!.evidence.volume, 1000);
 });

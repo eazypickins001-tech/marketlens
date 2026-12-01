@@ -9,6 +9,8 @@ export interface MailMessage {
   to: string;
   from: string;
   subject: string;
+  /** Where a reply should land, when it is not the sender. */
+  replyTo?: string;
   html: string;
   text: string;
 }
@@ -41,6 +43,7 @@ export async function sendEmail(
         from: message.from,
         to: [message.to],
         subject: message.subject,
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         html: message.html,
         text: message.text,
       }),
@@ -82,6 +85,7 @@ export function briefText(
   findings: Array<{ type: string; subjectId: string; oldValue: number | null; newValue: number | null }>,
   strategy?: string,
   dashboardUrl?: string,
+  actions?: string[],
 ): string {
   const lines = [`${tenantName} - weekly competitive brief`, ''];
 
@@ -98,6 +102,12 @@ export function briefText(
 
   if (strategy) {
     lines.push('', 'What to do next:', strategy);
+  }
+
+  if (actions && actions.length > 0) {
+    lines.push('', 'Do this first:');
+    actions.forEach((action, index) => lines.push(`${index + 1}. ${action}`));
+    lines.push('', 'Too busy? Reply to this email and we will do it for you.');
   }
 
   if (dashboardUrl) {

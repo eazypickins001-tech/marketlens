@@ -1,8 +1,14 @@
 /**
  * Brief renderer. Plain HTML with inline styles, no external assets, so it can
  * be emailed as-is or opened offline.
+ *
+ * Structure is deliberate: the three actions first, then the detail, because a
+ * weekly email is skimmed at 8am and a wall of prose gets ignored.
  */
 
+import { formatMoney } from '../core/format.js';
+import type { Opportunity } from '../core/opportunity.js';
+import { playbookFor, topActions } from '../core/playbook.js';
 import type { Finding } from '../types.js';
 
 export interface BriefPriceRow {
@@ -31,6 +37,8 @@ export interface BriefInput {
   /** Deterministic or model-written advice, already validated. */
   strategy: string;
   findings: Finding[];
+  /** Rule-derived opportunities, rendered as step-by-step actions. */
+  opportunities: Opportunity[];
   prices: BriefPriceRow[];
   confirm: BriefConfirmRow[];
   unmatched: string[];
@@ -46,8 +54,8 @@ const esc = (value: string): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const money = (amount: number, currency: string): string =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(amount)} ${currency}`;
+const num = (value: number): string =>
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
 
 const FINDING_LABEL: Record<string, string> = {
   PRICE_DROP: 'Competitor price fell',
@@ -61,18 +69,13 @@ const FINDING_LABEL: Record<string, string> = {
   COMPETITOR_OVERTAKES_US: 'Competitor overtook you',
 };
 
-function findingRow(finding: Finding): string {
-  const label = FINDING_LABEL[finding.type] ?? finding.type;
-  const unit = finding.unit === 'price' ? '' : finding.unit === 'position' ? ' (rank)' : '';
-  const before = finding.oldValue === null ? '-' : String(finding.oldValue);
-  const after = finding.newValue === null ? '-' : String(finding.newValue);
-
-  return `<tr>
-      <td><strong>${esc(label)}</strong><br><span class="muted">${esc(finding.subjectId)}${unit}</span></td>
-      <td class="num">${esc(before)}</td>
-      <td class="num">${esc(after)}</td>
-    </tr>`;
-}
+const ACTION_TITLE: Record<Opportunity['type'], (subject: string) => string> = {
+  CONTENT_GAP: (subject) => `Build a page for "${subject}"`,
+  RANK_GAP: (subject) => `Move up for "${subject}"`,
+  UTILITY_PAGE_RANKS: (subject) => `Send "${subject}" to a page that sells`,
+  PRICE_GAP_ABOVE: (subject) => `Decide the price of "${subject}"`,
+  PRICE_GAP_BELOW: (subject) => `Test a higher price on "${subject}"`,
+};
 
 export interface BriefTracking {
   /** Public origin, no trailing slash. */
@@ -81,13 +84,99 @@ export interface BriefTracking {
   runId: string;
 }
 
+function findingValue(finding: Finding, value: number | null): string {
+  if (value === null) return '-';
+  if (finding.unit === 'price') return num(value);
+  if (finding.unit === 'position') return `#${value}`;
+  return String(value);
+}
+
+function findingRow(finding: Finding): string {
+  const label = FINDING_LABEL[finding.type] ?? finding.type;
+  const unit = finding.unit === 'position' ? ' (rank)' : '';
+  const source = finding.sourceUrl
+    ? ` <a href="${esc(finding.sourceUrl)}">source</a>`
+    : '';
+
+  return `<tr>
+      <td><strong>${esc(label)}</strong><br><span class="muted">${esc(finding.subjectId)}${unit}${source}</span></td>
+      <td class="num">${esc(findingValue(finding, finding.oldValue))}</td>
+      <td class="num">${esc(findingValue(finding, finding.newValue))}</td>
+    </tr>`;
+}
+
+function evidenceFor(opportunity: Opportunity): string {
+  const evidence = opportunity.evidence;
+  const url = typeof evidence.url === 'string' ? evidence.url : null;
+
+  if (
+    opportunity.type === 'PRICE_GAP_ABOVE' ||
+    opportunity.type === 'PRICE_GAP_BELOW'
+  ) {
+    const ourPrice = Number(evidence.ourPrice);
+    const theirPrice = Number(evidence.theirPrice);
+    const currency = String(evidence.currency ?? '');
+    const competitor = String(evidence.competitor ?? 'a competitor');
+    const competitorUrl = typeof evidence.competitorUrl === 'string' ? evidence.competitorUrl : null;
+    const ourUrl = typeof evidence.ourUrl === 'string' ? evidence.ourUrl : null;
+
+    const you = ourUrl
+      ? `you <a href="${esc(ourUrl)}">${esc(formatMoney(ourPrice, currency))}</a>`
+      : `you ${esc(formatMoney(ourPrice, currency))}`;
+    const them = competitorUrl
+      ? `<a href="${esc(competitorUrl)}">${esc(competitor)}</a> ${esc(formatMoney(theirPrice, currency))}`
+      : `${esc(competitor)} ${esc(formatMoney(theirPrice, currency))}`;
+
+    return `Evidence: ${you} &middot; ${them}`;
+  }
+
+  const volume = evidence.volume === undefined ? null : Number(evidence.volume);
+  const position =
+    evidence.position === undefined || evidence.position === null
+      ? null
+      : Number(evidence.position);
+  const positionText =
+    position === null
+      ? 'you do not appear in the top 20'
+      : `you are at #${position}`;
+  const estimate =
+    typeof evidence.estimatedClicks === 'number'
+      ? ` &middot; estimate: about ${evidence.estimatedClicks} clicks a month go to the pages above you`
+      : '';
+  const page = url ? ` &middot; <a href="${esc(url)}">your page</a>` : '';
+
+  return `Evidence: ${volume === null ? 'search volume unknown' : `${num(volume)} searches a month`} &middot; ${positionText}${page}${estimate}`;
+}
+
+function actionCard(opportunity: Opportunity, tracking?: BriefTracking): string {
+  const playbook = playbookFor(opportunity);
+  const title = ACTION_TITLE[opportunity.type](opportunity.subject);
+  const doit = tracking
+    ? `${tracking.baseUrl}/api/track/click?t=${encodeURIComponent(tracking.tenantKey)}&k=doit&r=${encodeURIComponent(tracking.runId)}&u=${encodeURIComponent(`${tracking.baseUrl}/#managed`)}`
+    : null;
+
+  return `<div class="action">
+    <div class="pill">${esc(playbook.label)}</div>
+    <h3>${esc(title)}</h3>
+    <p class="why">${esc(playbook.why)}</p>
+    <ol>${playbook.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
+    <p class="muted">${evidenceFor(opportunity)}</p>
+    <p class="meta">${esc(playbook.effort)} &middot; recheck in ${playbook.recheckDays} days${
+      doit ? ` &middot; <a href="${esc(doit)}">Do this for me</a>` : ''
+    }</p>
+  </div>`;
+}
+
 export function renderBrief(input: BriefInput, tracking?: BriefTracking): string {
+  const track = (kind: string, target: string): string =>
+    tracking
+      ? `${tracking.baseUrl}/api/track/click?t=${encodeURIComponent(tracking.tenantKey)}&k=${kind}&r=${encodeURIComponent(tracking.runId)}&u=${encodeURIComponent(target)}`
+      : target;
+
   const openUrl = tracking
     ? `${tracking.baseUrl}/api/track/open?t=${encodeURIComponent(tracking.tenantKey)}&r=${encodeURIComponent(tracking.runId)}`
     : '';
-  const clickUrl = tracking
-    ? `${tracking.baseUrl}/api/track/click?t=${encodeURIComponent(tracking.tenantKey)}&k=brief&r=${encodeURIComponent(tracking.runId)}&u=${encodeURIComponent(`${tracking.baseUrl}/dashboard`)}`
-    : '';
+  const dashboardUrl = track('brief', `${tracking?.baseUrl ?? ''}/dashboard`);
 
   const changed = input.findings.length
     ? `<table>
@@ -102,7 +191,7 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
       <tbody>${input.prices
         .map(
           (row) =>
-            `<tr><td>${esc(row.label)}</td><td class="num">${esc(money(row.amount, row.currency))}</td><td class="muted">${esc(row.source)}</td></tr>`,
+            `<tr><td>${esc(row.label)}</td><td class="num">${esc(formatMoney(row.amount, row.currency))}</td><td class="muted">${esc(row.source)}</td></tr>`,
         )
         .join('\n')}</tbody>
     </table>`
@@ -112,9 +201,10 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
     ? `<ul>${input.confirm
         .map(
           (row) =>
-            `<li><strong>${esc(row.label)}</strong> ↔ ${esc(row.competitor)} <span class="muted">(${esc(row.method)}, ${row.confidence.toFixed(2)})</span></li>`,
+            `<li><strong>${esc(row.label)}</strong> &middot; ${esc(row.competitor)} <span class="muted">(${esc(row.method)}, ${row.confidence.toFixed(2)})</span></li>`,
         )
-        .join('\n')}</ul>`
+        .join('\n')}</ul>
+       ${tracking ? `<p><a href="${esc(track('confirm', `${tracking.baseUrl}/confirm`))}">Review the queue</a>. Until a match is confirmed, its numbers stay out of next week's brief.</p>` : ''}`
     : '<p class="muted">Nothing needs your confirmation.</p>';
 
   const unmatched = input.unmatched.length
@@ -130,6 +220,23 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
        <p class="muted">These are reported as failures, never as a price of zero.</p>`
     : '';
 
+  const top = topActions(input.opportunities);
+  const topList = top.length
+    ? `<h2>Do this first</h2>
+       <ol class="top">${top.map((item) => `<li>${esc(item)}</li>`).join('')}</ol>`
+    : '';
+
+  const actions = input.opportunities.length
+    ? `<h2>What to do, in order</h2>
+       ${input.opportunities.map((opportunity) => actionCard(opportunity, tracking)).join('\n')}`
+    : '';
+
+  const dfy = `<div class="cta">
+    <p><strong>Too busy to do these yourself?</strong> We can add your catalogue, confirm the matches and work through the first actions with you. One setup fee, then your normal plan.</p>
+    <p><a class="btn" href="${esc(track('dfy', `${tracking?.baseUrl ?? ''}/#managed`))}">Ask about done-for-you</a></p>
+    <p class="muted">Or reply to this email with the item you want done.</p>
+  </div>`;
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -142,6 +249,7 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
   main { max-width:760px; margin:0 auto; background:#f3f5e9; border:1px solid #dedccd; border-radius:12px; padding:28px 30px; }
   h1 { font-size:22px; margin:0 0 4px; }
   h2 { font-size:16px; margin:28px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:#4b5563; }
+  h3 { font-size:16px; margin:2px 0 6px; }
   .sub { color:#6b7280; font-size:13px; margin-bottom:20px; }
   .lead { background:#f4fbd2; border-left:3px solid #7a8f00; padding:14px 16px; border-radius:6px; margin:0 0 8px; }
   table { width:100%; border-collapse:collapse; margin:8px 0 4px; }
@@ -149,25 +257,45 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
   th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
   .muted { color:#6b7280; font-size:13px; }
+  .meta { color:#4b5563; font-size:13px; margin:6px 0 0; }
+  a { color:#4e5c00; }
   code { font:13px ui-monospace,SFMono-Regular,Menlo,monospace; background:#f4fbd2; padding:1px 5px; border-radius:4px; }
+  ol.top { margin:6px 0 0 18px; padding:0; }
+  ol.top li { margin:4px 0; font-weight:600; }
+  .action { border:1px solid #dedccd; border-radius:10px; padding:14px 16px; margin:10px 0; background:#fbfcf3; }
+  .action ol { margin:8px 0 6px 18px; padding:0; }
+  .action ol li { margin:5px 0; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#3f4a00; background:#e3ef9b; border-radius:999px; padding:2px 8px; }
+  .why { margin:6px 0 0; }
+  .cta { border:1px solid #dedccd; border-radius:10px; padding:16px; margin:22px 0 0; background:#fffdf0; }
+  .btn { display:inline-block; background:#d7f501; color:#070b18; font-weight:700; text-decoration:none; padding:10px 16px; border-radius:8px; }
   footer { margin-top:28px; padding-top:14px; border-top:1px solid #dedccd; color:#9aa0a6; font-size:12px; }
+  @media (max-width: 520px) {
+    body { padding:16px 10px; }
+    main { padding:20px 16px; }
+    h1 { font-size:20px; }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>${esc(input.tenantName)}</h1>
-  <div class="sub">Weekly competitive brief · ${esc(input.generatedAt)}</div>
+  <div class="sub">Weekly competitive brief &middot; ${esc(input.generatedAt)}</div>
 
   <div class="lead">${esc(input.narrative || 'Nothing material changed this period.')}</div>
 
-  <h2>What changed</h2>
-  ${changed}
+  ${topList}
 
   ${
     input.strategy
-      ? `<h2>What to do next</h2><div class="lead">${esc(input.strategy)}</div>`
+      ? `<h2>The short version</h2><div class="lead">${esc(input.strategy)}</div>`
       : ''
   }
+
+  ${actions}
+
+  <h2>What changed</h2>
+  ${changed}
 
   <h2>Prices we are tracking</h2>
   ${prices}
@@ -179,11 +307,13 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
 
   ${failures}
 
-  ${tracking ? `<p style="margin:22px 0 0"><a href="${esc(clickUrl)}" style="display:inline-block;background:#d7f501;color:#070b18;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px">Open your dashboard</a></p>` : ''}
+  ${dfy}
+
+  ${tracking ? `<p style="margin:18px 0 0"><a href="${esc(dashboardUrl)}">Open your dashboard</a></p>` : ''}
 
   <footer>
-    Rule version ${esc(input.ruleVersion)} · ${input.findings.length} finding(s) ·
-    narrative generated from findings only, never from a model's own arithmetic.
+    Rule version ${esc(input.ruleVersion)} &middot; ${input.findings.length} finding(s) &middot;
+    figures come from stored observations; the wording is checked against them, never the other way round.
   </footer>
 </main>
 ${tracking ? `<img src="${esc(openUrl)}" width="1" height="1" alt="" style="border:0;outline:none;display:block">` : ''}

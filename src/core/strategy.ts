@@ -56,10 +56,11 @@ export function buildStrategyPrompt(opportunities: Opportunity[]): string {
     'You write a short weekly strategy note for a small shop owner.',
     'Rules, all mandatory:',
     '1. Use ONLY numbers that appear in the OPPORTUNITIES. Never compute, estimate or round.',
-    '2. One recommendation per opportunity, and cite its id in brackets.',
+    '2. One recommendation per opportunity. Never print ids, codes, bracket tags, or anything like CONTENT_GAP or PRICE_GAP.',
     '3. Five sentences maximum. Plain English. No SEO jargon.',
     '4. For a content gap, say to decide whether the keyword deserves a page. Do not promise rankings.',
     '5. Do not mention thresholds, rule names, or anything not in the evidence.',
+    '6. Never put internal codes in the text; the reader is a shop owner, not an engineer.',
     '',
     'OPPORTUNITIES:',
     JSON.stringify(opportunities, null, 2),
@@ -67,17 +68,28 @@ export function buildStrategyPrompt(opportunities: Opportunity[]): string {
 }
 
 const ACTION: Record<Opportunity['type'], string> = {
-  RANK_GAP: 'Tighten that page: a specific title, the exact product name, and links from your related pages.',
-  CONTENT_GAP: 'Decide whether that keyword deserves its own page before spending on it.',
-  UTILITY_PAGE_RANKS: 'Point that result at a shop page instead, so the click lands somewhere that sells.',
-  PRICE_GAP_ABOVE: 'Decide whether to match, and only where the margin allows it.',
-  PRICE_GAP_BELOW: 'You have room to test a higher price, or to say so on the page.',
+  RANK_GAP: 'Tighten that page with the exact phrase, and link to it from your strongest pages.',
+  CONTENT_GAP: 'Decide whether the keyword names a product or a question, then build the page that answers it.',
+  UTILITY_PAGE_RANKS: 'Point that result at a shop page, so the click lands somewhere that sells.',
+  PRICE_GAP_ABOVE: 'Check the other competitors before matching, and only where the margin allows it.',
+  PRICE_GAP_BELOW: 'Test one small increase and watch orders for a week.',
 };
 
+/** No internal ids may reach the reader. */
+export function stripStrategyCodes(text: string): string {
+  return text
+    .replace(/\[[A-Z_]+:[^\]]*\]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([.,;:])/g, '$1')
+    .trim();
+}
+
 export function templateStrategy(opportunities: Opportunity[]): string {
-  return opportunities
-    .map((opportunity) => `${opportunity.summary} [${opportunity.id}] ${ACTION[opportunity.type]}`)
-    .join(' ');
+  return stripStrategyCodes(
+    opportunities
+      .map((opportunity) => `${opportunity.summary} ${ACTION[opportunity.type]}`)
+      .join(' '),
+  );
 }
 
 export async function writeStrategy(
@@ -95,7 +107,7 @@ export async function writeStrategy(
     const output = await llm(prompt);
     const unknown = validateStrategy(output, opportunities);
     if (unknown.length === 0) {
-      return { text: output.trim(), source: 'llm', attempts: attempt, rejected: false };
+      return { text: stripStrategyCodes(output), source: 'llm', attempts: attempt, rejected: false };
     }
     reason = `unknown numbers: ${unknown.join(', ')}`;
   }

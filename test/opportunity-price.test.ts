@@ -19,7 +19,7 @@ test('being materially above a competitor is an opportunity', () => {
   assert.equal(out.length, 1);
   assert.equal(out[0]!.type, 'PRICE_GAP_ABOVE');
   assert.equal(out[0]!.evidence.gapPct, 21.9);
-  assert.match(out[0]!.summary, /39000/);
+  assert.match(out[0]!.summary, /RWF 39,000/);
 });
 
 test('being materially below a competitor is an opportunity too', () => {
@@ -45,7 +45,7 @@ test('a large gap is high severity, a modest one is medium', () => {
 test('the summary names the subject and both prices', () => {
   const out = findPriceOpportunities([price({})]);
   assert.match(out[0]!.summary, /sku:KDL-XM-BULB-1/);
-  assert.match(out[0]!.summary, /32000/);
+  assert.match(out[0]!.summary, /RWF 32,000/);
 });
 
 test('zero or negative prices are ignored', () => {

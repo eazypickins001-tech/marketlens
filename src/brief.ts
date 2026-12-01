@@ -27,6 +27,7 @@ import { briefSubject, briefText, sendEmail } from './mail.js';
 import { findAllOpportunities } from './core/opportunity.js';
 import { parseRankJson } from './ingest/ranks.js';
 import { templateStrategy, writeStrategy } from './core/strategy.js';
+import { topActions } from './core/playbook.js';
 import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
 
 interface CompetitorConfig {
@@ -292,6 +293,7 @@ async function main(): Promise<void> {
   const findings = computeFindings({ now, matched: series });
 
   let narrativeText: string;
+  let narrativeSource = 'template';
   if (findings.length === 0) {
     narrativeText = 'Nothing material changed this period.';
   } else {
@@ -299,6 +301,7 @@ async function main(): Promise<void> {
     if (llm) {
       const result = await narrate(findings, llm).catch(() => null);
       narrativeText = result && result.text ? result.text : template(findings);
+      if (result?.source) narrativeSource = result.source;
     } else {
       narrativeText = template(findings);
     }
@@ -308,13 +311,18 @@ async function main(): Promise<void> {
   // Rank facts arrive with the SEO sync (Phase C); the price side is live today.
   const priceFacts = series.map((entry) => {
     const latest = entry.history[entry.history.length - 1];
+    const catalogueItem = catalogueById.get(entry.catalogueItemId);
+    const competitorItem = competitorById.get(entry.competitorItemId);
     return {
-      subject: catalogueById.get(entry.catalogueItemId)?.title ?? entry.catalogueItemId,
+      subject: catalogueItem?.title ?? entry.catalogueItemId,
       ourPrice: entry.ourPrice,
       theirPrice: latest?.price ?? 0,
       currency: entry.currency,
       status: entry.status,
       capturedAt: latest?.capturedAt ?? now,
+      competitor: competitorItem?.competitorId ?? competitorItem?.title,
+      competitorUrl: competitorItem?.url ?? null,
+      ourUrl: catalogueItem?.url ?? null,
     };
   });
 
@@ -323,11 +331,13 @@ async function main(): Promise<void> {
 
   const opportunities = findAllOpportunities({ ranks: rankFacts, prices: priceFacts });
   let strategyText = '';
+  let strategySource = 'template';
   if (opportunities.length > 0) {
     const llm = makeLlm();
     if (llm) {
       const result = await writeStrategy(opportunities, llm).catch(() => null);
       strategyText = result && result.text ? result.text : templateStrategy(opportunities);
+      if (result?.source) strategySource = result.source;
     } else {
       strategyText = templateStrategy(opportunities);
     }
@@ -379,6 +389,7 @@ async function main(): Promise<void> {
     narrative: narrativeText,
     strategy: strategyText,
     findings,
+    opportunities,
     prices,
     confirm,
     unmatched: unmatched.map((item) => item.title),
@@ -400,7 +411,8 @@ async function main(): Promise<void> {
   );
   console.log(`findings    ${findings.length}`);
   console.log(`ranks       ${rankFacts.length} keyword(s)`);
-  console.log(`strategy    ${opportunities.length} opportunit${opportunities.length === 1 ? 'y' : 'ies'}`);
+  console.log(`narrative   ${narrativeSource}`);
+  console.log(`strategy    ${opportunities.length} opportunit${opportunities.length === 1 ? 'y' : 'ies'} (${strategySource})`);
   console.log(`failures    ${failures.length}${applied.rejected > 0 ? `, ${applied.rejected} pair(s) previously rejected` : ''}`);
   console.log(`brief       ${cli.outPath}`);
   console.log(
@@ -420,8 +432,15 @@ async function main(): Promise<void> {
       to: cli.email,
       from: process.env.BRIEF_MAIL_FROM ?? '',
       subject: briefSubject(findings.length),
+      replyTo: process.env.BRIEF_REPLY_TO ?? 'geraldnoria@gmail.com',
       html,
-      text: briefText(competitorsFile.tenantName, findings, strategyText, trackingBase),
+      text: briefText(
+        competitorsFile.tenantName,
+        findings,
+        strategyText,
+        trackingBase,
+        topActions(opportunities),
+      ),
     });
 
     if (result.ok) {

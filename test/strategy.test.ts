@@ -85,14 +85,15 @@ test('the template only uses numbers present in the evidence', () => {
   }
 });
 
-test('the template cites every opportunity id', () => {
+test('the template never prints internal ids or codes', () => {
   const opportunities = [
     opportunity(),
     opportunity({ id: 'UTILITY_PAGE_RANKS:naira4dollar', type: 'UTILITY_PAGE_RANKS', subject: 'naira4dollar' }),
   ];
   const text = templateStrategy(opportunities);
-  assert.match(text, /RANK_GAP:led bulb/);
-  assert.match(text, /UTILITY_PAGE_RANKS:naira4dollar/);
+  assert.ok(!text.includes('RANK_GAP'));
+  assert.ok(!text.includes('UTILITY_PAGE_RANKS'));
+  assert.ok(!text.includes('['));
 });
 
 test('digits inside a keyword are not treated as claims', () => {

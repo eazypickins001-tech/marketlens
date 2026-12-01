@@ -10,6 +10,8 @@
  *   prices  - what we matched between the catalogue and a competitor page
  */
 
+import { formatMoney } from './format.js';
+
 export const MIN_VOLUME = 100;
 export const MIN_PRICE_GAP_PCT = 10;
 
@@ -46,6 +48,11 @@ export interface PriceFact {
   currency: string;
   status: string;
   capturedAt: string;
+  /** Who we are comparing against, when the match knows. */
+  competitor?: string;
+  competitorUrl?: string | null;
+  /** Our own product page, so the reader can check both sides. */
+  ourUrl?: string | null;
 }
 
 export type OpportunityType =
@@ -80,6 +87,20 @@ export function isUtilityPath(url: string | null): boolean {
   return UTILITY_PATHS.some((candidate) => trimmed === candidate || trimmed.startsWith(`${candidate}/`));
 }
 
+/**
+ * Rough CTR by position, used only for a clearly labelled estimate. Published
+ * click-through studies land in this shape; it is not a promise about this
+ * shop's traffic.
+ */
+const CTR_BY_POSITION = [0.28, 0.15, 0.11, 0.08, 0.06, 0.05, 0.04, 0.03, 0.03, 0.02];
+const CTR_TOP_THREE =
+  (CTR_BY_POSITION[0] ?? 0) + (CTR_BY_POSITION[1] ?? 0) + (CTR_BY_POSITION[2] ?? 0);
+
+function ctrAt(position: number | null): number {
+  if (position === null || position > CTR_BY_POSITION.length) return 0.01;
+  return CTR_BY_POSITION[Math.max(0, position - 1)] ?? 0.01;
+}
+
 function rankSeverity(volume: number, position: number | null): Severity {
   if (volume >= 1000) return 'high';
   if (position === null || position > 10) return 'medium';
@@ -112,6 +133,10 @@ export function findRankOpportunities(ranks: RankFact[]): Opportunity[] {
     }
 
     if (fact.position >= 4) {
+      const estimatedClicks = Math.max(
+        1,
+        Math.round(fact.volume * (CTR_TOP_THREE - ctrAt(fact.position))),
+      );
       out.push({
         id: `RANK_GAP:${fact.keyword}`,
         type: 'RANK_GAP',
@@ -122,9 +147,10 @@ export function findRankOpportunities(ranks: RankFact[]): Opportunity[] {
           volume: fact.volume,
           position: fact.position,
           url: fact.url,
+          estimatedClicks,
           capturedAt: fact.capturedAt,
         },
-        summary: `You rank ${fact.position} for "${fact.keyword}". The first three places take most of the clicks.`,
+        summary: `You rank #${fact.position} for "${fact.keyword}". The first three places take most of the clicks, so roughly ${estimatedClicks} clicks a month are going to the pages above you.`,
       });
     }
 
@@ -161,22 +187,27 @@ export function findPriceOpportunities(prices: PriceFact[]): Opportunity[] {
     if (Math.abs(gapPct) < MIN_PRICE_GAP_PCT) continue;
 
     const above = gapPct > 0;
+    const competitor = fact.competitor ?? 'a competitor';
+    const gap = Math.abs(gapPct);
     out.push({
       id: `PRICE_GAP:${fact.subject}`,
       type: above ? 'PRICE_GAP_ABOVE' : 'PRICE_GAP_BELOW',
       subject: fact.subject,
-      severity: Math.abs(gapPct) >= 25 ? 'high' : 'medium',
+      severity: gap >= 25 ? 'high' : 'medium',
       evidence: {
         subject: fact.subject,
         ourPrice: fact.ourPrice,
         theirPrice: fact.theirPrice,
         gapPct,
         currency: fact.currency,
+        competitor,
+        competitorUrl: fact.competitorUrl ?? null,
+        ourUrl: fact.ourUrl ?? null,
         capturedAt: fact.capturedAt,
       },
       summary: above
-        ? `You charge ${fact.ourPrice} ${fact.currency} for "${fact.subject}" where a competitor charges ${fact.theirPrice}.`
-        : `You charge ${fact.ourPrice} ${fact.currency} for "${fact.subject}", below a competitor at ${fact.theirPrice}.`,
+        ? `You charge ${formatMoney(fact.ourPrice, fact.currency)} for "${fact.subject}", where ${competitor} charges ${formatMoney(fact.theirPrice, fact.currency)}. You are ${gap}% above them.`
+        : `You charge ${formatMoney(fact.ourPrice, fact.currency)} for "${fact.subject}", below ${competitor} at ${formatMoney(fact.theirPrice, fact.currency)}. You are ${gap}% cheaper.`,
     });
   }
 
