@@ -44,6 +44,8 @@ interface CompetitorsFile {
   tenantName: string;
   /** The brand to look for in AI answers. Defaults to tenantName. */
   ourBrand?: string;
+  /** RankLens AI visibility project to pull answers from, when configured. */
+  aiVisibilityProjectId?: string;
   currency: string;
   competitors: CompetitorConfig[];
 }
@@ -336,14 +338,40 @@ async function main(): Promise<void> {
   const ranksPath = join(dirname(cli.cataloguePath), 'ranks.json');
   const rankFacts = existsSync(ranksPath) ? parseRankJson(readFileSync(ranksPath, 'utf8')) : [];
 
-  // RankLens AI visibility export, dropped next to ranks.json. Optional.
+  // AI answers: pulled from RankLens when configured, else read from the file
+  // the operator dropped next to ranks.json.
+  const ourBrand = competitorsFile.ourBrand ?? competitorsFile.tenantName;
   const aiPath = join(dirname(cli.cataloguePath), 'ai-visibility.json');
-  const aiFacts = existsSync(aiPath)
-    ? parseAiExport(
-        readFileSync(aiPath, 'utf8'),
-        competitorsFile.ourBrand ?? competitorsFile.tenantName,
-      )
-    : [];
+  const localAi = () =>
+    existsSync(aiPath) ? parseAiExport(readFileSync(aiPath, 'utf8'), ourBrand) : [];
+
+  const aiExportUrl = process.env.RANKLENS_EXPORT_URL?.trim();
+  const aiExportSecret = process.env.RANKLENS_EXPORT_SECRET?.trim();
+  const aiProject = competitorsFile.aiVisibilityProjectId?.trim();
+  let aiFacts = localAi();
+  let aiSource = aiFacts.length > 0 ? 'file' : 'none';
+
+  if (aiExportUrl && aiExportSecret && aiProject) {
+    try {
+      const response = await fetch(
+        `${aiExportUrl}?projectId=${encodeURIComponent(aiProject)}`,
+        {
+          headers: { Authorization: `Bearer ${aiExportSecret}` },
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (response.ok) {
+        aiFacts = parseAiExport(await response.text(), ourBrand);
+        aiSource = 'ranklens';
+      } else {
+        console.error(`ai          export returned ${response.status}; using the local file`);
+      }
+    } catch (error) {
+      console.error(
+        `ai          export failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
 
   const opportunities = findAllOpportunities({ ranks: rankFacts, prices: priceFacts, ai: aiFacts });
   let strategyText = '';
