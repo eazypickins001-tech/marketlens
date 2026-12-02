@@ -57,6 +57,11 @@ const SCHEMA = `
 
   ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_competitors INTEGER;
   ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS floor_margin_pct NUMERIC(5,2);
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS contact_name TEXT;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS store_url TEXT;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS country TEXT;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS phone TEXT;
+  ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
   ALTER TABLE web_tenant ADD COLUMN IF NOT EXISTS override_catalogue_rows INTEGER;
 
   CREATE TABLE IF NOT EXISTS admin_audit (

@@ -18,6 +18,28 @@ function toMessage(error: unknown): string {
 export async function runOnboarding(formData: FormData): Promise<void> {
   const { tenantKey } = await requireSession();
 
+  const businessName = String(formData.get('businessName') ?? '').trim();
+  const contactName = String(formData.get('contactName') ?? '').trim();
+  const storeUrl = String(formData.get('storeUrl') ?? '').trim();
+  const country = String(formData.get('country') ?? '').trim();
+  const phone = String(formData.get('phone') ?? '').trim();
+
+  if (storeUrl && !/^https?:\/\//i.test(storeUrl)) {
+    redirect('/onboarding?error=' + encodeURIComponent('Store URL must start with http:// or https://'));
+  }
+
+  await db().query(
+    `UPDATE web_tenant
+        SET display_name = COALESCE(NULLIF($2, ''), display_name),
+            contact_name = COALESCE(NULLIF($3, ''), contact_name),
+            store_url = COALESCE(NULLIF($4, ''), store_url),
+            country = COALESCE(NULLIF($5, ''), country),
+            phone = COALESCE(NULLIF($6, ''), phone),
+            updated_at = now()
+      WHERE tenant_key = $1`,
+    [tenantKey, businessName, contactName, storeUrl, country, phone],
+  );
+
   const subscription = await getOrStartSubscription(tenantKey);
   if (!canUseProduct(subscription.status)) {
     redirect('/billing?error=' + encodeURIComponent('Your trial has ended. Choose a plan to continue.'));

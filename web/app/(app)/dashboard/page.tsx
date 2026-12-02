@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import Link from 'next/link';
 
 import { getDashboard } from '@/lib/data';
 import { requireSession } from '@/lib/guard';
+import { loadProfile, missingProfileFields } from '@/lib/profile';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +36,11 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 export default async function DashboardPage() {
   const { tenantKey, displayName } = await requireSession();
   const data = await getDashboard(tenantKey);
+  const profile = await loadProfile(tenantKey);
+  const missing = missingProfileFields(profile);
+  const appRoot = process.env.APP_ROOT ?? '/opt/marketlens/app';
+  const hasCatalogue = existsSync(join(appRoot, 'data', tenantKey, 'catalogue.csv'));
+  const setupNeeded = missing.length > 0 || !hasCatalogue;
 
   return (
     <div className="space-y-8">
@@ -51,6 +60,43 @@ export default async function DashboardPage() {
           </Link>
         ) : null}
       </div>
+
+      {setupNeeded ? (
+        <section className="rounded-xl border border-brand-ink/25 bg-brand-soft p-5">
+          <h2 className="text-sm font-semibold">Finish setting up</h2>
+          <p className="mt-1 text-xs text-ink/70">
+            The brief gets sharper with these done. Takes about ten minutes in total.
+          </p>
+          <ol className="mt-3 space-y-2 text-sm">
+            <li className="flex items-center justify-between gap-3">
+              <span>
+                {missing.length === 0
+                  ? 'Business profile: done'
+                  : `Business profile: ${missing.join(', ')}`}
+              </span>
+              <Link href="/profile" className="shrink-0 font-medium text-brand-ink hover:underline">
+                {missing.length === 0 ? 'Edit' : 'Add details'}
+              </Link>
+            </li>
+            <li className="flex items-center justify-between gap-3">
+              <span>
+                {hasCatalogue
+                  ? 'PriceLens: catalogue connected'
+                  : 'PriceLens: add your catalogue and competitor pages'}
+              </span>
+              <Link href="/onboarding" className="shrink-0 font-medium text-brand-ink hover:underline">
+                {hasCatalogue ? 'Update' : 'Start'}
+              </Link>
+            </li>
+            <li className="flex items-center justify-between gap-3">
+              <span>RankLens: connect a project to see search positions</span>
+              <a href="/go/ranklens" className="shrink-0 font-medium text-brand-ink hover:underline">
+                Open
+              </a>
+            </li>
+          </ol>
+        </section>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Tracked prices" value={String(data.sources)} hint="competitor pages" />

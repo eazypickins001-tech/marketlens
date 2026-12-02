@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { NextResponse } from 'next/server';
 
 import { consumeLoginToken } from '@/lib/auth';
@@ -24,5 +27,12 @@ export async function GET(request: Request): Promise<NextResponse> {
   await getOrStartSubscription(tenant.tenantKey);
 
   await setSession(email);
-  return NextResponse.redirect(new URL('/dashboard', publicBaseUrl()));
+
+  // First login on a fresh account goes straight into setup.
+  const appRoot = process.env.APP_ROOT ?? '/opt/marketlens/app';
+  const hasCatalogue = existsSync(join(appRoot, 'data', tenant.tenantKey, 'catalogue.csv'));
+
+  return NextResponse.redirect(
+    new URL(hasCatalogue ? '/dashboard' : '/onboarding?welcome=1', publicBaseUrl()),
+  );
 }

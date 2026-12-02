@@ -1,5 +1,7 @@
 export const dynamic = 'force-dynamic';
 
+import { requireSession } from '@/lib/guard';
+import { loadProfile } from '@/lib/profile';
 import { runOnboarding } from './actions';
 
 const SAMPLE = `title,price,currency,brand,sku
@@ -16,6 +18,9 @@ export default async function OnboardingPage({
 }) {
   const params = await searchParams;
   const error = typeof params.error === 'string' ? params.error : null;
+  const welcome = params.welcome === '1';
+  const { tenantKey } = await requireSession();
+  const profile = await loadProfile(tenantKey);
 
   return (
     <div className="space-y-6">
@@ -27,6 +32,13 @@ export default async function OnboardingPage({
         </p>
       </div>
 
+      {welcome ? (
+        <div className="rounded-lg border border-brand-ink/25 bg-brand-soft px-4 py-3 text-sm text-ink">
+          Welcome. Two short steps: tell us about the business, then add the competitor pages you
+          watch. The first run is a baseline.
+        </div>
+      ) : null}
+
       {error ? (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {error}
@@ -34,6 +46,68 @@ export default async function OnboardingPage({
       ) : null}
 
       <form action={runOnboarding} className="space-y-6">
+        <section className="space-y-4 rounded-xl border border-line bg-card p-5">
+          <div>
+            <h2 className="text-sm font-medium">Your business</h2>
+            <p className="mt-0.5 text-xs text-ink/60">
+              Used to title the brief and, if you ask for help, to know who we are talking to.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="space-y-1 text-sm">
+              <span className="text-ink/70">Business name</span>
+              <input
+                name="businessName"
+                defaultValue={profile?.businessName ?? ''}
+                placeholder="GreenBuild Construction Ltd"
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="text-ink/70">Your name</span>
+              <input
+                name="contactName"
+                defaultValue={profile?.contactName ?? ''}
+                placeholder="Aline Uwase"
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="text-ink/70">Store URL</span>
+              <input
+                name="storeUrl"
+                defaultValue={profile?.storeUrl ?? ''}
+                placeholder="https://yourstore.com"
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="text-ink/70">Phone (optional)</span>
+              <input
+                name="phone"
+                defaultValue={profile?.phone ?? ''}
+                placeholder="+250 7xx xxx xxx"
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="text-ink/70">Country</span>
+              <select
+                name="country"
+                defaultValue={profile?.country ?? 'Rwanda'}
+                className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              >
+                {['Rwanda', 'Kenya', 'Uganda', 'Tanzania', 'Nigeria', 'Ghana', 'South Africa', 'Other'].map(
+                  (country) => (
+                    <option key={country} value={country}>
+                      {country}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          </div>
+        </section>
         <section className="rounded-xl border border-line bg-card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor="catalogue" className="block text-sm font-medium">
