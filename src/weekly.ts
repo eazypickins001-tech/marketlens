@@ -18,6 +18,9 @@ import { Client } from 'pg';
 interface TenantRow {
   tenant_key: string;
   owner_email: string;
+  product: string | null;
+  status: string | null;
+  trial_ends_at: Date | null;
 }
 
 function runTenant(tenantKey: string, csv: string, competitors: string, email: string): Promise<number> {
@@ -55,7 +58,9 @@ async function main(): Promise<void> {
   let tenants: TenantRow[] = [];
   try {
     const result = await client.query<TenantRow>(
-      `SELECT tenant_key, owner_email FROM web_tenant ORDER BY tenant_key`,
+      `SELECT t.tenant_key, t.owner_email, s.product, s.status, s.trial_ends_at
+         FROM web_tenant t LEFT JOIN web_subscription s ON s.tenant_key = t.tenant_key
+        ORDER BY t.tenant_key`,
     );
     tenants = result.rows;
   } finally {
@@ -71,6 +76,18 @@ async function main(): Promise<void> {
   let sent = 0;
 
   for (const tenant of tenants) {
+    const product = tenant.product ?? 'pricelens';
+    const status = tenant.status ?? 'trialing';
+    const trialRunning =
+      status === 'trialing' &&
+      (!tenant.trial_ends_at || new Date(tenant.trial_ends_at).getTime() > Date.now());
+    const entitled =
+      (trialRunning || status === 'active') && (product === 'pricelens' || product === 'bundle');
+    if (!entitled) {
+      console.log(`${tenant.tenant_key}: skipped (no PriceLens entitlement)`);
+      continue;
+    }
+
     const dir = join('data', tenant.tenant_key);
     const csv = join(dir, 'catalogue.csv');
     const competitors = join(dir, 'competitors.json');

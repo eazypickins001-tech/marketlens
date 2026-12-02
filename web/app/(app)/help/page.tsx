@@ -23,6 +23,31 @@ export default async function HelpPage() {
       </header>
 
       <section className={CARD}>
+        <h2 className={H2}>Trial and what you can open</h2>
+        <p className="mt-1 text-sm text-ink/60">
+          Every new account starts with a 14-day trial. During the trial both PriceLens and RankLens
+          are open, so you can test the whole promise before paying.
+        </p>
+        <ul className="mt-3 ml-5 list-disc space-y-1.5 text-sm text-ink/70">
+          <li>After 14 days you keep only the product you pay for, or the bundle.</li>
+          <li>
+            PriceLens only: <strong>RankLens</strong> sends you to Billing with an upgrade note.
+          </li>
+          <li>
+            RankLens only: <strong>PriceLens</strong> setup is locked until you add it or take the
+            bundle.
+          </li>
+          <li>
+            The bundle opens both, and you can change plan any time on{' '}
+            <Link href="/billing" className={LINK}>
+              Billing
+            </Link>
+            .
+          </li>
+        </ul>
+      </section>
+
+      <section className={CARD}>
         <h2 className={H2}>PriceLens: your first weekly brief</h2>
         <p className="mt-1 text-sm text-ink/60">
           Takes about ten minutes, once. After that it arrives by email.

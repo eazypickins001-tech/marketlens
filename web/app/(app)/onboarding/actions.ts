@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
+import { canAccess, upgradeMessage } from '@/lib/access';
 import { requireSession } from '@/lib/guard';
 import { countCatalogueRows, parseCompetitors, runBrief, saveTenantInputs } from '@/lib/pipeline';
 import { db } from '@/lib/db';
@@ -43,6 +44,9 @@ export async function runOnboarding(formData: FormData): Promise<void> {
   const subscription = await getOrStartSubscription(tenantKey);
   if (!canUseProduct(subscription.status)) {
     redirect('/billing?error=' + encodeURIComponent('Your trial has ended. Choose a plan to continue.'));
+  }
+  if (!canAccess(subscription, 'pricelens')) {
+    redirect('/billing?error=' + encodeURIComponent(upgradeMessage('pricelens')));
   }
   const overrides = await db().query<{
     override_competitors: number | null;

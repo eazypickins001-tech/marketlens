@@ -78,6 +78,9 @@ export default async function LandingPage({
             <a href="#pricing" className="hover:text-ink">
               Pricing
             </a>
+            <a href="#compare" className="hover:text-ink">
+              Compare
+            </a>
             <Link
               href={signedIn ? '/dashboard' : '/login'}
               className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-hover"
@@ -118,7 +121,7 @@ export default async function LandingPage({
               </a>
             </div>
             <p className="mt-4 text-xs text-ink/50">
-              No passwords. No card for the trial. Cancel by deleting your account.
+              No passwords. 14-day free trial, no card. Cancel by deleting your account.
             </p>
           </div>
 
@@ -298,7 +301,8 @@ export default async function LandingPage({
 
         <p className="mt-4 text-xs text-ink/55">
           Starter covers 5 competitors and 100 keywords. Growth and Agency scale both. Bundle
-          limits are the higher of each product at the same tier.
+          limits are the higher of each product at the same tier. The 14-day trial covers both
+          products; after it ends you keep the product you pay for, or the bundle.
         </p>
 
         <div className="mt-8">
@@ -316,6 +320,61 @@ export default async function LandingPage({
             .
           </p>
         </div>
+      </section>
+
+      <section id="compare" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+        <h2 className="text-2xl font-semibold tracking-tight">How we compare</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink/65">
+          Price monitoring and rank tracking are usually sold as separate tools, priced for teams.
+          We sell both datasets to one shop, and put the decisions in one weekly email.
+        </p>
+
+        <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-card">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs uppercase tracking-wide text-ink/50">
+                <th className="px-4 py-3 font-medium">&nbsp;</th>
+                <th className="bg-brand-soft px-4 py-3 font-semibold text-ink">MarketLens</th>
+                <th className="px-4 py-3 font-medium">Price2Spy</th>
+                <th className="px-4 py-3 font-medium">Prisync</th>
+                <th className="px-4 py-3 font-medium">Semrush</th>
+                <th className="px-4 py-3 font-medium">Ahrefs</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {[
+                ['Entry price / month', '$19 / $29 / $39', '$39.95', '$99', '$139.95', 'from $129'],
+                ['Competitor price tracking', 'Core', 'Yes', 'Yes', 'Not the focus', 'Not the focus'],
+                ['Search rank tracking', 'Included in RankLens', 'No', 'No', 'Yes', 'Yes'],
+                ['Both datasets in one weekly email', 'Yes', 'No', 'No', 'No', 'No'],
+                ['Product matches a human confirms', 'Built in', 'Paid add-on', 'Add-on or service', 'Not offered', 'Not offered'],
+                ['Done-for-you setup', 'Optional', 'No', 'No', 'No', 'No'],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  <th scope="row" className="px-4 py-3 align-top font-medium text-ink/80">
+                    {row[0]}
+                  </th>
+                  {row.slice(1).map((cell, index) => (
+                    <td
+                      key={index}
+                      className={`px-4 py-3 align-top ${
+                        index === 0 ? 'bg-brand-soft/70 font-medium text-ink' : 'text-ink/70'
+                      }`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="mt-4 text-xs text-ink/50">
+          Competitor figures are entry monthly tiers from their public pricing pages, checked
+          December 2026. Features and limits differ by tier. MarketLens figures are our Starter
+          tiers: PriceLens $19, RankLens $29, bundle $39.
+        </p>
       </section>
 
       <section className="border-t border-line bg-card/60">

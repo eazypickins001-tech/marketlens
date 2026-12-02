@@ -8,8 +8,12 @@
 
 import { NextResponse } from 'next/server';
 
+import { canAccess, upgradeMessage } from '@/lib/access';
+import { publicBaseUrl } from '@/lib/base-url';
 import { readSession } from '@/lib/session';
+import { resolveTenant } from '@/lib/tenant';
 import { mintSeoToken, seoBaseUrl, ssoConfigured } from '@/lib/sso';
+import { getOrStartSubscription } from '@/lib/subscription';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +21,14 @@ export async function GET(request: Request): Promise<NextResponse> {
   const session = await readSession();
   if (!session) {
     return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  const tenant = await resolveTenant(session.email);
+  const subscription = await getOrStartSubscription(tenant.tenantKey);
+  if (!canAccess(subscription, 'ranklens')) {
+    return NextResponse.redirect(
+      new URL('/billing?error=' + encodeURIComponent(upgradeMessage('ranklens')), publicBaseUrl()),
+    );
   }
 
   // The handoff page only exists once the fork carrying the SSO plugin is
