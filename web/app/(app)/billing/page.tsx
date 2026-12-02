@@ -44,6 +44,9 @@ export default async function BillingPage({
   const subscription = await getOrStartSubscription(tenantKey);
   const label = statusLabel(subscription.status);
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY);
+  const testMode =
+    (process.env.STRIPE_SECRET_KEY ?? '').startsWith('sk_test_') ||
+    (process.env.PAYSTACK_SECRET_KEY ?? '').startsWith('sk_test_');
   const paystackConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY);
 
   return (
@@ -111,6 +114,13 @@ export default async function BillingPage({
             </p>
           )}
         </section>
+      ) : null}
+
+      {testMode ? (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Test mode. Payments use test keys and no real money moves. Live keys are stored and can be
+          switched when you are ready.
+        </div>
       ) : null}
 
       <section className={`rounded-xl border px-5 py-4 ${TONE[label] ?? TONE.Canceled}`}>
