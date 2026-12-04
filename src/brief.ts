@@ -42,6 +42,8 @@ interface CompetitorConfig {
 
 interface CompetitorsFile {
   tenantName: string;
+  /** RankLens project for verified positions. Defaults to the AI project. */
+  rankLensProjectId?: string;
   /** The brand to look for in AI answers. Defaults to tenantName. */
   ourBrand?: string;
   /** RankLens AI visibility project to pull answers from, when configured. */
@@ -336,7 +338,41 @@ async function main(): Promise<void> {
   });
 
   const ranksPath = join(dirname(cli.cataloguePath), 'ranks.json');
-  const rankFacts = existsSync(ranksPath) ? parseRankJson(readFileSync(ranksPath, 'utf8')) : [];
+  const localRanks = () =>
+    existsSync(ranksPath) ? parseRankJson(readFileSync(ranksPath, 'utf8')) : [];
+
+  const ranksUrl = process.env.RANKLENS_RANKS_URL?.trim();
+  const ranksSecret = process.env.RANKLENS_RANKS_SECRET?.trim();
+  const rankProject =
+    competitorsFile.rankLensProjectId?.trim() ?? competitorsFile.aiVisibilityProjectId?.trim();
+  let rankFacts = localRanks();
+  let rankSource = rankFacts.length > 0 ? 'file' : 'none';
+
+  if (ranksUrl && ranksSecret && rankProject) {
+    try {
+      const response = await fetch(
+        `${ranksUrl}?projectId=${encodeURIComponent(rankProject)}`,
+        {
+          headers: { Authorization: `Bearer ${ranksSecret}` },
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (response.ok) {
+        rankFacts = parseRankJson(await response.text());
+        rankSource = 'ranklens';
+      } else {
+        console.error(`ranks       export returned ${response.status}; using the local file`);
+      }
+    } catch (error) {
+      console.error(
+        `ranks       export failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  const withheldRanks = rankFacts.filter(
+    (fact) => fact.verificationState && fact.verificationState !== 'trusted',
+  ).length;
 
   // AI answers: pulled from RankLens when configured, else read from the file
   // the operator dropped next to ranks.json.
@@ -439,6 +475,7 @@ async function main(): Promise<void> {
     unmatched: unmatched.map((item) => item.title),
     failures,
     ruleVersion: RULE_VERSION,
+    withheldRanks,
   }, tracking);
 
   mkdirSync(dirname(cli.outPath), { recursive: true });
@@ -454,7 +491,7 @@ async function main(): Promise<void> {
     `matches     ${applied.counts.auto} active (${applied.confirmed} confirmed by you), ${applied.counts.ambiguous} to confirm, ${unmatched.length} unmatched`,
   );
   console.log(`findings    ${findings.length}`);
-  console.log(`ranks       ${rankFacts.length} keyword(s)`);
+  console.log(`ranks       ${rankFacts.length} keyword(s) (${rankSource}, ${withheldRanks} withheld)`);
   console.log(`narrative   ${narrativeSource}`);
   console.log(`strategy    ${opportunities.length} opportunit${opportunities.length === 1 ? 'y' : 'ies'} (${strategySource})`);
   console.log(`failures    ${failures.length}${applied.rejected > 0 ? `, ${applied.rejected} pair(s) previously rejected` : ''}`);
@@ -484,6 +521,7 @@ async function main(): Promise<void> {
         strategyText,
         trackingBase,
         topActions(opportunities),
+        withheldRanks,
       ),
     });
 

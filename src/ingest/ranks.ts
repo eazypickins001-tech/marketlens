@@ -45,6 +45,12 @@ export function parseRankJson(input: string, now: Date = new Date()): RankFact[]
     const keyword = text(row['keyword'] ?? row['query'] ?? row['term']);
     if (!keyword) continue;
 
+    const verificationState = text(row['verificationState'] ?? row['verification_state']);
+    const confidence = text(row['confidence'] ?? row['providerConfidence'] ?? row['provider_confidence']);
+    const features = Array.isArray(row['serpFeatures'])
+      ? row['serpFeatures'].filter((feature): feature is string => typeof feature === 'string')
+      : undefined;
+
     rows.push({
       keyword,
       volume: number(row['volume'] ?? row['searchVolume'] ?? row['search_volume']),
@@ -54,6 +60,9 @@ export function parseRankJson(input: string, now: Date = new Date()): RankFact[]
       url: text(row['url'] ?? row['desktopUrl'] ?? row['desktop_url'] ?? row['link']),
       capturedAt:
         text(row['capturedAt'] ?? row['checkedAt'] ?? row['checked_at']) ?? fallbackTimestamp,
+      ...(verificationState ? { verificationState } : {}),
+      ...(confidence ? { confidence } : {}),
+      ...(features && features.length > 0 ? { serpFeatures: features } : {}),
     });
   }
 

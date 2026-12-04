@@ -54,3 +54,23 @@ test('a missing timestamp falls back to now', () => {
   const rows = parseRankJson(JSON.stringify([{ keyword: 'k' }]), new Date('2026-12-01T00:00:00Z'));
   assert.equal(rows[0]!.capturedAt, '2026-12-01T00:00:00.000Z');
 });
+
+test('keeps verification state and confidence when the export carries them', () => {
+  const rows = parseRankJson(
+    JSON.stringify([
+      {
+        keyword: 'led bulb',
+        volume: 1000,
+        position: 7,
+        url: 'https://shop.rw/led',
+        capturedAt: '2026-12-02T00:00:00Z',
+        verificationState: 'pending',
+        confidence: 'D',
+        serpFeatures: ['organic', 'ai_overview'],
+      },
+    ]),
+  );
+  assert.equal(rows[0]!.verificationState, 'pending');
+  assert.equal(rows[0]!.confidence, 'D');
+  assert.deepEqual(rows[0]!.serpFeatures, ['organic', 'ai_overview']);
+});

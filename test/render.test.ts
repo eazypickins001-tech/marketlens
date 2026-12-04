@@ -120,3 +120,7 @@ test('strips internal opportunity codes from prose', () => {
   assert.ok(!text.includes('CONTENT_GAP'));
   assert.match(text, /Do the thing\. Then this\./);
 });
+test('says when rank changes were withheld for verification', () => {
+  const html = renderBrief({ ...base, withheldRanks: 2 });
+  assert.match(html, /2 keyword change\(s\) are awaiting confirmation/);
+});

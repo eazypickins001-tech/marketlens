@@ -86,6 +86,7 @@ export function briefText(
   strategy?: string,
   dashboardUrl?: string,
   actions?: string[],
+  withheldRanks?: number,
 ): string {
   const lines = [`${tenantName} - weekly competitive brief`, ''];
 
@@ -108,6 +109,10 @@ export function briefText(
     lines.push('', 'Do this first:');
     actions.forEach((action, index) => lines.push(`${index + 1}. ${action}`));
     lines.push('', 'Too busy? Reply to this email and we will do it for you.');
+  }
+
+  if (withheldRanks && withheldRanks > 0) {
+    lines.push('', `${withheldRanks} keyword change(s) are awaiting confirmation and were left out.`);
   }
 
   if (dashboardUrl) {

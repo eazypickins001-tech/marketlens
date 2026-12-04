@@ -43,6 +43,8 @@ export interface BriefInput {
   confirm: BriefConfirmRow[];
   unmatched: string[];
   failures: BriefFailure[];
+  /** Rank changes withheld because the tracker could not verify them. */
+  withheldRanks?: number;
   ruleVersion: string;
 }
 
@@ -305,6 +307,12 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
   <div class="lead">${esc(input.narrative || 'Nothing material changed this period.')}</div>
 
   ${topList}
+
+  ${
+    input.withheldRanks && input.withheldRanks > 0
+      ? `<p class="muted">${input.withheldRanks} keyword change(s) are awaiting confirmation and are not included in this brief.</p>`
+      : ''
+  }
 
   ${
     input.strategy

@@ -93,3 +93,11 @@ test('every opportunity carries evidence and a deterministic summary', () => {
   assert.equal(out[0]!.evidence.keyword, 'led bulb');
   assert.equal(out[0]!.evidence.volume, 1000);
 });
+
+test('a rank the tracker has not verified produces no advice', () => {
+  const suspect = fact({ keyword: 'led bulb', position: 9 });
+  const pending = { ...suspect, verificationState: 'pending' };
+  const trusted = { ...suspect, verificationState: 'trusted' };
+  assert.equal(findRankOpportunities([pending] as never).length, 0);
+  assert.equal(findRankOpportunities([trusted] as never).length, 1);
+});

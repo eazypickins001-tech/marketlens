@@ -39,6 +39,10 @@ export interface RankFact {
   position: number | null;
   url: string | null;
   capturedAt: string;
+  /** Only "trusted" rank facts may produce advice. */
+  verificationState?: string;
+  confidence?: string;
+  serpFeatures?: string[];
 }
 
 export interface PriceFact {
@@ -119,6 +123,8 @@ export function findRankOpportunities(ranks: RankFact[]): Opportunity[] {
   for (const fact of ranks) {
     // No demand signal: silence is correct.
     if (fact.volume === null || fact.volume < MIN_VOLUME) continue;
+    // A move the tracker could not verify must never become advice.
+    if (fact.verificationState && fact.verificationState !== 'trusted') continue;
 
     if (fact.position === null || fact.position > 20) {
       out.push({
