@@ -87,3 +87,21 @@ test('template never introduces a number absent from the findings', () => {
     assert.ok(allowed.has(n), `template used a number not in findings: ${n}`);
   }
 });
+
+test('template names the competitor and location when known', () => {
+  const text = template([
+    {
+      ...drop,
+      type: 'PRICE_ADVANTAGE',
+      productLabel: 'Infinix Hot 70',
+      competitor: 'Pointek',
+      competitorLocation: 'Ikeja, Lagos, Nigeria',
+      oldValue: 224900,
+      newValue: 257500,
+      delta: 32600,
+    },
+  ]);
+  assert.match(text, /Pointek in Ikeja, Lagos, Nigeria/);
+  assert.match(text, /224900/);
+  assert.match(text, /257500/);
+});

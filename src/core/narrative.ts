@@ -46,8 +46,10 @@ export function allowedNumbers(findings: Finding[]): Set<string> {
     add(f.delta);
 
     // Product names such as "Hot 70 4GB" are labels, not claims.
-    for (const token of f.subjectLabel?.match(/\d+(?:\.\d+)?/g) ?? []) {
-      allowed.add(fmt(Number(token)));
+    for (const label of [f.subjectLabel, f.productLabel]) {
+      for (const token of label?.match(/\d+(?:\.\d+)?/g) ?? []) {
+        allowed.add(fmt(Number(token)));
+      }
     }
 
     if (f.oldValue !== null && f.newValue !== null && f.oldValue !== 0) {
@@ -82,6 +84,9 @@ export function buildPrompt(findings: Finding[]): string {
       id: f.id,
       type: f.type,
       subject: f.subjectLabel ?? f.subjectId,
+      product: f.productLabel ?? f.subjectLabel ?? f.subjectId,
+      competitor: f.competitor ?? null,
+      location: f.competitorLocation ?? null,
       old: f.oldValue,
       oldLabel: comparison ? 'your price' : 'before',
       new: f.newValue,
@@ -103,6 +108,8 @@ export function buildPrompt(findings: Finding[]): string {
     '5. If nothing material is listed, say so in one sentence.',
     '6. When oldLabel is "your price" and newLabel is "competitor price", that is a comparison, not a movement over time. Say "you are at X, they are at Y"; never say the price moved from X to Y.',
     '7. Never say "the system", "the data", "the algorithm" or "we flagged". Speak like a person who looked at the market.',
+    '8. Name the competitor in the first sentence, using the competitor field. If location is present, say it naturally, e.g. "Pointek in Ikeja, Lagos". Never open with "the competitor" when a name is available.',
+    '9. If more than one competitor appears in FINDINGS, name each one next to its own price. Do not blend them together.',
     '',
     'FINDINGS:',
     JSON.stringify(facts, null, 2),
@@ -114,28 +121,32 @@ export function template(findings: Finding[]): string {
   if (findings.length === 0) return '';
 
   const lines = findings.slice(0, 3).map((f) => {
-    const subject = f.subjectLabel ? ` on ${f.subjectLabel}` : '';
+    const competitor = f.competitor
+      ? `${f.competitor}${f.competitorLocation ? ` in ${f.competitorLocation}` : ''}`
+      : 'A competitor';
+    const product = f.productLabel ? ` on ${f.productLabel}` : '';
+    const productName = f.productLabel ?? 'one of your lines';
     switch (f.type) {
       case 'PRICE_DROP':
-        return `One of the lines you watch just came down${subject}: now ${f.newValue}, from ${f.oldValue}.`;
+        return `${competitor} moved ${productName} down to ${f.newValue}, from ${f.oldValue}.`;
       case 'PRICE_RISE':
-        return `A competitor moved a price up${subject}: now ${f.newValue}, up from ${f.oldValue}.`;
+        return `${competitor} moved ${productName} up to ${f.newValue}, from ${f.oldValue}.`;
       case 'STOCK_OUT':
-        return `A competitor is out of stock${subject}. That is a window for you, not a crisis.`;
+        return `${competitor} is out of stock${product}. That is a window for you, not a crisis.`;
       case 'PRICE_RISES_3':
-        return `A competitor has now raised the price three checks running${subject}, and is at ${f.newValue}.`;
+        return `${competitor} has now raised the price three checks running${product}, to ${f.newValue}.`;
       case 'COMPETITOR_UNDERCUTS':
-        return `This one needs a decision${subject}: they are at ${f.newValue} against your ${f.oldValue}. You do not have to match it, but choose deliberately.`;
+        return `Worth a look: ${competitor} is at ${f.newValue}${product}, while you are at ${f.oldValue}. You do not have to match it, but decide deliberately.`;
       case 'PRICE_ADVANTAGE':
-        return `You are still the better-value option${subject}: yours ${f.oldValue} against their ${f.newValue}. Worth making that visible.`;
+        return `Good news: ${competitor} is at ${f.newValue}${product}, while you are at ${f.oldValue}. You are the cheaper option on this one.`;
       case 'RANK_DROP':
-        return `Your position${subject} slipped from ${f.oldValue} to ${f.newValue}. Not a crisis, but easier to fix now than later.`;
+        return `Your position${product} slipped from ${f.oldValue} to ${f.newValue}. Not a crisis, but easier to fix now than later.`;
       case 'DROPPED_OUT_OF_TOP_10':
-        return `You left the top ${10}${subject}, now at ${f.newValue}. That is worth a look while the page still has history behind it.`;
+        return `You left the top ${10}${product}, now at ${f.newValue}. That is worth a look while the page still has history behind it.`;
       case 'COMPETITOR_OVERTAKES_US':
-        return `A competitor moved above you${subject}. Worth understanding which page won and why.`;
+        return `A competitor moved above you${product}. Worth understanding which page won and why.`;
       default:
-        return `A change worth knowing about${subject}: ${f.type}.`;
+        return `A change worth knowing about${product}: ${f.type}.`;
     }
   });
 

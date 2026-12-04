@@ -38,6 +38,8 @@ interface CompetitorConfig {
   /** Optional explicit identity when the page does not expose it. */
   title?: string;
   brand?: string;
+  /** Free text: "Ikeja, Lagos, Nigeria" or "Kigali, Rwanda". */
+  location?: string;
 }
 
 interface CompetitorsFile {
@@ -192,6 +194,7 @@ async function main(): Promise<void> {
           url: config.url,
           title: meta?.title ?? last.title ?? '',
           brand: meta?.brand ?? last.brand ?? null,
+          location: config.location ?? null,
           price: last.price,
           currency: last.currency,
           inStock: last.inStock,
@@ -237,6 +240,7 @@ async function main(): Promise<void> {
           url: config.url,
           title,
           brand,
+          location: config.location ?? null,
           price: extracted.amount,
           currency: extracted.currency,
           inStock: true,
@@ -301,17 +305,30 @@ async function main(): Promise<void> {
   }
 
   const matchByCompetitor = new Map(series.map((entry) => [entry.competitorItemId, entry]));
+  const matchByCatalogue = new Map(series.map((entry) => [entry.catalogueItemId, entry]));
 
   const findings = computeFindings({ now, matched: series }).map((finding: Finding) => {
-    const competitor = competitorById.get(finding.subjectId);
-    const match = matchByCompetitor.get(finding.subjectId);
-    const catalogue = match ? catalogueById.get(match.catalogueItemId) : undefined;
+    const directCompetitor = competitorById.get(finding.subjectId);
+    const match =
+      matchByCompetitor.get(finding.subjectId) ?? matchByCatalogue.get(finding.subjectId);
+    const competitor = directCompetitor ?? (match ? competitorById.get(match.competitorItemId) : undefined);
+    const catalogue = match
+      ? catalogueById.get(match.catalogueItemId)
+      : catalogueById.get(finding.subjectId);
+    const productLabel = catalogue?.title ?? competitor?.title ?? finding.subjectId;
+    const competitorLocation = competitor?.location ?? null;
     const subjectLabel = competitor
-      ? catalogue
-        ? `${catalogue.title} at ${competitor.competitorId}`
-        : competitor.title || competitor.competitorId
-      : catalogueById.get(finding.subjectId)?.title ?? finding.subjectId;
-    return { ...finding, subjectLabel };
+      ? `${productLabel} at ${competitor.competitorId}${
+          competitorLocation ? ` (${competitorLocation})` : ''
+        }`
+      : productLabel;
+    return {
+      ...finding,
+      subjectLabel,
+      productLabel,
+      competitor: competitor?.competitorId,
+      competitorLocation,
+    };
   });
 
   // The price table is for decisions, so show both sides on the same row.
@@ -327,6 +344,7 @@ async function main(): Promise<void> {
       ourCurrency: catalogue?.currency ?? null,
       ourUrl: catalogue?.url ?? null,
       theirLabel: competitor?.title ?? null,
+      competitorLocation: competitor?.location ?? null,
     };
   });
 
@@ -359,6 +377,7 @@ async function main(): Promise<void> {
       status: entry.status,
       capturedAt: latest?.capturedAt ?? now,
       competitor: competitorItem?.competitorId ?? competitorItem?.title,
+      competitorLocation: competitorItem?.location ?? null,
       competitorUrl: competitorItem?.url ?? null,
       ourUrl: catalogueItem?.url ?? null,
       cost: catalogueItem?.cost ?? null,

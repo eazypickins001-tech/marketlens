@@ -24,6 +24,7 @@ export interface BriefPriceRow {
   ourUrl?: string | null;
   /** The competitor's own product title, when the page exposes one. */
   theirLabel?: string | null;
+  competitorLocation?: string | null;
 }
 
 export interface BriefConfirmRow {
@@ -153,15 +154,18 @@ function evidenceFor(opportunity: Opportunity): string {
     const theirPrice = Number(evidence.theirPrice);
     const currency = String(evidence.currency ?? '');
     const competitor = String(evidence.competitor ?? 'a competitor');
+    const competitorLocation =
+      typeof evidence.competitorLocation === 'string' ? evidence.competitorLocation : null;
     const competitorUrl = typeof evidence.competitorUrl === 'string' ? evidence.competitorUrl : null;
     const ourUrl = typeof evidence.ourUrl === 'string' ? evidence.ourUrl : null;
 
     const you = ourUrl
       ? `you <a href="${esc(ourUrl)}">${esc(formatMoney(ourPrice, currency))}</a>`
       : `you ${esc(formatMoney(ourPrice, currency))}`;
+    const themLabel = competitorLocation ? `${competitor} in ${competitorLocation}` : competitor;
     const them = competitorUrl
-      ? `<a href="${esc(competitorUrl)}">${esc(competitor)}</a> ${esc(formatMoney(theirPrice, currency))}`
-      : `${esc(competitor)} ${esc(formatMoney(theirPrice, currency))}`;
+      ? `<a href="${esc(competitorUrl)}">${esc(themLabel)}</a> ${esc(formatMoney(theirPrice, currency))}`
+      : `${esc(themLabel)} ${esc(formatMoney(theirPrice, currency))}`;
 
     const margin =
       typeof evidence.marginPct === 'number'
@@ -220,9 +224,10 @@ function priceRow(row: BriefPriceRow): string {
   const nameHtml = row.ourUrl
     ? `<a href="${esc(row.ourUrl)}" target="_blank" rel="noreferrer">${esc(name)}</a>`
     : esc(name);
+  const where = row.competitorLocation ? ` &middot; ${esc(row.competitorLocation)}` : '';
   const context = row.theirLabel && row.theirLabel !== name
-    ? `${esc(row.label)} &middot; ${esc(row.theirLabel)}`
-    : esc(row.label);
+    ? `${esc(row.label)}${where} &middot; ${esc(row.theirLabel)}`
+    : `${esc(row.label)}${where}`;
 
   const you = ourAmount === null
     ? '<span class="muted">Not linked</span>'

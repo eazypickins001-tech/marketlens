@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { getBrief, getBriefSummaries } from '@/lib/data';
 import { requireSession } from '@/lib/guard';
+import { BriefFrame } from './brief-frame';
 
 const when = (iso: string): string =>
   new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -87,12 +88,7 @@ export default async function ReportsPage({
                     </a>
                   </div>
                 </div>
-                <iframe
-                  title="Brief"
-                  srcDoc={brief.html}
-                  sandbox=""
-                  className="h-[70vh] min-h-[480px] w-full rounded-xl border border-line bg-white sm:h-[920px]"
-                />
+                <BriefFrame html={brief.html} title="Brief" />
               </>
             ) : (
               <p className="text-sm text-ink/60">That report could not be found.</p>

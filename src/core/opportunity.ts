@@ -58,6 +58,7 @@ export interface PriceFact {
   capturedAt: string;
   /** Who we are comparing against, when the match knows. */
   competitor?: string;
+  competitorLocation?: string | null;
   competitorUrl?: string | null;
   /** Our own product page, so the reader can check both sides. */
   ourUrl?: string | null;
@@ -234,6 +235,7 @@ export function findPriceOpportunities(prices: PriceFact[]): Opportunity[] {
         gapPct,
         currency: fact.currency,
         competitor,
+        competitorLocation: fact.competitorLocation ?? null,
         competitorUrl: fact.competitorUrl ?? null,
         ourUrl: fact.ourUrl ?? null,
         marginPct,

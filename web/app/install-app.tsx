@@ -101,7 +101,7 @@ export function InstallApp() {
       <button
         type="button"
         onClick={install}
-        className="rounded-full border border-brand-ink/30 bg-brand px-4 py-2.5 text-xs font-semibold text-on-brand shadow-lg transition hover:bg-brand-hover"
+        className="hidden rounded-full border border-brand-ink/30 bg-brand px-4 py-2.5 text-xs font-semibold text-on-brand shadow-lg transition hover:bg-brand-hover sm:inline-flex"
       >
         Install App
       </button>

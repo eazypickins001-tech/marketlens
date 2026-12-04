@@ -48,6 +48,17 @@ const BRIEF = [
   'One strategy memo, written from the numbers above, never invented',
 ];
 
+const COMPARE_ROWS = [
+  ['Entry price / month', '$19 / $29 / $39', '$39.95', '$99', '$139.95', 'from $129'],
+  ['Competitor price tracking', 'Core', 'Yes', 'Yes', 'Not the focus', 'Not the focus'],
+  ['Search rank tracking', 'Included in RankLens', 'No', 'No', 'Yes', 'Yes'],
+  ['Both datasets in one weekly email', 'Yes', 'No', 'No', 'No', 'No'],
+  ['Product matches a human confirms', 'Built in', 'Paid add-on', 'Add-on or service', 'Not offered', 'Not offered'],
+  ['Done-for-you setup', 'Optional', 'No', 'No', 'No', 'No'],
+] as const;
+
+const COMPARE_BRANDS = ['Price2Spy', 'Prisync', 'Semrush', 'Ahrefs'] as const;
+
 function savings(product: ProductId, tier: (typeof TIER_ORDER)[number]): number {
   if (product !== 'bundle') return 0;
   const separate =
@@ -257,13 +268,38 @@ export default async function LandingPage({
         </div>
       </section>
 
-      <section id="pricing" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+      <section id="pricing" className="mx-auto max-w-5xl scroll-mt-8 px-4 py-12 sm:px-6 sm:py-16">
         <h2 className="text-2xl font-semibold tracking-tight">Pricing</h2>
         <p className="mt-2 text-sm text-ink/65">
           Billed monthly in USD. Each product stands alone; the bundle is both for less.
         </p>
 
-        <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-card">
+        <div className="mt-6 grid gap-3 md:hidden">
+          {(['pricelens', 'ranklens', 'bundle'] as ProductId[]).map((product) => (
+            <div key={product} className="rounded-xl border border-line bg-card p-4">
+              <h3 className="text-sm font-semibold">{PRODUCTS[product].name}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink/60">{PRODUCTS[product].blurb}</p>
+              <div className="mt-2 divide-y divide-line">
+                {TIER_ORDER.map((tier) => (
+                  <div key={tier} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <span className="capitalize text-ink/65">{tier}</span>
+                    <span className="text-right">
+                      <strong>${PRODUCT_PLANS[product][tier].priceUsd}</strong>
+                      <span className="text-xs text-ink/50">/mo</span>
+                      {product === 'bundle' ? (
+                        <span className="block text-xs text-brand-ink">
+                          saves {savings(product, tier)}%
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 hidden overflow-x-auto rounded-xl border border-line bg-card md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-ink/50">
@@ -326,34 +362,62 @@ export default async function LandingPage({
         </div>
       </section>
 
-      <section id="compare" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+      <section id="compare" className="mx-auto max-w-5xl scroll-mt-8 px-4 py-12 sm:px-6 sm:py-16">
         <h2 className="text-2xl font-semibold tracking-tight">How we compare</h2>
         <p className="mt-2 max-w-2xl text-sm text-ink/65">
           Price monitoring and rank tracking are usually sold as separate tools, priced for teams.
           We sell both datasets to one shop, and put the decisions in one weekly email.
         </p>
 
-        <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-card">
+        <div className="mt-6 space-y-3 md:hidden">
+          <div className="rounded-xl border border-brand-ink/25 bg-brand-soft p-4">
+            <p className="text-sm font-semibold">MarketLens</p>
+            <dl className="mt-2 space-y-1.5 text-sm">
+              {COMPARE_ROWS.map((row) => (
+                <div key={row[0]} className="flex justify-between gap-3">
+                  <dt className="text-ink/65">{row[0]}</dt>
+                  <dd className="text-right font-medium">{row[1]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <details className="rounded-xl border border-line bg-card p-4">
+            <summary className="cursor-pointer text-sm font-semibold">
+              Compare with Price2Spy, Prisync, Semrush and Ahrefs
+            </summary>
+            <div className="mt-3 space-y-4">
+              {COMPARE_BRANDS.map((brand, index) => (
+                <div key={brand}>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{brand}</p>
+                  <dl className="mt-1 space-y-1 text-sm">
+                    {COMPARE_ROWS.map((row) => (
+                      <div key={row[0]} className="flex justify-between gap-3">
+                        <dt className="text-ink/60">{row[0]}</dt>
+                        <dd className="text-right">{row[index + 2]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </details>
+        </div>
+
+        <div className="mt-6 hidden overflow-x-auto rounded-xl border border-line bg-card md:block">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wide text-ink/50">
                 <th className="px-4 py-3 font-medium">&nbsp;</th>
                 <th className="bg-brand-soft px-4 py-3 font-semibold text-ink">MarketLens</th>
-                <th className="px-4 py-3 font-medium">Price2Spy</th>
-                <th className="px-4 py-3 font-medium">Prisync</th>
-                <th className="px-4 py-3 font-medium">Semrush</th>
-                <th className="px-4 py-3 font-medium">Ahrefs</th>
+                {COMPARE_BRANDS.map((brand) => (
+                  <th key={brand} className="px-4 py-3 font-medium">
+                    {brand}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {[
-                ['Entry price / month', '$19 / $29 / $39', '$39.95', '$99', '$139.95', 'from $129'],
-                ['Competitor price tracking', 'Core', 'Yes', 'Yes', 'Not the focus', 'Not the focus'],
-                ['Search rank tracking', 'Included in RankLens', 'No', 'No', 'Yes', 'Yes'],
-                ['Both datasets in one weekly email', 'Yes', 'No', 'No', 'No', 'No'],
-                ['Product matches a human confirms', 'Built in', 'Paid add-on', 'Add-on or service', 'Not offered', 'Not offered'],
-                ['Done-for-you setup', 'Optional', 'No', 'No', 'No', 'No'],
-              ].map((row) => (
+              {COMPARE_ROWS.map((row) => (
                 <tr key={row[0]}>
                   <th scope="row" className="px-4 py-3 align-top font-medium text-ink/80">
                     {row[0]}
@@ -382,7 +446,7 @@ export default async function LandingPage({
       </section>
 
       <section className="border-t border-line bg-card/60">
-        <div id="managed" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+        <div id="managed" className="mx-auto max-w-5xl scroll-mt-8 px-4 py-12 sm:px-6 sm:py-16">
           <div className="grid gap-10 md:grid-cols-2">
             <div>
               <p className="text-xs font-medium uppercase tracking-widest text-brand-ink">

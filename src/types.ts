@@ -27,6 +27,8 @@ export interface CompetitorItem {
   url: string;
   brand?: string | null;
   title: string;
+  /** City/state/country, when the page or operator provides it. */
+  location?: string | null;
   sku?: string | null;
   gtin?: string | null;
   packSize?: string | null;
@@ -54,6 +56,11 @@ export interface Finding {
   subjectId: string;
   /** Human label for the subject, used in prose. Never used for identity. */
   subjectLabel?: string;
+  /** The product alone, without the competitor suffix. */
+  productLabel?: string;
+  /** Who the comparison is against, when known. */
+  competitor?: string;
+  competitorLocation?: string | null;
   oldValue: number | null;
   newValue: number | null;
   delta: number | null;
