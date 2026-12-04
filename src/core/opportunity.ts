@@ -43,6 +43,9 @@ export interface RankFact {
   verificationState?: string;
   confidence?: string;
   serpFeatures?: string[];
+  /** Display range for an unconfirmed position. */
+  positionMin?: number | null;
+  positionMax?: number | null;
 }
 
 export interface PriceFact {

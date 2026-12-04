@@ -63,6 +63,12 @@ export function parseRankJson(input: string, now: Date = new Date()): RankFact[]
       ...(verificationState ? { verificationState } : {}),
       ...(confidence ? { confidence } : {}),
       ...(features && features.length > 0 ? { serpFeatures: features } : {}),
+      ...(number(row['positionMin'] ?? row['position_min']) !== null
+        ? { positionMin: number(row['positionMin'] ?? row['position_min']) }
+        : {}),
+      ...(number(row['positionMax'] ?? row['position_max']) !== null
+        ? { positionMax: number(row['positionMax'] ?? row['position_max']) }
+        : {}),
     });
   }
 

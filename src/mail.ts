@@ -87,6 +87,7 @@ export function briefText(
   dashboardUrl?: string,
   actions?: string[],
   withheldRanks?: number,
+  unconfirmedRanks?: Array<{ keyword: string; min: number; max: number; state: string }>,
 ): string {
   const lines = [`${tenantName} - weekly competitive brief`, ''];
 
@@ -113,6 +114,14 @@ export function briefText(
 
   if (withheldRanks && withheldRanks > 0) {
     lines.push('', `${withheldRanks} keyword change(s) are awaiting confirmation and were left out.`);
+  }
+
+  if (unconfirmedRanks && unconfirmedRanks.length > 0) {
+    lines.push('', 'Unconfirmed rankings:');
+    for (const row of unconfirmedRanks) {
+      lines.push(`- ${row.keyword}: between #${row.min} and #${row.max} (${row.state})`);
+    }
+    lines.push('These wait for the next check or Search Console confirmation.');
   }
 
   if (dashboardUrl) {

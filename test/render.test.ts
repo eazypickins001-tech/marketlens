@@ -122,5 +122,13 @@ test('strips internal opportunity codes from prose', () => {
 });
 test('says when rank changes were withheld for verification', () => {
   const html = renderBrief({ ...base, withheldRanks: 2 });
-  assert.match(html, /2 keyword change\(s\) are awaiting confirmation/);
+  assert.match(html, /2 keyword change\(s\) could not be verified/);
+});
+test('shows unconfirmed rankings as a range', () => {
+  const html = renderBrief({
+    ...base,
+    unconfirmedRanks: [{ keyword: 'led bulb', min: 5, max: 9, state: 'pending' }],
+  });
+  assert.match(html, /Unconfirmed rankings/);
+  assert.match(html, /between #5 and #9/);
 });

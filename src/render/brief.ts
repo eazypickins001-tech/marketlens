@@ -45,6 +45,8 @@ export interface BriefInput {
   failures: BriefFailure[];
   /** Rank changes withheld because the tracker could not verify them. */
   withheldRanks?: number;
+  /** Unconfirmed positions shown as a range. */
+  unconfirmedRanks?: Array<{ keyword: string; min: number; max: number; state: string }>;
   ruleVersion: string;
 }
 
@@ -310,7 +312,18 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
 
   ${
     input.withheldRanks && input.withheldRanks > 0
-      ? `<p class="muted">${input.withheldRanks} keyword change(s) are awaiting confirmation and are not included in this brief.</p>`
+      ? `<p class="muted">${input.withheldRanks} keyword change(s) could not be verified and are not included in this brief.</p>`
+      : ''
+  }
+
+  ${
+    input.unconfirmedRanks && input.unconfirmedRanks.length > 0
+      ? `<h2>Unconfirmed rankings</h2><ul>${input.unconfirmedRanks
+          .map(
+            (row) =>
+              `<li><strong>${esc(row.keyword)}</strong> &middot; between #${row.min} and #${row.max} <span class="muted">(${esc(row.state)})</span></li>`,
+          )
+          .join('')}</ul><p class="muted">These moves wait for the next check or Search Console confirmation. They are not in your alerts.</p>`
       : ''
   }
 

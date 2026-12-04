@@ -74,3 +74,19 @@ test('keeps verification state and confidence when the export carries them', () 
   assert.equal(rows[0]!.confidence, 'D');
   assert.deepEqual(rows[0]!.serpFeatures, ['organic', 'ai_overview']);
 });
+test('keeps the display range for an unconfirmed position', () => {
+  const rows = parseRankJson(
+    JSON.stringify([
+      {
+        keyword: 'led bulb',
+        volume: 1000,
+        position: 7,
+        verificationState: 'pending',
+        positionMin: 5,
+        positionMax: 9,
+      },
+    ]),
+  );
+  assert.equal(rows[0]!.positionMin, 5);
+  assert.equal(rows[0]!.positionMax, 9);
+});

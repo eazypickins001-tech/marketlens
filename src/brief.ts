@@ -370,8 +370,26 @@ async function main(): Promise<void> {
     }
   }
 
+  const unconfirmedRanks = rankFacts
+    .filter(
+      (fact) =>
+        fact.verificationState &&
+        fact.verificationState !== 'trusted' &&
+        fact.positionMin != null &&
+        fact.positionMax != null,
+    )
+    .map((fact) => ({
+      keyword: fact.keyword,
+      min: fact.positionMin as number,
+      max: fact.positionMax as number,
+      state: fact.verificationState as string,
+    }));
+
   const withheldRanks = rankFacts.filter(
-    (fact) => fact.verificationState && fact.verificationState !== 'trusted',
+    (fact) =>
+      fact.verificationState &&
+      fact.verificationState !== 'trusted' &&
+      (fact.positionMin == null || fact.positionMax == null),
   ).length;
 
   // AI answers: pulled from RankLens when configured, else read from the file
@@ -476,6 +494,7 @@ async function main(): Promise<void> {
     failures,
     ruleVersion: RULE_VERSION,
     withheldRanks,
+    unconfirmedRanks,
   }, tracking);
 
   mkdirSync(dirname(cli.outPath), { recursive: true });
@@ -522,6 +541,7 @@ async function main(): Promise<void> {
         trackingBase,
         topActions(opportunities),
         withheldRanks,
+        unconfirmedRanks,
       ),
     });
 
