@@ -4,7 +4,6 @@ import { requireSession } from '@/lib/guard';
 import { NavIcon } from './nav-icons';
 import { ExternalNavLink, NavLink } from './nav-link';
 import { ThemeToggle } from './theme-toggle';
-import { logout } from './actions';
 
 async function pendingCount(tenantKey: string): Promise<number> {
   try {
@@ -27,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
           <NavLink href="/dashboard" exact>
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-on-brand">
               M
@@ -35,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span className="text-base font-semibold tracking-tight text-ink">MarketLens</span>
           </NavLink>
 
-          <nav className="flex gap-2 text-sm">
+          <nav className="flex flex-wrap gap-2 text-sm">
             <NavLink href="/dashboard" exact>
               <NavIcon name="dashboard" />
               Dashboard
@@ -84,11 +83,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-ink/60 sm:inline">{session.displayName}</span>
             <ThemeToggle />
-            <form action={logout}>
-              <button className="rounded-lg border border-line px-3 py-1.5 text-ink/80 hover:bg-ink/5">
-                Sign out
-              </button>
-            </form>
+            <a
+              href="/logout"
+              className="rounded-lg border border-line px-3 py-1.5 text-ink/80 hover:bg-ink/5"
+            >
+              Sign out
+            </a>
           </div>
         </div>
       </header>

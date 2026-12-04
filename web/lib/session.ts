@@ -23,5 +23,13 @@ export async function setSession(email: string): Promise<void> {
 
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
-  jar.delete(COOKIE);
+  // Set an expired cookie with the same attributes it was created with.
+  // `delete` can miss when a proxy or attribute mismatch is involved.
+  jar.set(COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.COOKIE_SECURE === 'true',
+    path: '/',
+    maxAge: 0,
+  });
 }
