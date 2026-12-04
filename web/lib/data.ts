@@ -157,3 +157,92 @@ export async function getSources(tenant: string): Promise<SourceRow[]> {
     lastSeen: row.captured_at ? new Date(row.captured_at).toISOString() : null,
   }));
 }
+
+export interface BriefSummary {
+  id: string;
+  createdAt: string;
+  summary: string | null;
+}
+
+export interface BriefRecord extends BriefSummary {
+  html: string;
+}
+
+export async function getBriefSummaries(tenant: string, limit = 20): Promise<BriefSummary[]> {
+  const result = await db().query<{ id: string; created_at: Date; summary: string | null }>(
+    `SELECT id, created_at, summary
+       FROM web_brief
+      WHERE tenant_key = $1
+      ORDER BY created_at DESC
+      LIMIT $2`,
+    [tenant, limit],
+  );
+
+  return result.rows.map((row) => ({
+    id: String(row.id),
+    createdAt: new Date(row.created_at).toISOString(),
+    summary: row.summary,
+  }));
+}
+
+export async function getBrief(tenant: string, id: string): Promise<BriefRecord | null> {
+  const result = await db().query<{
+    id: string;
+    created_at: Date;
+    summary: string | null;
+    html: string;
+  }>(
+    `SELECT id, created_at, summary, html
+       FROM web_brief
+      WHERE tenant_key = $1 AND id = $2`,
+    [tenant, id],
+  );
+
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    createdAt: new Date(row.created_at).toISOString(),
+    summary: row.summary,
+    html: row.html,
+  };
+}
+
+export type CompetitorStatus = 'confirmed' | 'pending' | 'rejected' | 'untracked';
+
+export interface CompetitorRow extends SourceRow {
+  status: CompetitorStatus;
+}
+
+export async function getCompetitors(tenant: string): Promise<CompetitorRow[]> {
+  const [sources, decisions, pending] = await Promise.all([
+    getSources(tenant),
+    db().query<{ competitor_item_id: string; status: string }>(
+      `SELECT competitor_item_id, status FROM match_decision WHERE tenant_key = $1`,
+      [tenant],
+    ),
+    db().query<{ competitor_item_id: string }>(
+      `SELECT DISTINCT competitor_item_id FROM match_pending WHERE tenant_key = $1`,
+      [tenant],
+    ),
+  ]);
+
+  const confirmed = new Set<string>();
+  const rejected = new Set<string>();
+  for (const row of decisions.rows) {
+    if (row.status === 'confirmed') confirmed.add(row.competitor_item_id);
+    if (row.status === 'rejected') rejected.add(row.competitor_item_id);
+  }
+  const waiting = new Set(pending.rows.map((row) => row.competitor_item_id));
+
+  return sources.map((source) => ({
+    ...source,
+    status: confirmed.has(source.url)
+      ? 'confirmed'
+      : waiting.has(source.url)
+        ? 'pending'
+        : rejected.has(source.url)
+          ? 'rejected'
+          : 'untracked',
+  }));
+}

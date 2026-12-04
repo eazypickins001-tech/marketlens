@@ -7,8 +7,10 @@
  */
 
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { db } from './db';
 
 export interface CompetitorInput {
   name: string;
@@ -112,6 +114,10 @@ export async function runBrief(
   const started = Date.now();
 
   return new Promise<RunResult>((resolve) => {
+    const tenantDir = join(appRoot(), 'data', tenantKey);
+    const outPath = join(tenantDir, 'brief.html');
+    const sourcesPath = join(tenantDir, 'sources.json');
+
     const args = [
       '--env-file=.env',
       'dist/src/brief.js',
@@ -119,6 +125,10 @@ export async function runBrief(
       competitorsPath,
       '--tenant',
       tenantKey,
+      '--out',
+      outPath,
+      '--sources',
+      sourcesPath,
       ...(options.email ? ['--email', options.email] : []),
     ];
 
@@ -140,9 +150,22 @@ export async function runBrief(
       resolve({ ok: false, summary: error.message, durationMs: Date.now() - started });
     });
 
-    child.on('close', (code) => {
+    child.on('close', async (code) => {
       clearTimeout(timer);
       const text = (stdout.trim() || stderr.trim()).split('\n').slice(-6).join('\n');
+
+      if (code === 0) {
+        try {
+          const html = await readFile(outPath, 'utf8');
+          await db().query(
+            `INSERT INTO web_brief (tenant_key, html, summary) VALUES ($1, $2, $3)`,
+            [tenantKey, html, text.slice(0, 1000)],
+          );
+        } catch {
+          // The brief is still on disk and the run succeeded; history is a bonus.
+        }
+      }
+
       resolve({ ok: code === 0, summary: text, durationMs: Date.now() - started });
     });
   });

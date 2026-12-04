@@ -61,6 +61,21 @@ export default async function DashboardPage() {
         ) : null}
       </div>
 
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/reports"
+          className="rounded-lg border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5"
+        >
+          View latest brief
+        </Link>
+        <Link
+          href="/competitors"
+          className="rounded-lg border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5"
+        >
+          Tracked pages
+        </Link>
+      </div>
+
       {setupNeeded ? (
         <section className="rounded-xl border border-brand-ink/25 bg-brand-soft p-5">
           <h2 className="text-sm font-semibold">Finish setting up</h2>

@@ -101,6 +101,17 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS web_payment_request_status_idx
     ON web_payment_request (status, created_at DESC);
 
+  CREATE TABLE IF NOT EXISTS web_brief (
+    id          BIGSERIAL PRIMARY KEY,
+    tenant_key  TEXT NOT NULL,
+    html        TEXT NOT NULL,
+    summary     TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS web_brief_tenant_idx
+    ON web_brief (tenant_key, created_at DESC);
+
   CREATE INDEX IF NOT EXISTS web_email_event_tenant_idx
     ON web_email_event (tenant_key, created_at DESC);
 `;

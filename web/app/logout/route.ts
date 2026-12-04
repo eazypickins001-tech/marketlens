@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { publicBaseUrl } from '@/lib/base-url';
 import { clearSession } from '@/lib/session';
 
 /**
@@ -7,7 +8,7 @@ import { clearSession } from '@/lib/session';
  * or the action request is interrupted; a link always works, including on
  * mobile where the header can overflow.
  */
-export async function GET(request: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   await clearSession();
-  return NextResponse.redirect(new URL('/login?signedout=1', request.url));
+  return NextResponse.redirect(new URL('/login?signedout=1', publicBaseUrl()));
 }

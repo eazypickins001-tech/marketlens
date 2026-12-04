@@ -52,6 +52,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <NavIcon name="prices" />
               PriceLens
             </NavLink>
+            <NavLink href="/reports">
+              <NavIcon name="reports" />
+              Reports
+            </NavLink>
+            <NavLink href="/competitors">
+              <NavIcon name="competitors" />
+              Competitors
+            </NavLink>
             <ExternalNavLink href="/go/ranklens">
               <NavIcon name="rank" />
               RankLens
