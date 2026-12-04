@@ -197,7 +197,7 @@ async function main(): Promise<void> {
           inStock: last.inStock,
           capturedAt: last.capturedAt,
         });
-        prices.push({ label: config.name, amount: last.price, currency: last.currency, source: 'stored' });
+        prices.push({ label: config.name, amount: last.price, currency: last.currency, source: 'stored', url: config.url });
         continue;
       }
 
@@ -247,6 +247,7 @@ async function main(): Promise<void> {
           amount: extracted.amount,
           currency: extracted.currency,
           source: extracted.source,
+          url: config.url,
         });
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);

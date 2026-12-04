@@ -16,6 +16,7 @@ export interface BriefPriceRow {
   amount: number;
   currency: string;
   source: string;
+  url?: string | null;
 }
 
 export interface BriefConfirmRow {
@@ -60,6 +61,14 @@ const esc = (value: string): string =>
 
 const num = (value: number): string =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+
+const hostOf = (value: string): string => {
+  try {
+    return new URL(value).hostname.replace(/^www\./, '');
+  } catch {
+    return value;
+  }
+};
 
 const FINDING_LABEL: Record<string, string> = {
   PRICE_DROP: 'Competitor price fell',
@@ -211,11 +220,19 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
 
   const prices = input.prices.length
     ? `<table>
-      <thead><tr><th>Product</th><th class="num">Price</th><th>Source</th></tr></thead>
+      <thead><tr><th>Competitor</th><th class="num">Price</th><th>Page</th></tr></thead>
       <tbody>${input.prices
         .map(
           (row) =>
-            `<tr><td>${esc(row.label)}</td><td class="num">${esc(formatMoney(row.amount, row.currency))}</td><td class="muted">${esc(row.source)}</td></tr>`,
+            `<tr><td>${
+              row.url
+                ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.label)}</a>`
+                : esc(row.label)
+            }</td><td class="num">${esc(formatMoney(row.amount, row.currency))}</td><td class="muted">${
+              row.url
+                ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer" title="Read via ${esc(row.source)}">${esc(hostOf(row.url))}</a>`
+                : esc(row.source)
+            }</td></tr>`,
         )
         .join('\n')}</tbody>
     </table>`

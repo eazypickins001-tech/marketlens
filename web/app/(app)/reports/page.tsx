@@ -70,14 +70,22 @@ export default async function ReportsPage({
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-sm font-semibold">{when(brief.createdAt)}</h2>
-                  <a
-                    href={`/reports/${brief.id}/raw`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-medium text-brand-ink hover:underline"
-                  >
-                    Open in a new tab
-                  </a>
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={`/reports/${brief.id}/pdf`}
+                      className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover"
+                    >
+                      Download PDF
+                    </a>
+                    <a
+                      href={`/reports/${brief.id}/raw`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-medium text-brand-ink hover:underline"
+                    >
+                      Open in a new tab
+                    </a>
+                  </div>
                 </div>
                 <iframe
                   title="Brief"

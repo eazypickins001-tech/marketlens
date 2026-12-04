@@ -25,7 +25,7 @@ const STATUS: Record<CompetitorStatus, { label: string; className: string }> = {
   confirmed: { label: 'Confirmed', className: 'bg-emerald-50 text-emerald-700' },
   pending: { label: 'Needs review', className: 'bg-amber-50 text-amber-800' },
   rejected: { label: 'Rejected', className: 'bg-rose-50 text-rose-700' },
-  untracked: { label: 'No match', className: 'bg-ink/5 text-ink/60' },
+  untracked: { label: 'No decision', className: 'bg-ink/5 text-ink/60' },
 };
 
 export default async function CompetitorsPage() {
@@ -74,7 +74,7 @@ export default async function CompetitorsPage() {
                 <th className="px-5 py-3 font-medium">Page</th>
                 <th className="px-5 py-3 text-right font-medium">Last price</th>
                 <th className="px-5 py-3 text-right font-medium">Last seen</th>
-                <th className="px-5 py-3 text-right font-medium">Match</th>
+                <th className="px-5 py-3 text-right font-medium">Your decision</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -114,7 +114,8 @@ export default async function CompetitorsPage() {
 
       <p className="text-xs text-ink/45">
         {rows.length} page{rows.length === 1 ? '' : 's'} watched. Prices are read from public pages
-        at each collection.
+        at each collection. “Confirmed” means you approved the match; “No decision” means the page
+        is tracked but you have not approved a link.
       </p>
     </div>
   );
