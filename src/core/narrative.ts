@@ -45,6 +45,11 @@ export function allowedNumbers(findings: Finding[]): Set<string> {
     add(f.newValue);
     add(f.delta);
 
+    // Product names such as "Hot 70 4GB" are labels, not claims.
+    for (const token of f.subjectLabel?.match(/\d+(?:\.\d+)?/g) ?? []) {
+      allowed.add(fmt(Number(token)));
+    }
+
     if (f.oldValue !== null && f.newValue !== null && f.oldValue !== 0) {
       const pct = (Math.abs(f.newValue - f.oldValue) / f.oldValue) * 100;
       allowed.add(fmt(round1(pct)));
@@ -71,24 +76,33 @@ export function validate(text: string, findings: Finding[]): string[] {
 }
 
 export function buildPrompt(findings: Finding[]): string {
-  const facts = findings.map((f) => ({
-    id: f.id,
-    type: f.type,
-    subject: f.subjectId,
-    old: f.oldValue,
-    new: f.newValue,
-    change: f.delta,
-    unit: f.unit,
-  }));
+  const facts = findings.map((f) => {
+    const comparison = f.type === 'PRICE_ADVANTAGE' || f.type === 'COMPETITOR_UNDERCUTS';
+    return {
+      id: f.id,
+      type: f.type,
+      subject: f.subjectLabel ?? f.subjectId,
+      old: f.oldValue,
+      oldLabel: comparison ? 'your price' : 'before',
+      new: f.newValue,
+      newLabel: comparison ? 'competitor price' : 'after',
+      change: f.delta,
+      unit: f.unit,
+    };
+  });
 
   return [
-    'You write a short weekly competitive brief for the owner of a small online shop.',
+    'You are the shop owner\'s sharp, friendly pricing ally. You have already looked at the numbers and are writing a short Monday note to them.',
+    'Voice: warm, direct and specific, like a trusted colleague who knows retail. Use "you" and "your shop". No corporate voice, no hype, no exclamation marks, no jargon.',
+    'Lead with the one thing that matters most. If the news is good, say so plainly. If it needs attention, be candid and practical, not alarmist.',
     'Rules, all mandatory:',
     '1. Use ONLY the numbers listed in FINDINGS. Never compute, estimate or round.',
     '2. Do not invent products, competitors, dates or causes.',
     '3. Cite the finding id in brackets after each claim, e.g. [PRICE_DROP:42:2026-11-01].',
-    '4. Three short paragraphs maximum. Plain English. No jargon.',
+    '4. Three short paragraphs maximum. Plain English.',
     '5. If nothing material is listed, say so in one sentence.',
+    '6. When oldLabel is "your price" and newLabel is "competitor price", that is a comparison, not a movement over time. Say "you are at X, they are at Y"; never say the price moved from X to Y.',
+    '7. Never say "the system", "the data", "the algorithm" or "we flagged". Speak like a person who looked at the market.',
     '',
     'FINDINGS:',
     JSON.stringify(facts, null, 2),
@@ -99,32 +113,51 @@ export function buildPrompt(findings: Finding[]): string {
 export function template(findings: Finding[]): string {
   if (findings.length === 0) return '';
 
-  const lines = findings.slice(0, 8).map((f) => {
+  const lines = findings.slice(0, 3).map((f) => {
+    const subject = f.subjectLabel ? ` on ${f.subjectLabel}` : '';
     switch (f.type) {
       case 'PRICE_DROP':
-        return `A competitor now charges ${f.newValue} (was ${f.oldValue}).`;
+        return `One of the lines you watch just came down${subject}: now ${f.newValue}, from ${f.oldValue}.`;
       case 'PRICE_RISE':
-        return `A competitor raised their price to ${f.newValue} (was ${f.oldValue}).`;
+        return `A competitor moved a price up${subject}: now ${f.newValue}, up from ${f.oldValue}.`;
       case 'STOCK_OUT':
-        return 'A competitor is out of stock on a product you sell.';
+        return `A competitor is out of stock${subject}. That is a window for you, not a crisis.`;
       case 'PRICE_RISES_3':
-        return `A competitor has raised prices for three checks in a row, now ${f.newValue}.`;
+        return `A competitor has now raised the price three checks running${subject}, and is at ${f.newValue}.`;
       case 'COMPETITOR_UNDERCUTS':
-        return `A competitor is selling below your price: theirs ${f.newValue}, yours ${f.oldValue}.`;
+        return `This one needs a decision${subject}: they are at ${f.newValue} against your ${f.oldValue}. You do not have to match it, but choose deliberately.`;
       case 'PRICE_ADVANTAGE':
-        return `You are priced below a competitor: yours ${f.oldValue}, theirs ${f.newValue}.`;
+        return `You are still the better-value option${subject}: yours ${f.oldValue} against their ${f.newValue}. Worth making that visible.`;
       case 'RANK_DROP':
-        return `Your position for "${f.subjectId}" fell from ${f.oldValue} to ${f.newValue}.`;
+        return `Your position${subject} slipped from ${f.oldValue} to ${f.newValue}. Not a crisis, but easier to fix now than later.`;
       case 'DROPPED_OUT_OF_TOP_10':
-        return `You left the top ${10} for "${f.subjectId}", now at ${f.newValue}.`;
+        return `You left the top ${10}${subject}, now at ${f.newValue}. That is worth a look while the page still has history behind it.`;
       case 'COMPETITOR_OVERTAKES_US':
-        return `A competitor moved above you for "${f.subjectId}".`;
+        return `A competitor moved above you${subject}. Worth understanding which page won and why.`;
       default:
-        return `Change detected: ${f.type}.`;
+        return `A change worth knowing about${subject}: ${f.type}.`;
     }
   });
 
-  return lines.join(' ');
+  const more =
+    findings.length > 3
+      ? ' There are a few more below, but these are the ones I would put on your desk.'
+      : '';
+  const first =
+    findings.length === 1
+      ? ' It is the only thing I would act on this week.'
+      : ' Start with the first one; the rest can wait for a quiet hour.';
+
+  return `I had a look at your market this week. ${lines.join(' ')}${more}${first}`;
+}
+
+/** Citations are for validation, never for the reader. */
+export function stripCitations(text: string): string {
+  return text
+    .replace(/\s*\[[A-Z_]+:[^\]]*\]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([.,;:])/g, '$1')
+    .trim();
 }
 
 export async function narrate(findings: Finding[], llm: LlmFn): Promise<NarrativeResult> {
@@ -139,7 +172,7 @@ export async function narrate(findings: Finding[], llm: LlmFn): Promise<Narrativ
     const output = await llm(prompt);
     const unknown = validate(output, findings);
     if (unknown.length === 0) {
-      return { text: output.trim(), source: 'llm', attempts: attempt, rejected: false };
+      return { text: stripCitations(output), source: 'llm', attempts: attempt, rejected: false };
     }
     reason = `unknown numbers: ${unknown.join(', ')}`;
   }

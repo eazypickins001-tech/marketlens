@@ -53,7 +53,7 @@ export default async function ProfilePage({
       ) : null}
 
       <form action={updateProfile} className="space-y-5">
-        <section className="space-y-4 rounded-xl border border-line bg-card p-5">
+        <section className="space-y-4 rounded-xl border border-line bg-card p-4 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
               <span className="text-ink/70">Business name</span>
@@ -110,10 +110,10 @@ export default async function ProfilePage({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 border-t border-line pt-4">
+          <div className="flex flex-col items-stretch gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
             <button
               type="submit"
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-hover"
+              className="w-full rounded-lg bg-brand px-4 py-2 text-center text-sm font-medium text-on-brand hover:bg-brand-hover sm:w-auto"
             >
               Save profile
             </button>

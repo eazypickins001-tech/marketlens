@@ -74,6 +74,31 @@ test('renders tracked prices in the local currency', () => {
   assert.match(html, /meta/);
 });
 
+test('shows your price beside the competitor price and the gap', () => {
+  const html = renderBrief({
+    ...base,
+    prices: [
+      {
+        label: 'Pointek',
+        amount: 257500,
+        currency: 'NGN',
+        source: 'json-ld',
+        url: 'https://example.com/hot-70',
+        ourLabel: 'Infinix Hot 70 4GB+128GB',
+        ourAmount: 224900,
+        ourCurrency: 'NGN',
+        ourUrl: 'https://ourshop.example/hot-70',
+        theirLabel: 'Infinix Hot 70 4GB+128GB',
+      },
+    ],
+  });
+  assert.match(html, /Your price/);
+  assert.match(html, /NGN 224,900/);
+  assert.match(html, /NGN 257,500/);
+  assert.match(html, /You&#39;re NGN 32,600 lower|You're NGN 32,600 lower/);
+  assert.match(html, /12.7%/);
+});
+
 test('reports failures instead of a zero price', () => {
   const html = renderBrief({
     ...base,

@@ -52,6 +52,8 @@ export interface Finding {
   id: string;
   type: string;
   subjectId: string;
+  /** Human label for the subject, used in prose. Never used for identity. */
+  subjectLabel?: string;
   oldValue: number | null;
   newValue: number | null;
   delta: number | null;

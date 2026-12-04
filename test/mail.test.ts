@@ -64,9 +64,9 @@ test('sendEmail survives a network exception', async () => {
 });
 
 test('subject reflects the number of findings', () => {
-  assert.equal(briefSubject(0), 'MarketLens: no changes this week');
-  assert.equal(briefSubject(1), 'MarketLens: 1 change this week');
-  assert.equal(briefSubject(3), 'MarketLens: 3 changes this week');
+  assert.equal(briefSubject(0), 'Your Monday price check: all quiet');
+  assert.equal(briefSubject(1), 'Your Monday price check: 1 thing worth a look');
+  assert.equal(briefSubject(3), 'Your Monday price check: 3 things worth a look');
 });
 
 test('plain-text body lists findings and never invents numbers', () => {

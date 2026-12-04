@@ -54,13 +54,15 @@ export function validateStrategy(text: string, opportunities: Opportunity[]): st
 
 export function buildStrategyPrompt(opportunities: Opportunity[]): string {
   return [
-    'You write the opening of a weekly competitive brief for a small shop owner.',
+    'You are the shop owner\'s trusted pricing ally, writing the opening of a Monday note.',
+    'Voice: warm, direct, specific. Like a colleague who has read the numbers and is telling them the truth, not a consultant writing a report.',
     'Rules, all mandatory:',
     '1. Use ONLY numbers that appear in the OPPORTUNITIES. Never compute, estimate or round.',
     '2. Two sentences maximum. Name the single most important action for this week and the reason.',
     '3. Do not list every item. The brief already contains step-by-step actions below your text.',
     '4. Never print ids, codes, bracket tags, or anything like CONTENT_GAP or PRICE_GAP.',
     '5. Plain English. No SEO jargon, and no promises about rankings.',
+    '6. Use "you" and "your shop". No hype, no exclamation marks, no corporate voice.',
     '',
     'OPPORTUNITIES:',
     JSON.stringify(opportunities, null, 2),
@@ -81,7 +83,7 @@ export function templateStrategy(opportunities: Opportunity[]): string {
   const actions = topActions(opportunities);
   if (actions.length === 0) return '';
   return stripStrategyCodes(
-    `Start with ${actions[0]}. The steps below say how, and the rest can wait.`,
+    `If you only do one thing this week, ${actions[0]}. I have put the steps below; the rest can wait.`,
   );
 }
 

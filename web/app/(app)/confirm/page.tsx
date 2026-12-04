@@ -13,9 +13,9 @@ const hostOf = (value: string): string => {
 };
 
 const BUTTON =
-  'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5';
+  'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5 flex-1 text-center sm:flex-none';
 const PRIMARY =
-  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover';
+  'rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover flex-1 text-center sm:flex-none';
 
 export default async function ConfirmPage(
   { searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> },
@@ -53,7 +53,7 @@ export default async function ConfirmPage(
           {pending.map((row) => {
             const unmatched = row.method === 'unmatched';
             return (
-              <div key={`${row.catalogueItemId}|${row.competitorItemId}`} className="px-5 py-4">
+              <div key={`${row.catalogueItemId}|${row.competitorItemId}`} className="px-4 py-4 sm:px-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{row.label}</p>
@@ -72,15 +72,15 @@ export default async function ConfirmPage(
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     {unmatched ? (
-                      <form action={link} className="flex items-center gap-2">
+                      <form action={link} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                         <input type="hidden" name="catalogueItemId" value={row.catalogueItemId} />
                         <select
                           name="competitorItemId"
                           required
                           defaultValue=""
-                          className="max-w-56 rounded-lg border border-line bg-card px-2 py-1.5 text-xs"
+                          className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs sm:max-w-56"
                         >
                           <option value="" disabled>
                             Choose a page…

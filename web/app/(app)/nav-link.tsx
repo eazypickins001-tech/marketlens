@@ -13,11 +13,13 @@ export function NavLink({
   children,
   exact = false,
   brandWhenActive = false,
+  className = '',
 }: {
   href: string;
   children: React.ReactNode;
   exact?: boolean;
   brandWhenActive?: boolean;
+  className?: string;
 }) {
   const pathname = usePathname();
   const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -26,7 +28,7 @@ export function NavLink({
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`${BASE} ${active ? (brandWhenActive ? BRAND_ACTIVE : ACTIVE) : INACTIVE}`}
+      className={`${BASE} ${active ? (brandWhenActive ? BRAND_ACTIVE : ACTIVE) : INACTIVE} ${className}`}
     >
       {children}
     </Link>

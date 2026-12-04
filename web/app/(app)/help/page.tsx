@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { requireSession } from '@/lib/guard';
 
-const CARD = 'rounded-xl border border-line bg-card p-6';
+const CARD = 'rounded-xl border border-line bg-card p-4 sm:p-6';
 const H2 = 'text-base font-semibold';
 const STEP = 'ml-5 list-decimal space-y-1.5 text-sm text-ink/70';
 const LINK = 'font-medium text-brand-ink hover:underline';
@@ -100,50 +100,49 @@ export default async function HelpPage() {
 
       <section className={CARD}>
         <h2 className={H2}>If something looks wrong</h2>
-        <div className="mt-3 overflow-hidden rounded-lg border border-line">
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-line">
-              <tr>
-                <td className="w-1/2 px-4 py-3 font-medium">A competitor sits under “Sources unavailable”</td>
-                <td className="px-4 py-3 text-ink/70">
-                  Their site blocked us or is down. We report the failure rather than a price of zero.
-                  Try again next week, or remove the page.
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium">A product is “unmatched”</td>
-                <td className="px-4 py-3 text-ink/70">
-                  We would not guess. On Confirm, link it to a page we already watch, or ignore it.
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium">“Nothing material changed”</td>
-                <td className="px-4 py-3 text-ink/70">
-                  That is the honest answer for that week. It appears most weeks.
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium">No brief in your inbox</td>
-                <td className="px-4 py-3 text-ink/70">
-                  Check spam first. Then check the plan has not lapsed under{' '}
-                  <Link href="/billing" className={LINK}>Billing</Link>.
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium">RankLens asks for a password</td>
-                <td className="px-4 py-3 text-ink/70">
-                  Expected on the first visit: RankLens keeps its own sign-in. Use the same address.
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium">You want fewer checks</td>
-                <td className="px-4 py-3 text-ink/70">
-                  Fewer keywords costs less and produces more signal. Start small and add only what you act on.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <dl className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line">
+          {[
+            [
+              'A competitor sits under “Sources unavailable”',
+              'Their site blocked us or is down. We report the failure rather than a price of zero. Try again next week, or remove the page.',
+            ],
+            [
+              'A product is “unmatched”',
+              'We would not guess. On Confirm, link it to a page we already watch, or ignore it.',
+            ],
+            [
+              '“Nothing material changed”',
+              'That is the honest answer for that week. It appears most weeks.',
+            ],
+            [
+              'No brief in your inbox',
+              'Check spam first. Then check the plan has not lapsed under Billing.',
+            ],
+            [
+              'RankLens asks for a password',
+              'Expected on the first visit: RankLens keeps its own sign-in. Use the same address.',
+            ],
+            [
+              'You want fewer checks',
+              'Fewer keywords costs less and produces more signal. Start small and add only what you act on.',
+            ],
+          ].map(([question, answer]) => (
+            <div key={question} className="grid gap-1.5 px-4 py-3 sm:grid-cols-2 sm:gap-4">
+              <dt className="text-sm font-medium">{question}</dt>
+              <dd className="text-sm text-ink/70">
+                {answer}
+                {question === 'No brief in your inbox' ? (
+                  <>
+                    {' '}
+                    <Link href="/billing" className={LINK}>
+                      Open Billing
+                    </Link>
+                  </>
+                ) : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className={CARD}>

@@ -17,6 +17,13 @@ export interface BriefPriceRow {
   currency: string;
   source: string;
   url?: string | null;
+  /** The product on your side of the comparison. */
+  ourLabel?: string | null;
+  ourAmount?: number | null;
+  ourCurrency?: string | null;
+  ourUrl?: string | null;
+  /** The competitor's own product title, when the page exposes one. */
+  theirLabel?: string | null;
 }
 
 export interface BriefConfirmRow {
@@ -111,11 +118,15 @@ function findingRow(finding: Finding): string {
   const source = finding.sourceUrl
     ? ` <a href="${esc(finding.sourceUrl)}">source</a>`
     : '';
+  const comparison =
+    finding.type === 'PRICE_ADVANTAGE' || finding.type === 'COMPETITOR_UNDERCUTS';
+  const oldCell = `${comparison ? '<span class="muted">You</span><br>' : ''}${esc(findingValue(finding, finding.oldValue))}`;
+  const newCell = `${comparison ? '<span class="muted">Them</span><br>' : ''}${esc(findingValue(finding, finding.newValue))}`;
 
   return `<tr>
-      <td><strong>${esc(label)}</strong><br><span class="muted">${esc(finding.subjectId)}${unit}${source}</span></td>
-      <td class="num">${esc(findingValue(finding, finding.oldValue))}</td>
-      <td class="num">${esc(findingValue(finding, finding.newValue))}</td>
+      <td><strong>${esc(label)}</strong><br><span class="muted">${esc(finding.subjectLabel ?? finding.subjectId)}${unit}${source}</span></td>
+      <td class="num">${oldCell}</td>
+      <td class="num">${newCell}</td>
     </tr>`;
 }
 
@@ -200,6 +211,50 @@ function actionCard(opportunity: Opportunity, tracking?: BriefTracking): string 
   </div>`;
 }
 
+function priceRow(row: BriefPriceRow): string {
+  const currency = row.ourCurrency ?? row.currency;
+  const ourAmount = row.ourAmount ?? null;
+  const compare = ourAmount !== null && ourAmount > 0 && currency === row.currency;
+
+  const name = row.ourLabel ?? row.theirLabel ?? row.label;
+  const nameHtml = row.ourUrl
+    ? `<a href="${esc(row.ourUrl)}" target="_blank" rel="noreferrer">${esc(name)}</a>`
+    : esc(name);
+  const context = row.theirLabel && row.theirLabel !== name
+    ? `${esc(row.label)} &middot; ${esc(row.theirLabel)}`
+    : esc(row.label);
+
+  const you = ourAmount === null
+    ? '<span class="muted">Not linked</span>'
+    : row.ourUrl
+      ? `<a href="${esc(row.ourUrl)}" target="_blank" rel="noreferrer">${esc(formatMoney(ourAmount, currency))}</a>`
+      : esc(formatMoney(ourAmount, currency));
+
+  const them = row.url
+    ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer" title="Read via ${esc(row.source)}">${esc(formatMoney(row.amount, row.currency))}</a><br><span class="muted host">${esc(hostOf(row.url))}</span>`
+    : `${esc(formatMoney(row.amount, row.currency))} <span class="muted">${esc(row.source)}</span>`;
+
+  let gap = '<span class="muted">No match yet</span>';
+  if (compare && ourAmount !== null) {
+    const difference = ourAmount - row.amount;
+    const pct = row.amount > 0 ? (Math.abs(difference) / row.amount) * 100 : 0;
+    if (difference === 0) {
+      gap = '<span class="gap same">Same price</span>';
+    } else if (difference < 0) {
+      gap = `<span class="gap good">You're ${esc(formatMoney(Math.abs(difference), currency))} lower<br><span class="muted">(${pct.toFixed(1)}%)</span></span>`;
+    } else {
+      gap = `<span class="gap bad">You're ${esc(formatMoney(difference, currency))} higher<br><span class="muted">(${pct.toFixed(1)}%)</span></span>`;
+    }
+  }
+
+  return `<tr>
+      <td><strong>${nameHtml}</strong><br><span class="muted">vs ${context}</span></td>
+      <td class="num">${you}</td>
+      <td class="num">${them}</td>
+      <td class="num">${gap}</td>
+    </tr>`;
+}
+
 export function renderBrief(input: BriefInput, tracking?: BriefTracking): string {
   const track = (kind: string, target: string): string =>
     tracking
@@ -219,23 +274,11 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
     : '<p class="muted">Nothing material changed in this period. That is a result, not a gap.</p>';
 
   const prices = input.prices.length
-    ? `<table>
-      <thead><tr><th>Competitor</th><th class="num">Price</th><th>Page</th></tr></thead>
-      <tbody>${input.prices
-        .map(
-          (row) =>
-            `<tr><td>${
-              row.url
-                ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.label)}</a>`
-                : esc(row.label)
-            }</td><td class="num">${esc(formatMoney(row.amount, row.currency))}</td><td class="muted">${
-              row.url
-                ? `<a href="${esc(row.url)}" target="_blank" rel="noreferrer" title="Read via ${esc(row.source)}">${esc(hostOf(row.url))}</a>`
-                : esc(row.source)
-            }</td></tr>`,
-        )
-        .join('\n')}</tbody>
-    </table>`
+    ? `<table class="prices">
+      <thead><tr><th>Product</th><th class="num">Your price</th><th class="num">Competitor</th><th class="num">Gap</th></tr></thead>
+      <tbody>${input.prices.map(priceRow).join('\n')}</tbody>
+    </table>
+    <p class="muted">The gap compares your price with the competitor's on the same row. Green means you are cheaper; red means they are. "No match yet" means the page is watched but not linked to one of your products.</p>`
     : '<p class="muted">No prices were captured.</p>';
 
   const confirm = input.confirm.length
@@ -298,6 +341,12 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
   th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
   .muted { color:#6b7280; font-size:13px; }
+  .gap { font-weight:600; }
+  .gap.good { color:#166534; }
+  .gap.bad { color:#b91c1c; }
+  .gap.same { color:#4b5563; }
+  table.prices td:first-child { width:42%; }
+  table.prices .host { font-size:11px; }
   .meta { color:#4b5563; font-size:13px; margin:6px 0 0; }
   a { color:#4e5c00; }
   code { font:13px ui-monospace,SFMono-Regular,Menlo,monospace; background:#f4fbd2; padding:1px 5px; border-radius:4px; }
@@ -315,13 +364,16 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
     body { padding:16px 10px; }
     main { padding:20px 16px; }
     h1 { font-size:20px; }
+    th, td { padding:6px 4px; }
+    table.prices { font-size:13px; }
+    table.prices .host { display:none; }
   }
 </style>
 </head>
 <body>
 <main>
   <h1>${esc(input.tenantName)}</h1>
-  <div class="sub">Weekly competitive brief &middot; ${esc(input.generatedAt)}</div>
+  <div class="sub">Your Monday check-in &middot; ${esc(input.generatedAt)}</div>
 
   <div class="lead">${esc(input.narrative || 'Nothing material changed this period.')}</div>
 
@@ -352,10 +404,10 @@ export function renderBrief(input: BriefInput, tracking?: BriefTracking): string
 
   ${actions}
 
-  <h2>What changed</h2>
+  <h2>What I found this week</h2>
   ${changed}
 
-  <h2>Prices we are tracking</h2>
+  <h2>Your prices next to theirs</h2>
   ${prices}
 
   <h2>Needs your confirmation (${input.confirm.length})</h2>

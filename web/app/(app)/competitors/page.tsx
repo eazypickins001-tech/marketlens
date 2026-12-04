@@ -67,48 +67,82 @@ export default async function CompetitorsPage() {
           </Link>
         </section>
       ) : (
-        <section className="overflow-x-auto rounded-xl border border-line bg-card">
-          <table className="w-full min-w-[680px] text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink/60">
-                <th className="px-5 py-3 font-medium">Page</th>
-                <th className="px-5 py-3 text-right font-medium">Last price</th>
-                <th className="px-5 py-3 text-right font-medium">Last seen</th>
-                <th className="px-5 py-3 text-right font-medium">Your decision</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {rows.map((row) => {
-                const status = STATUS[row.status];
-                return (
-                  <tr key={row.url}>
-                    <td className="px-5 py-3">
-                      <a
-                        href={row.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-ink hover:text-brand-ink hover:underline"
-                      >
-                        {row.title ?? hostOf(row.url)}
-                      </a>
-                      <span className="mt-0.5 block text-xs text-ink/45">{hostOf(row.url)}</span>
-                    </td>
-                    <td className="px-5 py-3 text-right tabular-nums">
+        <section className="rounded-xl border border-line bg-card">
+          <div className="divide-y divide-line md:hidden">
+            {rows.map((row) => {
+              const status = STATUS[row.status];
+              return (
+                <div key={`m-${row.url}`} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <a
+                      href={row.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-w-0 flex-1 font-medium text-ink hover:text-brand-ink hover:underline"
+                    >
+                      {row.title ?? hostOf(row.url)}
+                    </a>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}
+                    >
+                      {status.label}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-ink/45">{hostOf(row.url)}</p>
+                  <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+                    <span className="font-medium tabular-nums">
                       {money(row.lastPrice, row.currency)}
-                    </td>
-                    <td className="px-5 py-3 text-right text-xs text-ink/50">
-                      {when(row.lastSeen)}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}>
-                        {status.label}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </span>
+                    <span className="text-ink/45">{when(row.lastSeen)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[680px] text-sm">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-wide text-ink/60">
+                  <th className="px-5 py-3 font-medium">Page</th>
+                  <th className="px-5 py-3 text-right font-medium">Last price</th>
+                  <th className="px-5 py-3 text-right font-medium">Last seen</th>
+                  <th className="px-5 py-3 text-right font-medium">Your decision</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((row) => {
+                  const status = STATUS[row.status];
+                  return (
+                    <tr key={row.url}>
+                      <td className="px-5 py-3">
+                        <a
+                          href={row.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-ink hover:text-brand-ink hover:underline"
+                        >
+                          {row.title ?? hostOf(row.url)}
+                        </a>
+                        <span className="mt-0.5 block text-xs text-ink/45">{hostOf(row.url)}</span>
+                      </td>
+                      <td className="px-5 py-3 text-right tabular-nums">
+                        {money(row.lastPrice, row.currency)}
+                      </td>
+                      <td className="px-5 py-3 text-right text-xs text-ink/50">
+                        {when(row.lastSeen)}
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}>
+                          {status.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 

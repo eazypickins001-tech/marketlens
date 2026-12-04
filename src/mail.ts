@@ -63,8 +63,8 @@ export async function sendEmail(
 
 /** Human-readable subject, so the inbox shows the news before the open. */
 export function briefSubject(findings: number): string {
-  if (findings === 0) return 'MarketLens: no changes this week';
-  return `MarketLens: ${findings} change${findings === 1 ? '' : 's'} this week`;
+  if (findings === 0) return 'Your Monday price check: all quiet';
+  return `Your Monday price check: ${findings} thing${findings === 1 ? '' : 's'} worth a look`;
 }
 
 const LABELS: Record<string, string> = {
@@ -82,23 +82,36 @@ const LABELS: Record<string, string> = {
 /** Plain-text alternative. Some clients and most spam filters prefer one. */
 export function briefText(
   tenantName: string,
-  findings: Array<{ type: string; subjectId: string; oldValue: number | null; newValue: number | null }>,
+  findings: Array<{
+    type: string;
+    subjectId: string;
+    subjectLabel?: string;
+    oldValue: number | null;
+    newValue: number | null;
+  }>,
   strategy?: string,
   dashboardUrl?: string,
   actions?: string[],
   withheldRanks?: number,
   unconfirmedRanks?: Array<{ keyword: string; min: number; max: number; state: string }>,
 ): string {
-  const lines = [`${tenantName} - weekly competitive brief`, ''];
+  const lines = [`${tenantName} - your Monday price check`, '', 'I had a look at your market this week. Here is the honest picture.', ''];
 
   if (findings.length === 0) {
-    lines.push('Nothing material changed this period.');
+    lines.push('All quiet this week. Nothing material changed.');
   } else {
     for (const finding of findings) {
       const label = LABELS[finding.type] ?? finding.type;
+      const subject = finding.subjectLabel ?? finding.subjectId;
       const before = finding.oldValue === null ? '-' : String(finding.oldValue);
       const after = finding.newValue === null ? '-' : String(finding.newValue);
-      lines.push(`- ${label}: ${finding.subjectId} (${before} -> ${after})`);
+      const comparison =
+        finding.type === 'PRICE_ADVANTAGE' || finding.type === 'COMPETITOR_UNDERCUTS';
+      lines.push(
+        comparison
+          ? `- ${label}: ${subject} (you ${before} vs them ${after})`
+          : `- ${label}: ${subject} (${before} -> ${after})`,
+      );
     }
   }
 
@@ -128,6 +141,6 @@ export function briefText(
     lines.push('', `Open the dashboard: ${dashboardUrl}/dashboard`);
   }
 
-  lines.push('', 'Figures come from stored facts only. Reply to this email to change what you track.');
+  lines.push('', 'Figures come from stored facts only. Reply to this email to change what you track, or if you want a second pair of eyes on any of it.');
   return lines.join('\n');
 }

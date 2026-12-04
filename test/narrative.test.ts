@@ -35,6 +35,7 @@ test('truthful prose that cites finding ids is accepted', async () => {
   assert.equal(result.source, 'llm');
   assert.equal(result.rejected, false);
   assert.equal(result.attempts, 1);
+  assert.equal(result.text, 'A competitor now charges 22000, down from 26000.');
 });
 
 test('an invented number is rejected and falls back to the template', async () => {

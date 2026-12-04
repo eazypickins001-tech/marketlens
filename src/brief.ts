@@ -30,7 +30,7 @@ import { parseRankJson } from './ingest/ranks.js';
 import { parseAiExport } from './ingest/ai-visibility.js';
 import { templateStrategy, writeStrategy } from './core/strategy.js';
 import { topActions } from './core/playbook.js';
-import type { CatalogueItem, CompetitorItem, MatchedSeries } from './types.js';
+import type { CatalogueItem, CompetitorItem, Finding, MatchedSeries } from './types.js';
 
 interface CompetitorConfig {
   name: string;
@@ -300,7 +300,35 @@ async function main(): Promise<void> {
     });
   }
 
-  const findings = computeFindings({ now, matched: series });
+  const matchByCompetitor = new Map(series.map((entry) => [entry.competitorItemId, entry]));
+
+  const findings = computeFindings({ now, matched: series }).map((finding: Finding) => {
+    const competitor = competitorById.get(finding.subjectId);
+    const match = matchByCompetitor.get(finding.subjectId);
+    const catalogue = match ? catalogueById.get(match.catalogueItemId) : undefined;
+    const subjectLabel = competitor
+      ? catalogue
+        ? `${catalogue.title} at ${competitor.competitorId}`
+        : competitor.title || competitor.competitorId
+      : catalogueById.get(finding.subjectId)?.title ?? finding.subjectId;
+    return { ...finding, subjectLabel };
+  });
+
+  // The price table is for decisions, so show both sides on the same row.
+  const pricesWithOurs: BriefPriceRow[] = prices.map((row) => {
+    const match = row.url ? matchByCompetitor.get(row.url) : undefined;
+    if (!match) return row;
+    const catalogue = catalogueById.get(match.catalogueItemId);
+    const competitor = competitorById.get(match.competitorItemId);
+    return {
+      ...row,
+      ourLabel: catalogue?.title ?? null,
+      ourAmount: catalogue?.price ?? null,
+      ourCurrency: catalogue?.currency ?? null,
+      ourUrl: catalogue?.url ?? null,
+      theirLabel: competitor?.title ?? null,
+    };
+  });
 
   let narrativeText: string;
   let narrativeSource = 'template';
@@ -489,7 +517,7 @@ async function main(): Promise<void> {
     strategy: strategyText,
     findings,
     opportunities,
-    prices,
+    prices: pricesWithOurs,
     confirm,
     unmatched: unmatched.map((item) => item.title),
     failures,

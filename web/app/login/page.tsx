@@ -37,7 +37,7 @@ export default async function LoginPage({
   const message = key ? MESSAGES[key] : undefined;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
+    <main className="flex min-h-screen items-center justify-center px-4 sm:px-6">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">MarketLens</h1>
@@ -58,7 +58,7 @@ export default async function LoginPage({
           </div>
         ) : null}
 
-        <div className="rounded-2xl border border-line bg-card p-6 shadow-sm">
+        <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-6">
           <form action={requestLink} className="space-y-4">
             <label className="block text-sm font-medium text-ink/80" htmlFor="email">
               Work email

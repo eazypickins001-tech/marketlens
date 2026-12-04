@@ -73,7 +73,7 @@ export default async function BillingPage({
       ) : null}
 
       {transfer ? (
-        <section className="rounded-xl border border-line bg-card p-5">
+        <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <h2 className="text-base font-semibold">Bank transfer</h2>
           <p className="mt-1 text-sm text-ink/70">
             Your reference is <code className="rounded bg-ink/5 px-1.5 py-0.5 text-xs">{transfer}</code>.
@@ -127,7 +127,7 @@ export default async function BillingPage({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide opacity-70">Current</p>
-            <p className="mt-1 text-lg font-semibold">
+            <p className="mt-1 break-words text-base font-semibold sm:text-lg">
               {PRODUCTS[subscription.product].name} · {TIER_LABEL[subscription.plan]} · $
               {PRODUCT_PLANS[subscription.product][subscription.plan].priceUsd}/month
             </p>
@@ -167,7 +167,7 @@ export default async function BillingPage({
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TIER_ORDER.map((tier) => {
               const plan = PRODUCT_PLANS[product][tier];
               const isCurrent = subscription.product === product && subscription.plan === tier;
@@ -178,7 +178,7 @@ export default async function BillingPage({
               return (
                 <div
                   key={tier}
-                  className={`flex flex-col rounded-xl border bg-card p-5 ${
+                  className={`flex flex-col rounded-xl border bg-card p-4 sm:p-5 ${
                     isCurrent ? 'border-brand ring-1 ring-brand/30' : 'border-line'
                   }`}
                 >

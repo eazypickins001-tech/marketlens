@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { requestManagedSetup } from './managed-actions';
 import { PRODUCTS, PRODUCT_PLANS, TIER_ORDER, type ProductId } from '@/lib/products';
 import { readSession } from '@/lib/session';
+import { LandingMenu } from './landing-menu';
 
 export const metadata: Metadata = {
   title: 'MarketLens: competitive intelligence for e-commerce',
@@ -66,9 +67,9 @@ export default async function LandingPage({
   return (
     <main className="min-h-screen bg-surface text-ink">
       <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <span className="text-lg font-semibold tracking-tight">MarketLens</span>
-          <nav className="flex items-center gap-6 text-sm text-ink/70">
+          <nav className="hidden items-center gap-6 text-sm text-ink/70 md:flex">
             <a href="#pricelens" className="hover:text-ink">
               PriceLens
             </a>
@@ -81,23 +82,26 @@ export default async function LandingPage({
             <a href="#compare" className="hover:text-ink">
               Compare
             </a>
+          </nav>
+          <div className="flex items-center gap-2">
             <Link
               href={signedIn ? '/dashboard' : '/login'}
-              className="rounded-lg bg-brand px-3 py-1.5 font-medium text-on-brand hover:bg-brand-hover"
+              className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand hover:bg-brand-hover"
             >
               {signedIn ? 'Dashboard' : 'Sign in'}
             </Link>
-          </nav>
+            <LandingMenu signedIn={signedIn} />
+          </div>
         </div>
       </header>
 
-      <section className="mx-auto max-w-5xl px-6 pt-14 pb-20">
+      <section className="mx-auto max-w-5xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-brand-ink">
               Weekly competitive brief
             </p>
-            <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Competitive intelligence for your business: what your market ranks for, and competitor
               price tracking.
             </h1>
@@ -190,7 +194,7 @@ export default async function LandingPage({
       </section>
 
       <section className="border-y border-line bg-card/60">
-        <div className="mx-auto grid max-w-5xl gap-8 px-6 py-16 md:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:px-6 sm:py-16 md:grid-cols-2">
           <article id="pricelens" className="scroll-mt-8">
             <h2 className="text-xl font-semibold">{PRODUCTS.pricelens.name}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">{PRODUCTS.pricelens.blurb}</p>
@@ -219,7 +223,7 @@ export default async function LandingPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-16">
+      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <h2 className="text-2xl font-semibold tracking-tight">How the week works</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step) => (
@@ -235,7 +239,7 @@ export default async function LandingPage({
       </section>
 
       <section className="border-y border-line bg-card/60">
-        <div className="mx-auto max-w-5xl px-6 py-16">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
           <h2 className="text-2xl font-semibold tracking-tight">What arrives on Monday</h2>
           <ul className="mt-6 grid gap-3 text-sm text-ink/75 sm:grid-cols-2">
             {BRIEF.map((item) => (
@@ -484,7 +488,7 @@ export default async function LandingPage({
       </section>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-xs text-ink/50">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-ink/50 sm:px-6">
           <span>MarketLens, by Ajira</span>
           <span>
             <Link href={signedIn ? '/dashboard' : '/login'} className="hover:text-ink">

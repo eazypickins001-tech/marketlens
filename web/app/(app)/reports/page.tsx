@@ -45,12 +45,12 @@ export default async function ReportsPage({
         <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
           <aside className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-wide text-ink/50">History</p>
-            <nav className="space-y-1">
+            <nav className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
               {summaries.map((item) => (
                 <Link
                   key={item.id}
                   href={`/reports?id=${item.id}`}
-                  className={`block rounded-lg border px-3 py-2 text-sm ${
+                  className={`block w-60 shrink-0 rounded-lg border px-3 py-2 text-sm lg:w-auto ${
                     item.id === brief?.id
                       ? 'border-brand-ink/30 bg-brand-soft text-ink'
                       : 'border-line bg-card text-ink/70 hover:bg-ink/5'
@@ -70,10 +70,10 @@ export default async function ReportsPage({
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-sm font-semibold">{when(brief.createdAt)}</h2>
-                  <div className="flex items-center gap-3">
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                     <a
                       href={`/reports/${brief.id}/pdf`}
-                      className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-on-brand hover:bg-brand-hover"
+                      className="rounded-lg bg-brand px-3 py-1.5 text-center text-xs font-medium text-on-brand hover:bg-brand-hover"
                     >
                       Download PDF
                     </a>
@@ -81,7 +81,7 @@ export default async function ReportsPage({
                       href={`/reports/${brief.id}/raw`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-medium text-brand-ink hover:underline"
+                      className="text-center text-xs font-medium text-brand-ink hover:underline"
                     >
                       Open in a new tab
                     </a>
@@ -91,7 +91,7 @@ export default async function ReportsPage({
                   title="Brief"
                   srcDoc={brief.html}
                   sandbox=""
-                  className="h-[920px] w-full rounded-xl border border-line bg-white"
+                  className="h-[70vh] min-h-[480px] w-full rounded-xl border border-line bg-white sm:h-[920px]"
                 />
               </>
             ) : (

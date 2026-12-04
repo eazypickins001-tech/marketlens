@@ -46,7 +46,7 @@ export default async function OnboardingPage({
       ) : null}
 
       <form action={runOnboarding} className="space-y-6">
-        <section className="space-y-4 rounded-xl border border-line bg-card p-5">
+        <section className="space-y-4 rounded-xl border border-line bg-card p-4 sm:p-5">
           <div>
             <h2 className="text-sm font-medium">Your business</h2>
             <p className="mt-0.5 text-xs text-ink/60">
@@ -108,7 +108,7 @@ export default async function OnboardingPage({
             </label>
           </div>
         </section>
-        <section className="rounded-xl border border-line bg-card p-5">
+        <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor="catalogue" className="block text-sm font-medium">
               Your catalogue
@@ -163,7 +163,7 @@ export default async function OnboardingPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-line bg-card p-5">
+        <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <label htmlFor="competitors" className="block text-sm font-medium">
             Competitor pages
           </label>
@@ -181,10 +181,10 @@ export default async function OnboardingPage({
           />
         </section>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-hover"
+            className="w-full rounded-lg bg-brand px-4 py-2 text-center text-sm font-medium text-on-brand hover:bg-brand-hover sm:w-auto"
           >
             Save and run collection
           </button>

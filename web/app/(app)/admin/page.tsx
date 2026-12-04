@@ -110,21 +110,21 @@ export default async function AdminPage({
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-card p-5">
+      <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
         <h2 className="text-sm font-semibold">Add user</h2>
         <p className="mt-0.5 text-xs text-ink/60">
           Creates a tenant and its subscription. The tenant key is derived from the email.
         </p>
         <form action={createTenant} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs text-ink/60">
+          <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
             Email
-            <input name="ownerEmail" type="email" required className={`${INPUT} w-56`} />
+            <input name="ownerEmail" type="email" required className={`${INPUT} w-full sm:w-56`} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink/60">
+          <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
             Display name
-            <input name="displayName" className={`${INPUT} w-40`} />
+            <input name="displayName" className={`${INPUT} w-full sm:w-40`} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink/60">
+          <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
             Product
             <select name="product" defaultValue="pricelens" className={INPUT}>
               {PRODUCT_ORDER.map((id) => (
@@ -134,7 +134,7 @@ export default async function AdminPage({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink/60">
+          <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
             Plan
             <select name="plan" defaultValue="starter" className={INPUT}>
               {PLAN_ORDER.map((id) => (
@@ -144,7 +144,7 @@ export default async function AdminPage({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink/60">
+          <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
             Status
             <select name="status" defaultValue="trialing" className={INPUT}>
               {STATUSES.map((value) => (
@@ -161,7 +161,7 @@ export default async function AdminPage({
       </section>
 
       {pending.rows.length > 0 ? (
-        <section className="rounded-xl border border-line bg-card p-5">
+        <section className="rounded-xl border border-line bg-card p-4 sm:p-5">
           <h2 className="text-sm font-semibold">Bank transfers waiting</h2>
           <p className="mt-0.5 text-xs text-ink/60">
             Mark one paid once the money lands. It starts a paid period for that tenant.
@@ -183,9 +183,9 @@ export default async function AdminPage({
                 <form action={resolvePaymentRequest} className="flex items-end gap-2">
                   <input type="hidden" name="reference" value={row.reference} />
                   <input type="hidden" name="decision" value="activate" />
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Days
-                    <input name="days" defaultValue="30" className={`${INPUT} w-20`} />
+                    <input name="days" defaultValue="30" className={`${INPUT} w-full sm:w-20`} />
                   </label>
                   <button type="submit" className={PRIMARY}>
                     Mark paid and activate
@@ -213,7 +213,7 @@ export default async function AdminPage({
           });
 
           return (
-            <div key={row.tenant_key} className="rounded-xl border border-line bg-card p-5">
+            <div key={row.tenant_key} className="rounded-xl border border-line bg-card p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{row.display_name ?? row.tenant_key}</p>
@@ -239,17 +239,17 @@ export default async function AdminPage({
               <form action={updateTenant} className="mt-4 flex flex-wrap items-end gap-3">
                 <input type="hidden" name="tenantKey" value={row.tenant_key} />
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Display name
-                  <input name="displayName" defaultValue={row.display_name ?? ''} className={`${INPUT} w-44`} />
+                  <input name="displayName" defaultValue={row.display_name ?? ''} className={`${INPUT} w-full sm:w-44`} />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Owner email
-                  <input name="ownerEmail" defaultValue={row.owner_email} className={`${INPUT} w-56`} />
+                  <input name="ownerEmail" defaultValue={row.owner_email} className={`${INPUT} w-full sm:w-56`} />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Product
                   <select name="product" defaultValue={row.product} className={INPUT}>
                     {PRODUCT_ORDER.map((id) => (
@@ -258,7 +258,7 @@ export default async function AdminPage({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Plan
                   <select name="plan" defaultValue={row.plan} className={INPUT}>
                     {PLAN_ORDER.map((id) => (
@@ -269,7 +269,7 @@ export default async function AdminPage({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Subscription status
                   <select name="status" defaultValue={row.status} className={INPUT}>
                     {STATUSES.map((value) => (
@@ -284,33 +284,33 @@ export default async function AdminPage({
                   </span>
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Override competitors
                   <input
                     name="overrideCompetitors"
                     defaultValue={row.override_competitors ?? ''}
                     placeholder="plan default"
-                    className={`${INPUT} w-28`}
+                    className={`${INPUT} w-full sm:w-28`}
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Floor margin %
                   <input
                     name="floorMarginPct"
                     defaultValue={row.floor_margin_pct ?? ''}
                     placeholder="none"
-                    className={`${INPUT} w-24`}
+                    className={`${INPUT} w-full sm:w-24`}
                   />
                 </label>
 
-                <label className="flex flex-col gap-1 text-xs text-ink/60">
+                <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                   Override rows
                   <input
                     name="overrideCatalogueRows"
                     defaultValue={row.override_catalogue_rows ?? ''}
                     placeholder="plan default"
-                    className={`${INPUT} w-28`}
+                    className={`${INPUT} w-full sm:w-28`}
                   />
                 </label>
 
@@ -337,7 +337,7 @@ export default async function AdminPage({
 
                 <form action={activateTenant} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="tenantKey" value={row.tenant_key} />
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Product
                     <select name="product" defaultValue={row.product} className={INPUT}>
                       {PRODUCT_ORDER.map((id) => (
@@ -347,7 +347,7 @@ export default async function AdminPage({
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Plan
                     <select name="plan" defaultValue={row.plan} className={INPUT}>
                       {PLAN_ORDER.map((id) => (
@@ -357,9 +357,9 @@ export default async function AdminPage({
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Days
-                    <input name="days" defaultValue="30" className={`${INPUT} w-20`} />
+                    <input name="days" defaultValue="30" className={`${INPUT} w-full sm:w-20`} />
                   </label>
                   <button type="submit" className={BTN}>
                     Activate paid plan
@@ -368,13 +368,13 @@ export default async function AdminPage({
 
                 <form action={deleteTenant} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="tenantKey" value={row.tenant_key} />
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Reason
-                    <input name="reason" className={`${INPUT} w-48`} placeholder="why this is being deleted" />
+                    <input name="reason" className={`${INPUT} w-full sm:w-48`} placeholder="why this is being deleted" />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs text-ink/60">
+                  <label className="flex w-full flex-col gap-1 text-xs text-ink/60 sm:w-auto">
                     Type {row.tenant_key}
-                    <input name="confirm" className={`${INPUT} w-40`} placeholder={row.tenant_key} />
+                    <input name="confirm" className={`${INPUT} w-full sm:w-40`} placeholder={row.tenant_key} />
                   </label>
                   <button type="submit" className={DANGER}>
                     Delete
@@ -394,7 +394,7 @@ export default async function AdminPage({
         {audit.rows.length === 0 ? (
           <p className="px-5 py-6 text-sm text-ink/60">No admin actions yet.</p>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm">
             <tbody className="divide-y divide-line">
               {audit.rows.map((entry, index) => (
                 <tr key={`${entry.tenant_key}-${index}`}>
@@ -410,7 +410,7 @@ export default async function AdminPage({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
     </div>
