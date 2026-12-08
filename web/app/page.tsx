@@ -52,6 +52,7 @@ const COMPARE_ROWS = [
   ['Entry price / month', '$19 / $29 / $39', '$39.95', '$99', '$139.95', 'from $129'],
   ['Competitor price tracking', 'Core', 'Yes', 'Yes', 'Not the focus', 'Not the focus'],
   ['Search rank tracking', 'Included in RankLens', 'No', 'No', 'Yes', 'Yes'],
+  ['Fixes applied as GitHub pull requests', 'Built in', 'No', 'No', 'No', 'No'],
   ['Both datasets in one weekly email', 'Yes', 'No', 'No', 'No', 'No'],
   ['Product matches a human confirms', 'Built in', 'Paid add-on', 'Add-on or service', 'Not offered', 'Not offered'],
   ['Done-for-you setup', 'Optional', 'No', 'No', 'No', 'No'],
@@ -226,6 +227,7 @@ export default async function LandingPage({
               <li>Track the keywords that bring buyers, not vanity terms</li>
               <li>See which pages competitors rank with and you do not</li>
               <li>Find the gaps worth writing about next</li>
+              <li>Approve on-page fixes and open a GitHub pull request</li>
             </ul>
             <p className="mt-5 text-sm font-medium text-brand-ink">
               From ${PRODUCT_PLANS.ranklens.starter.priceUsd}/mo
@@ -342,7 +344,9 @@ export default async function LandingPage({
         <p className="mt-4 text-xs text-ink/55">
           Starter covers 5 competitors and 100 keywords. Growth and Agency scale both. Bundle
           limits are the higher of each product at the same tier. The 14-day trial covers both
-          products; after it ends you keep the product you pay for, or the bundle.
+          products; after it ends you keep the product you pay for, or the bundle. Site audits and
+          fix proposals do not use a SERP provider. Rank checks do, and heavy users can connect
+          their own DataForSEO key.
         </p>
 
         <div className="mt-8">

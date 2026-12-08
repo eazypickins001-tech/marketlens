@@ -89,6 +89,29 @@ export default async function HelpPage() {
       </section>
 
       <section className={CARD}>
+        <h2 className={H2}>RankLens: approve fixes and open a pull request</h2>
+        <p className="mt-1 text-sm text-ink/60">
+          The Fix Queue turns your latest site audit into specific on-page changes. Nothing is
+          applied until you approve it, and nothing is merged without you.
+        </p>
+        <ol className={`mt-3 ${STEP}`}>
+          <li>In RankLens, run a <strong>Site Audit</strong> on the project.</li>
+          <li>Open <strong>Fix Queue</strong> and press <strong>Scan for fixes</strong>.</li>
+          <li>Review each change, then Approve or Reject it.</li>
+          <li>
+            To apply approved fixes, connect the site repo once under <strong>GitHub connection</strong>.
+            Use a fine-grained token with Contents and Pull requests read and write, limited to that
+            repo.
+          </li>
+          <li>Press Apply via GitHub. RankLens opens a pull request. Review the diff, then merge or close it.</li>
+        </ol>
+        <p className="mt-3 text-sm text-ink/70">
+          Supported files are Markdown, MDX, and HTML. The next completed audit marks an applied fix
+          as Verified when the issue is gone. Fixes never merge themselves.
+        </p>
+      </section>
+
+      <section className={CARD}>
         <h2 className={H2}>What arrives, and when</h2>
         <ul className="mt-3 ml-5 list-disc space-y-1.5 text-sm text-ink/70">
           <li><strong>Every Monday morning</strong> a brief is emailed to the address on this account.</li>
@@ -151,6 +174,11 @@ export default async function HelpPage() {
           Every plan is monthly and includes the weekly brief. See{' '}
           <Link href="/billing" className={LINK}>Billing</Link> for what each tier covers. If a limit
           blocks you, the page says exactly which one and by how much.
+        </p>
+        <p className="mt-2 text-sm text-ink/70">
+          Rank checks are the only part that calls a paid SERP provider. Site audits and Fix Queue
+          changes do not. If rank checks get heavy, add your own DataForSEO key in RankLens settings
+          and the checks use it instead.
         </p>
       </section>
 
