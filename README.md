@@ -8,9 +8,24 @@ Two products, one account, one fact store. Part of the Ajira suite.
 
 | Product | Surface | State |
 |---|---|---|
-| **SEO** | `seo.getajira.online` | Not deployed. Blocked on DataForSEO funding |
+| **SEO** | `seo.getajira.online` | Live: keyword research, rank tracking, backlinks, site audit, AI visibility, Fix Queue |
 | **Price Watch** | `marketlens.getajira.online` | Live |
 | **Bundle** | one login, both | Partial: shared tenancy, strategy memo not built |
+
+---
+
+## Outreach layer (December 2026)
+
+The marketing and outreach layer lives on the Contabo server and uses the shared prospect pool.
+
+- **Offer:** free one-page visibility snapshot, then 14-day trial for both products, then PriceLens from $19/mo, RankLens from $29/mo, bundle from $39/mo, optional done-for-you setup.
+- **ICP:** English-speaking African online stores in Nigeria, Kenya, and Rwanda with a visible catalogue and real competitors. RankLens secondary angle: local service and marketing businesses.
+- **Free proof:** Google Maps position for one category + city, plus homepage title, meta description, H1, canonical, and mobile viewport checks. Public data only, no invented numbers.
+- **Email:** automated 3-touch sequence at 10/day, 09:00-11:00 UTC Monday to Friday, starting Jan 5 2027. Sender is the existing DominixAI mailbox. CTA offers WhatsApp +234 814 143 5533.
+- **WhatsApp:** manual click-to-chat list only for launch. Public business numbers, personalized message, opt-out line. No bulk API sending and no Vapi calls for African numbers.
+- **Server paths:** pool `/opt/prospecting/prospects.db`, agent `/opt/marketlens/outreach/agent`, console `https://outreach.marketlens.dominixai.com`, WhatsApp CSV `/opt/marketlens/outreach/whatsapp_queue.csv`.
+- **Limitations:** no real outbound until the operator approves dry-run counts and message samples. WhatsApp API is not enabled. Sites without a public email stay in the WhatsApp/manual queue. Rank checks use DataForSEO; audits and Fix Queue do not.
+- **License:** RankLens is a fork of OpenSEO (MIT). The outreach scripts are internal DominixAI tooling.
 
 ---
 
@@ -44,9 +59,9 @@ STRATEGY   "what to do about it"            (not built)
 | HTML brief + plain-text email | Built |
 | Weekly, per-tenant scheduled run | Built |
 | Multi-tenant login (magic link) | Built |
-| Plans, trial, Stripe + Paystack rails | Built, not live (no keys) |
+| Plans, trial, Stripe + Paystack rails | Built; Stripe live and test, Paystack test and live plans, bank transfer |
 | Onboarding (CSV + competitors to queue) | Built |
-| **SEO product** | **Not deployed** |
+| **SEO product** | **Live, including Fix Queue with GitHub pull requests** |
 | **Strategy layer** | **Not built** |
 
 ---
